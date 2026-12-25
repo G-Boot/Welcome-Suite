@@ -17,6 +17,8 @@ The apps keep separate drafts, defaults, saved colours and preview settings. Eac
 
 ## Develop and integrate
 
+Use [main](https://github.com/G-Boot/Welcome-Suite/tree/main) for the agreed build and [development](https://github.com/G-Boot/Welcome-Suite/tree/development) for ongoing work. See [Contributing](CONTRIBUTING.md) for pull requests, local tests and checksums. Check the [latest automated runs](https://github.com/G-Boot/Welcome-Suite/actions/workflows/checks.yml) before merging.
+
 - Edit the application files under [src](src/). Run `node build.cjs` to regenerate both pages. Keep them together when updating the Filetopia client.
 - Run `node --test tests/*.test.cjs` with Node.js 24, a POSIX shell and GNU patch. Run `sh fx/build.sh` with JDK 17 or later to rebuild the standalone launchers. See [development notes](AGENTS.md) and [JavaFX setup](fx/README.md).
 - [Support’s client integration](client/README.md) includes the [JavaFX window](client/WelcomeSuiteWindow.java), [host script](client/welcome-host.js), [browser simulator](client/try-in-browser.js), samples and client tests. The Filetopia client loads the host script separately. Its Java window and test suites require the client development project. The standalone editors work independently.
@@ -86,3 +88,6 @@ Choose **Reset** in the Message editor for three options.
 
 The saved-default options are disabled until you save a default for that template. The Studio asks before replacing or clearing a saved default and before restoring the original template. Undo applies to draft changes only. Saved defaults, shared palette definitions and preview preferences are separate.
 
+## Licence
+
+Welcome Suite is available under the [MIT licence](LICENSE). The Filetopia FX client and its runtime are separate projects.

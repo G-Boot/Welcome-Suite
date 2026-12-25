@@ -1,7 +1,11 @@
 6c4a21efe30f8c6b7ba065eeeb7e1c77ad300ef4d6e62d72fc184292e4945a46  ./.gitattributes
+f4b80cd638313c6337870a1c0b0c595d3cbf1b526b775654eb3544b5bb35cdc9  ./.github/pull_request_template.md
+f42aec1d4c9293206d67362838bc28a0eb8e2847dc67c9c54161256bf43fe586  ./.github/workflows/checks.yml
 b6a7571447b89e49f9751e4dd0e5d007d20a6970e26eca35e6146a1a523cdf9b  ./.gitignore
-0a29b035654c94a9c5b258f6d9a04ebea37b3c51a51107d404b03a4ba6a95e32  ./AGENTS.md
-c2ddb27693ea7e00e6a6620e4612b39df5a1f9e2a881158057cab98910215004  ./README.md
+f3a9fc5513f55e810689c9e82e9f7e415163017f31705ef5afc08b6ce31dab45  ./AGENTS.md
+764f90cb4ac422711d8dc4ed0682bdd8fd36edf00fbe417ba332c94ae8cefd37  ./CONTRIBUTING.md
+565d508aeff6e1fe514faa6c6cc86ee1e1f06a1759ac06722c45b8e6cfc61d12  ./LICENSE
+65104f0faaa1d5ff3b476de1018f7dca3fa670802602bc216f2c5291dd2990dd  ./README.md
 694bc42ac4ec0dad81a34f8bdbc2ddbf8e57fa0a846e9dcb732b3165542a5253  ./archive/creator-artwork/README.md
 d8b510e199dc1316ba05e752f694704d8f8198e6684d8620805e31985069f4fa  ./archive/creator-artwork/library.sh
 ec16466f4ad54566221338bb063e01dba64e2b6850c6a9145b9d712709db1fc9  ./archive/creator-artwork/restore.patch
@@ -64,8 +68,11 @@ a091ff485463f336b833079ed0276dfd424e012f93a4558e73fe6527f3c739e2  ./src/shared/s
 187f72832b82957c7f126265ee34b3ef78442de7af228bd19222889d5e23571b  ./src/shared/templates.js
 a23882ce7644602cce125beea5015e956f26de1bee5d0b1b0a271351160f8194  ./src/shared/themes.js
 03ed9e8321fa3d45362a37f2133e22fe25ba95d67cda3bcdfb90f562a2de4ec2  ./src/shared/workspace-state.js
+88852375ae0d9b55810bf6b6dceb23a6435bef7d0344bc32ac72107611f653e3  ./tests/client-browser.cjs
 1469d79334be9e8ce8ddd38847e04e2d82864b2656ac8dac5742c2319b484f49  ./tests/creator-archive.test.cjs
 5d1918a0fa73ef280dce5a842aeb80c3065ed9c4f665162f21d749c12f5ea9f9  ./tests/designer.test.cjs
 9c4ab57e93d964b47fcc90eba115fc78bc8a8cbf9121caf17c0808a7b58ce6fc  ./tests/exchange.test.cjs
 45037c192b042fe7344f64654f1d32edb8006b0e4d318f8ccb7cb1855531d566  ./tests/optional-artwork.test.cjs
 d9ed430767346fb1fd1037a80227958eb498ec3e017e782ca0afd5dd2a9c9c65  ./tests/workspaces.test.cjs
+efd2c2748bd63d3d7f760c75eb922a3167d5de8e6829406c735dd54bdf760304  ./tools/check-fx.sh
+c230395a0fe945f633989933464a3fd6089d79b1dd0c65d41c67fce7843bc267  ./tools/checksums.cjs

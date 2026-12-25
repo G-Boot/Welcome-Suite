@@ -9,14 +9,22 @@ This snapshot contains two independent offline editors. Read README.md for the u
 | Creator | src/creator/index.html | dist/index.html | dist/Welcome Creator FX |
 | Designer | src/designer/index.html | dist/welcome-designer.html | dist/Welcome Designer FX |
 
+## Shared repository
+
+- Follow [CONTRIBUTING.md](CONTRIBUTING.md). Check the working tree, fetch the latest remote state and compare with `origin/development` before editing. Preserve both maintainers’ changes. Keep unrelated files and personal data out of commits.
+- Base work on `development`. Target it with focused pull requests. Reserve `main` for agreed, tested changes. Keep the two portable editors and the matching client integration together.
+- Check the staged diff, regenerate `SHA256SUMS` with `node tools/checksums.cjs --write` after staging any new files, and stage the manifest too. Check author and committer details before pushing. Publish only when requested.
+- Check GitHub Actions for the exact commit. Report editor regressions, browser integration, Java compilation and manual checks separately. The client tests under `client/tests/` require the Filetopia client project.
+
 ## Build and verify
 
-Run from the project root with Node 24. There are no npm dependencies. The Java build uses a JDK supporting --release 17. The archive tests also need a POSIX shell and GNU patch.
+Run from the project root with Node 24. There are no npm dependencies. The Java build uses a JDK supporting --release 17. The archive tests also need a POSIX shell and GNU patch. The client smoke test requires Chrome or Chromium. Set `CHROME_BIN` if needed.
 
 ```sh
 node build.cjs
 sh fx/build.sh
 node --test tests/*.test.cjs
+node --test tests/client-browser.cjs
 ```
 
 Edit src, never the generated pages. For an isolated editor change use node build.cjs creator or node build.cjs designer. Rebuild both after shared changes. Rebuild the JAR and both launcher scripts after editing fx. Set JAVAC and JAR if needed. Keep the two HTML pages self-contained. The JavaFX runtime and Filetopia libraries come from the host.
