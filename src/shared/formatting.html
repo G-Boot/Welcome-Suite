@@ -1,0 +1,41 @@
+<template id="toolbar-color-picker">
+  <div id="text-color-popover" class="pane-color-popover" hidden>
+    <label class="custom-pane-color-label" for="color-target">Apply color to</label>
+    <select class="editor-select" id="color-target" aria-label="color target">
+      <option value="TextColor">Body text</option>
+      <option value="HeadingColor">Heading</option>
+      <option value="BackgroundColor">Background and shade</option>
+      <option value="BorderColor">Border</option>
+    </select>
+    <p class="pane-color-hint"></p>
+    <div id="contrast" class="contrast-note" role="status" aria-atomic="true" hidden></div>
+    <h3>Palette colors</h3>
+    <div class="pane-palette-color-choices" role="group" aria-label="Palette colors">
+      <button type="button" class="pane-palette-color-option" data-palette-color-role="background"><span class="pane-palette-color-swatch"></span><span class="pane-palette-color-details"><span>Background</span><code></code></span></button>
+      <button type="button" class="pane-palette-color-option" data-palette-color-role="accent"><span class="pane-palette-color-swatch"></span><span class="pane-palette-color-details"><span>Accent</span><code></code></span></button>
+      <button type="button" class="pane-palette-color-option" data-palette-color-role="text"><span class="pane-palette-color-swatch"></span><span class="pane-palette-color-details"><span>Text</span><code></code></span></button>
+      <button type="button" class="pane-palette-color-option" data-palette-color-role="panel"><span class="pane-palette-color-swatch"></span><span class="pane-palette-color-details"><span>Panel</span><code></code></span></button>
+    </div>
+    <div class="divider"></div>
+    <label class="custom-pane-color-label" for="text-color">Custom color</label>
+    <div class="pane-custom-color">
+      <input id="text-color" type="color" value="#dae9f1">
+      <input id="color-hex" type="text" maxlength="7" spellcheck="false" aria-label="hex color" placeholder="#RRGGBB">
+    </div>
+    <button class="pane-color-reset" type="button">Use palette default</button>
+  </div>
+</template>
+<template id="area-shade-template">
+  <div class="area-shade" hidden>
+    <div class="pane-range">
+      <label>Background transparency <output></output></label>
+      <input type="range" min="0" max="100" step="10">
+    </div>
+    <div class="pane-range">
+      <label>Fade length <output></output></label>
+      <input type="range" min="0" max="100" step="5">
+    </div>
+    <div class="alignment-buttons shade-directions" role="group"></div>
+    <button type="button" class="shade-reset">Reset shading</button>
+  </div>
+</template>

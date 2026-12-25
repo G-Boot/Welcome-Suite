@@ -1,0 +1,35 @@
+          <div id="picture-source" hidden>
+            <div class="picture-tabs" role="group" aria-label="Choose a background source">
+              <button type="button" data-source="photo">Photo</button>
+              <button type="button" data-source="url">Image URL</button>
+              <button type="button" data-source="svg">SVG file</button>
+              <button type="button" data-source="art">Gallery</button>
+            </div>
+            <div id="picture-upload">
+              <input type="file" id="photo-file" accept="image/jpeg,image/png,image/webp" hidden>
+              <button type="button" id="photo-drop"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m4 17 4-3 3 2 5-6 5 5"/></svg><span>Choose a photo</span><small>Drop or paste a JPEG, PNG or WebP</small></button>
+              <small class="color-hint">Your photo stays in this browser. A compressed JPEG travels with the welcome.</small>
+              <div id="photo-tools" hidden>
+                <div class="palette-actions">
+                  <button type="button" id="photo-rotate">Rotate 90°</button>
+                  <button type="button" id="photo-flip" aria-pressed="false">Mirror</button>
+                  <button type="button" id="photo-reset">Reset crop &amp; look</button>
+                  <button type="button" id="photo-palette">Palette from photo</button>
+                </div>
+                <div class="picture-grid">
+                  <label>Photo look<select id="photo-effect" class="editor-select">
+                    <option value="original">Original</option><option value="vivid">Vivid</option><option value="mono">Black &amp; white</option><option value="sepia">Sepia</option><option value="warm">Warm</option><option value="cool">Cool</option>
+                  </select></label>
+                  <label>Photo budget<select id="photo-budget" class="editor-select"><option value="16">Small · 16 KB</option><option value="26">Balanced · 26 KB</option><option value="36">Detailed · 36 KB</option></select></label>
+                </div>
+                <div class="pane-range"><label for="photo-zoom">Zoom <output for="photo-zoom"></output></label><input id="photo-zoom" type="range" min="100" max="300" step="5"></div>
+                <div class="picture-grid">
+                  <div class="pane-range"><label for="photo-x">Horizontal focus <output for="photo-x"></output></label><input id="photo-x" type="range" min="0" max="100"></div>
+                  <div class="pane-range"><label for="photo-y">Vertical focus <output for="photo-y"></output></label><input id="photo-y" type="range" min="0" max="100"></div>
+                </div>
+                <small class="color-hint">Zoom in or change the wallpaper ratio to move the crop. The photo keeps its proportions as text grows.</small>
+              </div>
+            </div>
+            <div id="photo-status" role="status"></div>
+            <div class="picture-current"><span id="picture-current"></span><button type="button" id="picture-clear">Remove image</button></div>
+          </div>

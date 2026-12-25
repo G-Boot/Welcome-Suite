@@ -1,0 +1,39 @@
+        <section id="picture-composer" aria-label="Picture layout" hidden>
+          <div class="control-group-heading"><span>Layout</span></div>
+          <div class="background-mode-options" id="picture-presets" role="group" aria-label="Layout presets"></div>
+          <small class="color-hint">Presets arrange the header, first text block and footer. Other blocks, your image and wording stay yours.</small>
+          <div class="picture-grid">
+          <div class="pane-range"><label for="picture-inset">Inset over image <output for="picture-inset"></output></label><input id="picture-inset" type="range" min="0" max="32"></div>
+          <div class="pane-range"><label for="picture-clearance">Clear space <output for="picture-clearance"></output></label><input id="picture-clearance" type="range" min="0" max="320" step="4"></div>
+          </div>
+          <small class="color-hint">Keep part of the picture clear between top and bottom blocks. Centre blocks split this space above and below.</small>
+          <div class="control-group-heading"><span>Welcome blocks</span></div>
+          <div id="picture-list" aria-label="Blocks in reading order"></div>
+          <div class="palette-actions" id="picture-add">
+            <button type="button" data-add="text">+ Text</button>
+            <button type="button" data-add="pair">+ Panes</button>
+            <button type="button" data-add="divider">+ Divider</button>
+            <button type="button" data-add="space">+ Space</button>
+          </div>
+          <small class="color-hint">Select a block here or click its text in Live preview. Use the arrows to change the reading order.</small>
+          <div class="picture-actions palette-actions">
+            <button type="button" id="picture-duplicate"><i data-icon="copy"></i>Duplicate</button>
+            <button type="button" id="picture-rename"><i data-icon="pencil"></i>Rename</button>
+            <button type="button" id="picture-remove"><i data-icon="trash"></i>Delete</button>
+          </div>
+          <div class="field" id="picture-name-field" hidden><label for="picture-name">Editor name</label><input type="text" id="picture-name" maxlength="60" placeholder="Leave blank for an automatic name"></div>
+          <div class="picture-grid">
+            <label>Block layout<select class="editor-select" id="picture-kind"><option value="text">One text block</option><option value="pair">Side by side</option><option value="stack">Stacked panes</option></select></label>
+            <label>Typeface<select class="editor-select" id="picture-font"><option value="arial">Arial</option><option value="georgia">Georgia</option><option value="verdana">Verdana</option><option value="serif">Serif</option><option value="monospace">Monospace</option></select></label>
+            <label>Divider style<select class="editor-select" id="picture-line"><option value="solid">Solid</option><option value="double">Double</option><option value="dashed">Dashed</option><option value="dotted">Dotted</option></select></label>
+            <label>Line colour<select class="editor-select" id="picture-colour"><option value="accent">Accent</option><option value="ink">Text</option><option value="panel">Panel</option><option value="background">Background</option></select></label>
+            <div class="pane-range"><label for="picture-thickness">Thickness <output for="picture-thickness"></output></label><input id="picture-thickness" type="range" min="1" max="8"></div>
+            <div class="pane-range"><label for="picture-space">Space height <output for="picture-space"></output></label><input id="picture-space" type="range" min="1" max="160"></div>
+            <div class="pane-range"><label for="picture-width">Block width <output for="picture-width"></output></label><input id="picture-width" type="range" min="40" max="100" step="5"></div>
+            <label>Block position<select class="editor-select" id="picture-placement"><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option></select></label>
+            <div class="pane-range"><label for="picture-gap">Space above <output for="picture-gap"></output></label><input id="picture-gap" type="range" min="0" max="320"></div>
+            <div class="pane-range"><label for="picture-gutter">Pane gap <output for="picture-gutter"></output></label><input id="picture-gutter" type="range" min="0" max="32"></div>
+          </div>
+          <div class="palette-actions"><button type="button" id="picture-swap">Swap pane contents &amp; styles</button></div>
+          <small class="color-hint" id="picture-visibility" role="status"></small>
+        </section>

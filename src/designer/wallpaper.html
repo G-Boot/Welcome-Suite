@@ -1,0 +1,12 @@
+          <div id="background-url-control" class="field">
+            <label for="background-url">Raster image URL <small>Optional</small></label>
+            <input id="background-url" type="url" placeholder="https://example.org/background.png" aria-describedby="image-hint">
+            <small id="image-hint">Use a direct URL to a raster image such as PNG, JPEG, or GIF. Visitors need access to it. Entering a URL clears any vector background.</small>
+            <small id="image-dimensions" class="color-hint split-only" aria-live="polite"></small></div>
+          <div id="picture-cover" hidden>
+            <label class="pane-visibility"><input type="checkbox" id="picture-cover-on"> Cover the frame without stretching (904)</label>
+            <div class="picture-grid" id="picture-focus">
+              <div class="pane-range"><label for="picture-focus-x">Horizontal focus <output for="picture-focus-x"></output></label><input id="picture-focus-x" type="range" min="0" max="100"></div>
+              <div class="pane-range"><label for="picture-focus-y">Vertical focus <output for="picture-focus-y"></output></label><input id="picture-focus-y" type="range" min="0" max="100"></div>
+            </div>
+          </div>

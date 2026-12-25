@@ -1,0 +1,109 @@
+<section id="designer" aria-label="Welcome Designer visual editor" hidden>
+  <header class="ps-head">
+    <button id="ps-back" title="Form view and room settings" aria-label="Form view and room settings" data-glyph="sliders"></button>
+    <div class="ps-brand"><strong>Welcome Designer</strong><small id="ps-saved"></small></div>
+    <span class="ps-sep"></span>
+    <button id="ps-undo" title="Undo (Ctrl+Z)" data-glyph="undo"></button>
+    <button id="ps-redo" title="Redo (Ctrl+Y)" data-glyph="redo"></button>
+    <div id="ps-views" class="ps-switch">
+      <button data-view="edit" aria-pressed="true">Design</button>
+      <button data-view="preview">Room</button>
+      <button data-view="html">HTML</button>
+    </div>
+    <button id="ps-save" title="Save as the Welcome Designer default" data-glyph="save"><span>Save default</span></button>
+    <button id="ps-more" title="File and editing options" data-glyph="more" aria-expanded="false"></button>
+    <button id="ps-copy" class="ps-primary" data-glyph="copy">Copy HTML</button>
+    <button id="ps-apply" class="ps-primary" hidden>Apply to room</button>
+    <div id="ps-menu" class="ps-pop" hidden>
+      <button data-action="default">Save as default</button><button data-action="restore">Restore saved default</button>
+      <button data-action="original">Restore original design</button><hr>
+      <button data-action="rendered">Copy formatted welcome</button><button data-action="download">Download HTML</button>
+      <button data-action="exchange-open">Open welcome…</button><button data-action="exchange-save">Save welcome…</button>
+      <button data-action="project">Save editable project…</button><button data-action="open">Open editable project…</button>
+      <button data-action="blocks">My saved blocks</button><hr><button data-action="focus">Toggle distraction-free view</button><button data-action="fullscreen">Toggle full screen</button>
+      <button data-action="help">Editing shortcuts</button>
+    </div>
+    <input type="file" id="ps-project" hidden accept=".json,application/json">
+  </header>
+  <div class="ps-tools" id="ps-tools" role="toolbar" aria-label="Text formatting">
+    <select id="ps-font" title="Typeface" aria-label="Typeface"><option value="">Typeface</option><option value="arial">Arial</option><option value="georgia">Georgia</option><option value="verdana">Verdana</option><option value="serif">Serif</option><option value="monospace">Monospace</option></select>
+    <input title="Text size in pixels" type="number" min="8" max="64" id="ps-size" aria-label="Font size" value="15">
+    <button data-mark="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+    <button data-mark="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+    <button data-mark="underline" title="Underline (Ctrl+U)"><u>U</u></button>
+    <button data-mark="strike" title="Strikethrough"><s>S</s></button>
+    <label class="ps-ink" title="Text colour">A<input id="ps-ink" type="color" aria-label="Text colour"></label>
+    <label class="ps-ink ps-marker" title="Highlight colour">ab<input id="ps-marker" type="color" value="#f4be53" aria-label="Highlight colour"></label>
+    <button data-cmd="clear" title="Clear selection formatting" data-glyph="clear"></button>
+    <span class="ps-sep"></span>
+    <button data-align="left" title="Align left" data-glyph="left"></button><button data-align="center" title="Centre text" data-glyph="center"></button><button data-align="right" title="Align right" data-glyph="right"></button><button data-align="justify" title="Justify" data-glyph="justify"></button>
+    <span class="ps-sep"></span>
+    <button data-cmd="bullets" title="Bulleted lines" data-glyph="list"></button>
+    <button data-cmd="numbers" title="Numbered lines" data-glyph="numbers"></button>
+    <button data-cmd="link" title="Add or edit a link (Ctrl+K)" data-glyph="link"></button>
+    <button data-cmd="nick" title="Insert visitor name">$nick</button><button data-cmd="channel" title="Insert room name">$channel</button>
+    <button data-cmd="symbols" title="Insert a symbol" data-glyph="smile"></button>
+    <button data-cmd="copyStyle" data-glyph="paint" title="Copy a text style, then select text and click again"></button>
+  </div>
+  <div class="ps-grid">
+    <aside class="ps-left" aria-label="Insert and organise layers">
+      <div class="ps-panel-title"><strong>Insert</strong><button id="ps-layouts" data-glyph="layout" title="Layout presets">Layouts</button></div>
+      <div class="ps-insert">
+        <button data-add-ps="text" data-glyph="text">Text</button>
+        <button data-add-ps="pair" data-glyph="panes">Panes</button>
+        <button data-add-ps="image" data-glyph="photo">Image</button>
+        <button data-add-ps="stack" data-glyph="stack">Stack</button>
+        <button data-add-ps="divider" data-glyph="line">Divider</button>
+        <button data-add-ps="space" data-glyph="space">Space</button>
+      </div>
+      <input type="file" id="ps-file" accept="image/png,image/jpeg,image/webp" hidden>
+      <button class="ps-row" id="ps-paste" data-glyph="paste">Paste image <kbd>Ctrl V</kbd></button>
+      <button class="ps-row" id="ps-background" data-glyph="landscape">Background</button>
+      <div class="ps-panel-title ps-layers-title"><strong>Layers</strong><small>Shift to select</small></div>
+      <div id="ps-layers"></div>
+      <div class="ps-layer-actions">
+        <button data-op="up" title="Move up" data-glyph="up"></button><button data-op="down" title="Move down" data-glyph="down"></button>
+        <button data-op="group" title="Group selected layers or ungroup" data-glyph="group"></button>
+        <button data-op="duplicate" title="Duplicate (Ctrl+D)" data-glyph="duplicate"></button>
+        <button data-op="delete" title="Delete selected layers" data-glyph="trash"></button>
+      </div>
+    </aside>
+    <section class="ps-center" aria-label="Welcome canvas">
+      <div class="ps-ruler">
+        <button id="ps-left-toggle" title="Show or hide layers" data-glyph="layers"></button>
+        <div class="ps-switch" id="ps-width-list"><button data-width="auto">Fit</button><button data-width="291">291</button><button data-width="480">480</button><button data-width="720">720</button></div>
+        <label class="ps-pixels"><input id="ps-width" type="number" min="240" max="2400" step="1" aria-label="Canvas width"> px</label>
+        <div class="ps-zoom"><button id="ps-less" title="Zoom out">−</button><button id="ps-scale" title="Reset zoom">100%</button><button id="ps-more-zoom" title="Zoom in">+</button></div>
+        <button id="ps-right-toggle" title="Show or hide properties" data-glyph="sliders"></button>
+      </div>
+      <div id="ps-work">
+        <div id="ps-extents"><div id="ps-paper">
+          <div id="ps-art"></div>
+          <div id="ps-box" hidden>
+            <button id="ps-drag" data-drag="move" data-glyph="move" title="Drag to move this layer"></button>
+            <button id="ps-clone" data-op="duplicate" data-glyph="duplicate" title="Duplicate layer"></button>
+            <button id="ps-insert" title="Insert below this layer">+</button>
+            <button class="ps-handle" data-drag="w" title="Resize from left"></button><button class="ps-handle" data-drag="e" title="Resize from right"></button>
+            <button class="ps-handle" data-drag="split" title="Adjust pane split"></button>
+          </div>
+          <div id="ps-guide-line" hidden></div><div id="ps-guide-x" hidden></div>
+        </div></div>
+        <iframe sandbox="allow-same-origin" id="ps-room" title="Filetopia room preview" hidden></iframe>
+        <pre id="ps-code" tabindex="0" aria-label="Room HTML source" hidden></pre>
+        <textarea id="ps-source" aria-label="Room HTML source" readonly spellcheck="false" hidden></textarea>
+      </div>
+      <div class="ps-foot"><span id="ps-tip" role="status"></span><label><input id="ps-snap" type="checkbox" checked> Snap</label></div>
+    </section>
+    <aside class="ps-right" aria-label="Layer properties">
+      <div class="ps-switch" id="ps-tabs"><button data-panel="properties">Layer</button><button data-panel="photo">Backdrop</button><button data-panel="style">Design</button></div>
+      <div class="ps-scroll">
+        <div id="ps-properties"></div>
+        <div id="ps-photo" hidden><button id="ps-bg-paste" class="ps-wide" data-glyph="paste">Paste as background</button></div>
+        <div id="ps-style" hidden><div class="ps-subhead">Starting layouts</div><div id="ps-recipes"></div><div id="ps-global"></div></div>
+      </div>
+      <div id="ps-budget"><div><strong id="ps-bytes"></strong><span id="ps-chars"></span></div><meter max="60000" low="48000" high="54000" optimum="32000" value="0"></meter><small id="ps-problem"></small></div>
+    </aside>
+  </div>
+  <div id="ps-popup" class="ps-pop" hidden></div>
+  <div id="ps-toast" role="status" hidden></div>
+</section>

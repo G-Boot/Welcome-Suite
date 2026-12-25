@@ -1,0 +1,152 @@
+.count {
+  font: .74rem var(--mono);
+  border: 1px solid #3f463f;
+  color: #b4bcb4;
+  border-radius: 5px;
+  padding: 2px 6px;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pager span {
+  margin-right: 7px;
+  color: var(--muted);
+  font: .78rem var(--mono);
+}
+
+.pager button {
+  width: 31px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  background: #202420;
+}
+
+.pager svg {
+  width: 14px;
+  height: 14px;
+}
+
+#gallery {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 14px;
+  margin-top: 13px;
+}
+
+.template {
+  display: block;
+  position: relative;
+  padding: 0;
+  text-align: left;
+  overflow: hidden;
+  border: 1px solid var(--stroke);
+  background: var(--panel);
+  border-radius: 8px;
+  min-width: 0;
+}
+
+.template[aria-pressed=true] {
+  border-color: var(--green);
+  box-shadow: 0 0 0 1px var(--green);
+}
+
+.thumbnail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1.85;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.thumbnail iframe {
+  flex: none;
+  border: 0;
+  transform: scale(0);
+}
+
+.card-caption {
+  padding: 12px 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.card-caption b {
+  font-size: .96rem;
+  font-weight: 630;
+  letter-spacing: -.01em;
+}
+
+.card-caption small {
+  font: .71rem var(--mono);
+  color: #abb3ab;
+}
+
+.check {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: var(--green);
+  color: #172517;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+}
+
+.check svg {
+  width: 12px;
+  height: 12px;
+}
+
+@media (max-width:960px) {
+  .card-caption small {
+    display: none;
+  }
+}
+
+@media (max-width:720px) {
+  .thumbnail {
+    aspect-ratio: 1.5;
+  }
+
+  .card-caption {
+    padding: 9px;
+  }
+
+  .card-caption b {
+    font-size: .89rem;
+  }
+
+  #gallery {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 10px;
+  }
+
+  .pager span {
+    font-size: .72rem;
+  }
+
+  .card-caption small {
+    display: block;
+  }
+}
+
+@media (max-width:390px) {
+  .card-caption small {
+    display: none;
+  }
+
+  .pager {
+    gap: 3px;
+  }
+}

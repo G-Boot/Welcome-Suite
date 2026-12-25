@@ -1,0 +1,102 @@
+<dialog id="colour-picker" aria-labelledby="cp-title">
+  <div class="dialog-head"><h2 id="cp-title">Choose colour</h2><button id="cp-close" aria-label="Cancel colour selection">×</button></div>
+  <div class="cp-body">
+    <div class="cp-compare">
+      <button id="cp-before" title="Restore original colour"><span></span>Original</button>
+      <div id="cp-after"><span></span>New</div>
+      <button id="cp-favourite" aria-pressed="false" aria-label="Favourite colour" title="Add to favourites"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.5 7.1 1-5.1 5 1.2 7-6.3-3.3-6.3 3.3 1.2-7-5.1-5 7.1-1Z"/></svg></button>
+      <button id="cp-sample" aria-label="Sample from artwork" aria-pressed="false" title="Sample from artwork"><i data-icon="pipette"></i></button>
+    </div>
+    <div id="cp-plane" tabindex="0" role="group" aria-label="Saturation and brightness" aria-describedby="cp-help cp-values cp-contrast"><i></i></div>
+    <canvas id="cp-art" width="640" height="340" hidden tabindex="0" aria-label="Sample artwork with the arrow keys and Enter"></canvas>
+    <span class="sr-only" id="cp-help">Left and right change saturation. Up and down change brightness. Hold Shift for larger steps.</span>
+    <span class="sr-only" id="cp-values" aria-live="polite"></span>
+    <input id="cp-hue" type="range" min="0" max="359" aria-label="Hue" aria-describedby="cp-contrast">
+    <div id="cp-message" role="status" hidden></div>
+    <div class="cp-fields">
+      <label>HEX<input id="cp-hex" autocomplete="off" maxlength="7" spellcheck="false" autofocus aria-describedby="cp-contrast"></label>
+      <label>R<input id="cp-r" aria-label="Red" maxlength="3" inputmode="numeric" aria-describedby="cp-contrast"></label>
+      <label>G<input id="cp-g" aria-label="Green" maxlength="3" inputmode="numeric" aria-describedby="cp-contrast"></label>
+      <label>B<input id="cp-b" aria-label="Blue" maxlength="3" inputmode="numeric" aria-describedby="cp-contrast"></label>
+    </div>
+    <div id="cp-contrast" class="contrast-note" role="status" aria-atomic="true" hidden></div>
+    <div class="cp-shelf"><span>Favourites</span><div id="cp-saved" role="group" aria-label="Favourite colours"></div></div>
+    <div class="cp-shelf"><span>Recent</span><div id="cp-recent" role="group" aria-label="Recent colours"></div></div>
+  </div>
+  <div class="cp-actions"><button id="cp-native" hidden>System picker</button><button id="cp-cancel">Cancel</button><button id="cp-apply" class="primary">Apply</button></div>
+</dialog>
+<dialog id="confirm-action" class="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+  <form method="dialog">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-message"></p>
+    <div><button value="cancel" autofocus>Cancel</button><button value="accept" class="primary" id="confirm-accept"></button></div>
+  </form>
+</dialog>
+<dialog id="unlock-sizes" class="confirm-dialog" aria-labelledby="unlock-title" aria-describedby="unlock-message">
+  <form method="dialog">
+    <h2 id="unlock-title">Unlock text sizes?</h2>
+    <p id="unlock-message">One pane may start shouting while the other whispers. Different sizes can make one side harder to read and cause lines to wrap unevenly.</p>
+    <div><button value="cancel" autofocus>Keep linked</button><button value="unlock" class="primary">Unlock sizes</button></div>
+  </form>
+</dialog>
+<dialog id="palette-dialog" aria-labelledby="palette-title">
+  <div class="dialog-head"><h2 id="palette-title">New palette</h2><button id="close-palette" aria-label="Close palette editor">×</button></div>
+  <form id="palette-form">
+    <div class="field"><label for="custom-name">Palette name</label><input id="custom-name" required maxlength="40" autocomplete="off" autofocus></div>
+    <div id="palette-colors"></div>
+    <div id="palette-sample"><strong>Welcome to the room</strong><div>Message text on a panel</div>Message text on the background</div>
+    <div id="palette-contrast" class="contrast-note" role="status" aria-atomic="true"></div>
+    <small id="palette-note"></small>
+    <div class="palette-actions">
+      <button type="button" id="delete-palette">Delete</button>
+      <button type="button" id="cancel-palette">Cancel</button>
+      <button class="primary" id="save-palette">Save palette</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="guide"><div class="dialog-head"><h2>Compatibility guide</h2><button id="guide-close" aria-label="Close guide">×</button></div><div class="guide-content">
+<h3>Use your welcome in Filetopia FX</h3><p>Edit the welcome and select <b>Copy HTML</b>. In Filetopia FX, open <b>Room Properties › Welcome Message › &lt;&gt; (Edit HTML)</b>. Replace the source, click <b>Ok</b> and then <b>Save</b>. Download HTML saves the same fragment as a file. Use <b>Copy rendered HTML</b> to paste the formatted preview into a rich-text editor with Guest and The Lounge in place of the tokens.</p>
+<!-- app:creator -->
+<p><b>Copy Thumbnail</b> is disabled for all templates.</p>
+<h3>Drafts and defaults</h3>
+<p>Edits save automatically in this browser when local storage is available. <b>Undo</b> (Ctrl+Z) and <b>Redo</b> (Ctrl+Y or Ctrl+Shift+Z) remember each template’s recent edits separately until you close or reload the Studio. You can undo a reset too.</p>
+<p><b>Save as default</b> stores the current text and design and updates the thumbnail. Gallery thumbnails fill the card width and may crop the bottom of taller welcomes. Under <b>Reset</b>, choose <b>Restore saved default</b> for your saved version or <b>Restore original template</b> for the built-in welcome. Both keep your saved default. <b>Clear saved default</b> removes that saved version and restores the original thumbnail while keeping your current draft. Undo applies to draft edits only.</p>
+<!-- /app -->
+<h3>Previewing a room</h3><p>The archived JavaFX 8 client wraps welcome HTML in <code>div.notify</code> and applies its chat stylesheet followed by <code>global.css</code>. Choose a room theme from <code>home/css/</code>. To see what a visitor with a personal override sees, choose their preset from <code>home/css/presets/</code>. Select <b>Use room theme</b> to restore the remembered room, or choose any entry in <b>Room themes</b> to preview it directly. Set a pixel width to preview the welcome at a specific viewport size, or choose <b>Fit panel</b> to use the available space. These controls change the preview only. The recipient’s fonts, theme, room settings and JavaFX renderer can change the result.</p>
+<p>The room replaces <code>$nick</code> with the visitor’s nickname and <code>$channel</code> with the room name. The preview uses <b>Guest</b> and <b>The Lounge</b>. Your exported HTML keeps both placeholders.</p>
+<h3>Welcome background</h3><p>Below the palette, select the colour swatch or enter a six-digit hex colour. The colour stays with this welcome when you switch palettes. Choose <b>Use palette</b> to follow the palette again.</p>
+<!-- include creator/guide.html -->
+<!-- include designer/guide.html -->
+<h3>Element formatting</h3><p>Open the sliders beside a field to set text size, shadow, width, padding, spacing and borders. Alignment moves the text inside the block. Position moves the block itself once the width is below 100%. Use the eye to remove the element without losing its contents. Clear Show text to keep its fill and border.</p>
+<p>Check Link text size on the fields you want to adjust together. The first linked field supplies the starting size. Link transparency works the same way on single-pane templates. Unlinking keeps the current value. In two-pane templates, use Format left or Format right for heading, spacing, shadow and border controls.</p>
+<!-- app:creator -->
+<h3>Sections</h3><p>In single-pane templates, select a section heading to edit its heading, notes and formatting. Editor names follow the heading or show a section number when it’s blank. Use the pencil or double-click a marker to give it a private editor name. Press Enter to save or Escape to cancel. Clear the name to restore automatic naming. Names may repeat and never appear in the exported welcome. Add section copies the selected formatting with fresh text. Use the arrows on each section marker to move the header, welcome message, named sections and footer. Use the bin beside a named section’s arrows to delete it and its notes. You’ll be asked to confirm first. All sections count towards the welcome limits.</p>
+<!-- /app -->
+<h3>Text contrast</h3>
+<p>An <b>!</b> on a swatch or section marks text that may be hard to read. Open the swatch and choose the text or fill to see its ratio. Aim for <b>4.5:1</b>, or <b>3:1</b> for text at least 24 px high. Try a lighter or darker colour in the picker, or give the text a solid fill. <b>Cancel</b> keeps the original colour.</p>
+<p>The contrast tool checks visible text on every palette. Solid fills include panel transparency. An <b>estimate</b> samples the illustration or fade behind the words at the current preview width. Check other widths and any external wallpaper visually. Text shadows do not count. The palette editor checks its own sample. Look below the message size counters for low readings across the welcome. These suggestions never change your colours or prevent export.</p>
+<h3>Colours and shading</h3><p>Use the swatch beside a field to change text, background or border colour. The title has its own toolbar. Use the notes swatch to adjust list numbers in Film Society, or departure times and highlights in Night Express. The section surrounds the heading and notes. Notes can also have their own fill.</p>
+<p>Open the gradient button to choose a shade direction and fade length. Centre fades evenly towards both sides. A 0% fade gives a uniform fill. Use the existing transparency slider where present, or the one inside the shade controls. Reset shading keeps your colours. Linked header and footer transparency changes together.</p>
+<h3>Pane shading</h3><p>Adjust the shade fade under each pane’s transparency slider. The percentage sets how much of that pane fades to clear. Under Pane layout, choose Left, Right, Top or Bottom to start the shade at that edge. Centre fades equally to the left and right. Auto fades towards the other pane. Link the directions to use the same choice on both panes. Set fade length to 0% for a uniform fill. At 100% transparency the shade disappears.</p>
+<h3>Pane controls</h3><p>Auto-size uses the wallpaper ratio and stacks square or portrait layouts. Turn it off to adjust either width. The other pane takes the remaining space. The eye hides a pane’s text, colour and border while preserving its space. Show text hides only the heading and body. Edit the headings and messages below the shade controls. Clear Show mini preview to hide the smaller preview without changing your welcome.</p>
+<h3>Link controls</h3><p>Text sizes start linked. Confirm before unlocking them. Each centre padlock links one row using its last edited value. The header and footer have their own transparency locks. Unlocking leaves the values in place.</p>
+<h3>Supported formatting</h3><p>The builder escapes text and generates a small subset of the client’s AntiSamy policy. In City Lights, the selected ratio sets a minimum height so the welcome can grow to fit the greeting and leave room below it. The two panes fill the space between the header and footer. Text in either pane can be hidden while the pane background remains visible. Use the header, pane and footer swatches to change text, background or border colors independently. Each pane also has a heading color. The editor supports background transparency for the header, footer and panes, and adjustable text size. Alignment can be set independently for the header, each pane, and the footer. Single-pane templates can set a minimum welcome ratio and choose a width from 60% to 100%; longer text expands the welcome beyond the selected minimum height. Their thumbnail-inspired SVG artwork scales to fill the welcome. The builder uses divs, line breaks, images and inline styles for fonts, alignment, color, borders and spacing. The welcome itself is the content shown in the preview.</p>
+<p>Choose solid, dashed, dotted or double borders from 1 to 8 px. Double lines need at least 3 px. The border button turns the outline on or off. Single-pane templates can border the header, title, message, section, room notes and footer. Split templates can border the header, either pane and footer.</p>
+<h3>How size is counted</h3><p>The complete room HTML, including embedded images and SVGs, must fit within both 60,000 UTF-16 units and 60,000 UTF-8 bytes. Base64 encoding adds about a third to an image’s size. Text after tag stripping has a separate 10,000-unit limit. An emoji can count as two units, and escaped text such as <code>&amp;amp;</code> can count as several. The meters measure the room source. The Studio also checks the formatted preview when you use <b>Copy rendered HTML</b>. The client checks the HTML in its own editor again after parsing and cleaning it.</p>
+<h3>Archive references</h3><ul><li><code>FiletopiaFX.jar</code> — RoomProperties, Chat and the JavaFX manifest</li><li><code>lib/FTCore.jar</code> — Utils.stripHTML, Utils.toSafeHtml and org/filetopia/core/antisamy-ftfx.xml</li><li><code>home/css/</code> — style.css, global.css and presets</li><li><code>home/js/chatview.js</code> — chat line insertion</li></ul>
+</div></dialog>
+<input type="file" id="welcome-file" accept=".ftwelcome,application/json" hidden>
+<dialog id="welcome-exchange" aria-labelledby="exchange-title">
+  <div class="dialog-head"><h2 id="exchange-title">Open welcome</h2><button id="exchange-close" aria-label="Close welcome" autofocus>×</button></div>
+  <p id="exchange-hint"></p>
+  <div class="exchange-grid">
+    <div id="exchange-fields"></div>
+    <iframe title="Welcome file preview" id="exchange-preview" sandbox="" referrerpolicy="no-referrer"></iframe>
+  </div>
+  <div class="exchange-actions">
+    <span id="exchange-status" role="status"></span>
+    <button id="exchange-copy">Copy HTML</button>
+    <button id="exchange-save">Save welcome…</button>
+    <button class="primary" id="exchange-use">Open in editor</button>
+  </div>
+</dialog>

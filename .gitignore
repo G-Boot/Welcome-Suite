@@ -1,0 +1,34 @@
+# Local design files, profiles and exports
+*.ftwelcome
+welcome-designer.json
+picture-studio.json
+welcome-studio.json
+welcome-creator.json
+welcome-*-rooms.json
+designer-welcome.html
+/.filetopiafx/
+/private/
+/drafts/
+/exports/
+/snapshots/
+/screenshots/
+/test-results/
+
+# Credentials, local tools and temporary builds
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.log
+*.zip
+*.tar.gz
+*.class
+*.orig
+*.rej
+node_modules/
+__pycache__/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

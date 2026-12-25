@@ -1,0 +1,122 @@
+--- src/shared/templates.js
++++ src/shared/templates.js
+@@ -28,6 +28,9 @@
+   };
+ 
+   // Each layout has its own content and composition. Drafts retain all fields.
++  // Temporary external wallpaper for the Twin Horizons gallery card and welcome.
++  const horizonsWallpaper = 'https://images.hdqwalls.com/download/small-memory-lp-1920x1080.jpg';
++
+   // Defaults set the opening design. A named poster can also be applied
+   // independently, without replacing the editor's copy or section order.
+   const creatorTemplates = [
+@@ -59,6 +62,27 @@
+       defaults:{palette:'noir', frameRatio:'16:9', title:'Welcome to Film Society', heading:'Screening notes',
+         body:'Take a seat, $nick. The conversation in $channel starts after the credits.'},
+       label:'EVENING SCREENING', title:'FILM SOCIETY', body:'Welcome to $channel, $nick.', heading:'SCREENING NOTES', notes:'Name the film before discussing it.\nGive a heads-up before spoilers.', footer:'Enjoy the show.' },
++    { id:'orbit', name:'Orbital Station', type:'Community', palette:'orchid', art:'orbit', layout:'center',
++      defaults:{palette:'noir', artworkBackground:false, backgroundArtwork:'orbit-giant-902', backgroundTransparency:0,
++        headerDirection:'centre', headerFade:100, headerFillTransparency:70,
++        sectionDirection:'centre', sectionFade:90, sectionTransparency:30, notesDirection:'centre',
++        footerDirection:'centre', footerFade:85, footerFillTransparency:20},
++      label:'STATION BROADCAST', title:'Welcome aboard, $nick', body:'You’ve docked at $channel, our little corner of the universe.', heading:'Flight notes', notes:'Introduce yourself to the crew.\nKeep transmissions friendly.', footer:'Clear skies, everyone.' },
++    { id:'horizons', name:'Twin Horizons', type:'Two panes', palette:'lagoon', art:'horizons', layout:'split', label:'A PLACE TO GATHER', title:'Welcome, $nick', body:'You’ve arrived at $channel. Choose a side and make yourself at home.', heading:'Across the room', notes:'Share what brings you here.\nThere’s room for every point of view.', footer:'Good conversations start together.', leftPercent:50, backgroundUrl:'', backgroundArtwork:'express-moonlight', wallpaperRatio:'4:3', adaptPaneLayout:false, leftTransparency:10, rightTransparency:10,
++      defaults:{palette:'noir', body:'Hello, $nick. This is a quiet place to swap growing notes and ideas.',
++        wallpaperRatio:'16:9', backgroundUrl:horizonsWallpaper, backgroundArtwork:'none',
++        backgroundImageSource:horizonsWallpaper, backgroundImageWidth:1920, backgroundImageHeight:1080,
++        rightVisible:false, rightAlign:'right',
++        headerFooterLocked:true, headerTransparency:50, footerTransparency:50, headerAlign:'center', footerAlign:'center',
++        headerDirection:'centre', footerDirection:'centre', headerFade:85, footerFade:50, headerSize:11,
++        headerBackgroundColor:'#080808', footerBackgroundColor:'#080808', headerTextColor:'#FFFFFF', footerTextColor:'#FFFFFF',
++        leftBackgroundColor:'#03132C', leftTransparency:0, leftFade:100, leftDirection:'left', rightDirection:'top', rightFade:75,
++        leftTextColor:'#f5f5f5', rightTextColor:'#f5f5f5', leftSize:14, rightSize:14, leftHeadingSize:36, rightHeadingSize:36,
++        leftPadding:32, rightPadding:32, leftGap:40, rightGap:40, leftBorderWidth:8, rightBorderWidth:8, borderRightPane:true} },
++    { id:'sunset', name:'Sunset Lounge', type:'Social', palette:'amber', art:'sunset', layout:'lounge',
++      defaults:{artworkBackground:false, backgroundArtwork:'sunset-neon-902', frameRatio:'16:9', backgroundTransparency:50},
++      label:'AFTER HOURS', title:'The Sunset Lounge', body:'Glad you made it, $nick. Settle in for an easy evening in $channel.', heading:'In the lounge', notes:'Tell us what you’re listening to.\nGive everyone a turn.', footer:'Good company, all evening.' },
++    { id:'alpine', name:'Alpine Lodge', type:'Community', palette:'noir', art:'alpine', layout:'lodge', label:'THE TRAIL REGISTER', title:'A seat by the fire', body:'Welcome to $channel, $nick. Leave your pack by the door and say hello.', heading:'Around the lodge', notes:'Share a trail story.\nHelp newcomers find their way.', footer:'Take your time here.' },
+     { id:'signal', name:'City Lights', type:'Two panes', palette:'glacier', art:'signal', layout:'split', paneBackground:'panel', label:'CITY LIGHTS', title:'Welcome, $nick', body:'You’re tuned to $channel. Introduce yourself and tell us what you’re working on.', heading:'On the board', notes:'Today’s topic: works in progress.\nShare a question or lend a hand.', footer:'Thanks for dropping by.', leftPercent:60, backgroundUrl:'', backgroundArtwork:'city', leftTransparency:30, rightTransparency:40,
+       defaults:{palette:'noir', wallpaperRatio:'21:9', rightVisible:false, backgroundTransparency:0, cityShadeVersion:2,
+         leftTransparency:40, leftFade:70, leftPadding:8, leftDirection:'top', leftSize:14, rightSize:14,
+@@ -75,6 +99,28 @@
+         notes:'20:00 | Introductions\n20:15 | Travel stories\n21:00 | Open chat'},
+       label:'NIGHT EXPRESS  /  PLATFORM 07', title:'All aboard, $nick', body:'Welcome to $channel. Grab a window seat and tell us where you’re joining from.',
+       heading:'Tonight’s departures · UTC', notes:'* 20:00 | Introductions\n20:15 | Travel stories\n21:00 | Open chat', footer:'Missed a stop? Jump in anytime.' },
++    { id:'meetup', name:'Meetup Board', type:'Events', palette:'amber', art:'meetup', layout:'broadcast',
++      defaults:{palette:'ink', artworkBackground:false, backgroundArtwork:'quiet', frameRatio:'16:9'},
++      label:'COMMUNITY CALENDAR', title:'Tonight in $channel', body:'Welcome, $nick. Get comfortable before the discussion begins.', heading:'Running order', notes:'Introductions and announcements\nOpen discussion\nQuestions from the room', footer:'Everyone is welcome to join in.' },
++    { id:'radio', name:'Radio Room', type:'Music', palette:'coral', art:'radio', layout:'broadcast',
++      backgroundArtwork:'radio-airwaves-902',
++      defaults:{airwaves:true, frameRatio:'16:10', label:'ON THE AIR', title:'$channel',
++        body:'Welcome, $nick. What should we play next?', heading:'REQUEST LINE',
++        notes:'Tell us the artist and song title.\nOne request at a time, please.',
++        headerAlign:'center', titleAlign:'center', bodyAlign:'center', sectionAlign:'center', notesAlign:'center', footerAlign:'center',
++        welcomeHeaderTransparency:100, headerSize:12, titleSize:34, titleGap:3,
++        bodyGap:0, bodyPadding:12, bodySize:17, sectionGap:0, sectionPadding:9, sectionFillTransparency:0,
++        sectionSize:13, notesTransparency:100, notesSize:14, footerGap:0, footerPadding:9},
++      label:'ON THE AIR', title:'You’re tuned to $channel', body:'Welcome, $nick. Browse the playlist and share a track with the room.', heading:'On rotation', notes:'Post the artist and track name.\nQueue one request at a time.', footer:'Thanks for listening.' },
++    { id:'arcade', name:'Arcade Lobby', type:'Games', palette:'copper', art:'arcade', layout:'console',
++      defaults:{artworkBackground:false, backgroundArtwork:'classic-arcade', frameRatio:'16:10'},
++      label:'GAME SELECT', title:'Your turn, $nick', body:'Pull up a chair in $channel. The cartridge is in and the joystick is yours.', heading:'House rules', notes:'Post your game and time zone.\nPlay fair and cheer each other on.', footer:'Pass the joystick after your round.' },
++    { id:'quiet', name:'Quiet Hours', type:'Minimal', palette:'paper', art:'quiet', layout:'lounge', label:'QUIET HOURS', title:'Hello, $nick', body:'Welcome to $channel. Stay a little while.', heading:'', notes:'', footer:'Read along or join in at your own pace.' },
++    { id:'archive', name:'Archive Desk', type:'Sharing', palette:'paper', art:'archive', layout:'ledger', label:'COLLECTION NOTES', title:'Welcome to the archive', body:'Looking for something, $nick? Tell us about the collection you’re exploring.', heading:'At the desk', notes:'Include a title and edition in requests.\nCredit the original creator.', footer:'Filed with care in $channel.' },
++    { id:'help', name:'Help Desk', type:'Support', palette:'glacier', art:'help', layout:'ledger',
++      defaults:{palette:'noir', backgroundTransparency:0, textShadow:'auto'},
++      label:'MEMBER SUPPORT', title:'How can we help?', body:'Hi $nick. Describe what you’re trying to do and where you got stuck.', heading:'Before you ask', notes:'Mention your operating system.\nRemove personal details from logs.', footer:'A room volunteer will be with you soon.' },
++    { id:'terminal', name:'Terminal', type:'Console', palette:'phosphor', art:'terminal', layout:'console', label:'CONNECTION ESTABLISHED', title:'Welcome to The Terminal', body:'Hello, $nick. You’ve connected to $channel. Make yourself at home.', heading:'Room guidelines', notes:'Be kind to your fellow users.\nAsk before sending a private message.', footer:'Enjoy your stay.' },
+     { id:'ocean', name:'Ocean Depths', type:'Community', palette:'cobalt', art:'into-blue-902', layout:'center', backgroundArtwork:'into-blue-902', posterName:'Into the Blue', posterColours:oceanColours, noteMarker:'○', markerName:'Bubbles',
+       posterDefaults:{oceanOverlay:true, noSections:true, label:'', body:'', heading:'', notes:'', titleSize:23, titleGap:0, headerSize:11,
+         headerFillTransparency:80, headerFade:60, bodySize:15, bodyGap:0, bodyPadding:5, bodyFillTransparency:30,
+--- src/creator/gallery.js
++++ src/creator/gallery.js
+@@ -19,6 +19,7 @@
+   moveGalleryCard('glass',6);
+   moveGalleryCard('mandala',7);
+   moveGalleryCard('ocean',8);
++  moveGalleryCard('meetup',21);
+   let page = 0;
+ 
+   function fitThumbnail(cover) {
+--- src/creator/index.html
++++ src/creator/index.html
+@@ -19,7 +19,7 @@
+   <div class="intro"><div><h1>Welcome Creator<span class="cursor" aria-hidden="true"></span></h1>
+     <p>Create a room welcome message for Filetopia FX.</p></div>
+     <div class="welcome-files"><button data-welcome="open">Open welcome…</button><button data-welcome="save">Save welcome…</button></div>
+-    <span class="offline" title="The editor works offline. Saved wallpaper links need a connection."><i data-icon="chip"></i>Offline editor</span>
++    <span class="offline" title="The editor works offline. Twin Horizons loads its placeholder wallpaper from images.hdqwalls.com."><i data-icon="chip"></i>Offline editor</span>
+   </div>
+   <section class="library" aria-labelledby="library-title"><div class="section-row">
+     <div class="section-title"><i data-icon="grid"></i><h2 id="library-title">Template library</h2><span class="count" id="template-count"></span></div>
+--- src/creator/guide.html
++++ src/creator/guide.html
+@@ -36,8 +36,10 @@
+ <p>The factory header and footer use a darker shade behind the lettering. Long words can wrap in all six fields. Filetopia replaces <code>$nick</code> and <code>$channel</code> after export. If a name is too wide, scroll that pane, header or footer sideways to read it.</p>
+ <p>With <b>Auto-size panes</b> off, the sliders keep your requested split. City Lights reserves at least 34% for each visible pane with text. Padding and thick borders can require more. Look beside <b>Auto-size panes</b> for the split used in the preview and export.</p>
+ <p>Change the preview width to see the towers, train and waterfront shift against each other. The room welcome follows the selected ratio even when you resize one pixel at a time. Longer text can make it taller. The scene stays still at a fixed size.</p>
+-<h3>Saved templates</h3>
+-<p>The gallery contains ten templates. Drafts and defaults for archived templates stay in local storage for use when the templates are restored. You can choose shared illustrations in Ocean Depths.</p>
++<h3>Radio Room</h3>
++<p>Use <b>Stream links</b> to add your room’s listening link and guest DJs. Give each link a name and an optional second line for the genre, show time or bitrate. Without a name, the room link reads <b>Listen live</b> and each DJ link shows its host. Use public URLs, since everyone in the room can see the full address.</p>
++<p>The arrows move the entire list or individual DJs. Clear <b>Show</b> to take a stream out of the welcome. Use <b>Open</b> to check a link in a separate tab. The preview never plays audio.</p>
++<p><b>Airwaves (902)</b> draws a static equalizer. Change the levels, bar style and colours, or hide the microphone.</p>
+ <h3>Colour picker</h3>
+ <p>Click a custom colour square. Choose a hue on the rainbow strip, then drag in the square or use the arrow keys to set saturation and brightness. You can also type six hex digits or RGB values from 0 to 255. Click <b>Original</b> to start again. <b>Apply</b> commits a colour. <b>Cancel</b> or Escape discards it.</p>
+ <p>Click the star to save or remove a favourite. Favourites are saved immediately. The eyedropper samples the rendered colours of embedded artwork when available. In Stained Glass Studio the separate brush eyedropper picks the underlying pane colour.</p>
+--- src/shared/dialogs.html
++++ src/shared/dialogs.html
+@@ -68,12 +68,12 @@
+ <h3>Text contrast</h3>
+ <p>An <b>!</b> on a swatch or section marks text that may be hard to read. Open the swatch and choose the text or fill to see its ratio. Aim for <b>4.5:1</b>, or <b>3:1</b> for text at least 24 px high. Try a lighter or darker colour in the picker, or give the text a solid fill. <b>Cancel</b> keeps the original colour.</p>
+ <p>The contrast tool checks visible text on every palette. Solid fills include panel transparency. An <b>estimate</b> samples the illustration or fade behind the words at the current preview width. Check other widths and any external wallpaper visually. Text shadows do not count. The palette editor checks its own sample. Look below the message size counters for low readings across the welcome. These suggestions never change your colours or prevent export.</p>
+-<h3>Colours and shading</h3><p>Use the swatch beside a field to change text, background or border colour. The title has its own toolbar. Use the notes swatch to adjust list numbers in Film Society, or departure times and highlights in Night Express. The section surrounds the heading and notes. Notes can also have their own fill.</p>
++<h3>Colours and shading</h3><p>Use the swatch beside a field to change text, background or border colour. The title has its own toolbar. Use the notes swatch to adjust list numbers in Film Society, Archive Desk and Help Desk, or departure times and highlights in Night Express. The section surrounds the heading and notes. Notes can also have their own fill.</p>
+ <p>Open the gradient button to choose a shade direction and fade length. Centre fades evenly towards both sides. A 0% fade gives a uniform fill. Use the existing transparency slider where present, or the one inside the shade controls. Reset shading keeps your colours. Linked header and footer transparency changes together.</p>
+ <h3>Pane shading</h3><p>Adjust the shade fade under each pane’s transparency slider. The percentage sets how much of that pane fades to clear. Under Pane layout, choose Left, Right, Top or Bottom to start the shade at that edge. Centre fades equally to the left and right. Auto fades towards the other pane. Link the directions to use the same choice on both panes. Set fade length to 0% for a uniform fill. At 100% transparency the shade disappears.</p>
+ <h3>Pane controls</h3><p>Auto-size uses the wallpaper ratio and stacks square or portrait layouts. Turn it off to adjust either width. The other pane takes the remaining space. The eye hides a pane’s text, colour and border while preserving its space. Show text hides only the heading and body. Edit the headings and messages below the shade controls. Clear Show mini preview to hide the smaller preview without changing your welcome.</p>
+ <h3>Link controls</h3><p>Text sizes start linked. Confirm before unlocking them. Each centre padlock links one row using its last edited value. The header and footer have their own transparency locks. Unlocking leaves the values in place.</p>
+-<h3>Supported formatting</h3><p>The builder escapes text and generates a small subset of the client’s AntiSamy policy. In City Lights, the selected ratio sets a minimum height so the welcome can grow to fit the greeting and leave room below it. The two panes fill the space between the header and footer. Text in either pane can be hidden while the pane background remains visible. Use the header, pane and footer swatches to change text, background or border colors independently. Each pane also has a heading color. The editor supports background transparency for the header, footer and panes, and adjustable text size. Alignment can be set independently for the header, each pane, and the footer. Single-pane templates can set a minimum welcome ratio and choose a width from 60% to 100%; longer text expands the welcome beyond the selected minimum height. Their thumbnail-inspired SVG artwork scales to fill the welcome. The builder uses divs, line breaks, images and inline styles for fonts, alignment, color, borders and spacing. The welcome itself is the content shown in the preview.</p>
++<h3>Supported formatting</h3><p>The builder escapes text and generates a small subset of the client’s AntiSamy policy. In Twin Horizons, Auto uses the background image dimensions when they are known. In City Lights, the selected ratio sets a minimum height so the welcome can grow to fit the greeting and leave room below it. Twin Horizons keeps the selected ratio. In both templates the two panes fill the space between the header and footer. Text in either pane can be hidden while the pane background remains visible. Use the header, pane and footer swatches to change text, background or border colors independently. Each pane also has a heading color. Both templates support background transparency for the header, footer and panes, and adjustable text size. Alignment can be set independently for the header, each pane, and the footer. Twin Horizons also offers palette-aware illustrations, including 12 standalone backdrops. Single-pane templates can set a minimum welcome ratio and choose a width from 60% to 100%; longer text expands the welcome beyond the selected minimum height. Their thumbnail-inspired SVG artwork scales to fill the welcome. The builder uses divs, line breaks, images and inline styles for fonts, alignment, color, borders and spacing. The welcome itself is the content shown in the preview.</p>
+ <p>Choose solid, dashed, dotted or double borders from 1 to 8 px. Double lines need at least 3 px. The border button turns the outline on or off. Single-pane templates can border the header, title, message, section, room notes and footer. Split templates can border the header, either pane and footer.</p>
+ <h3>How size is counted</h3><p>The complete room HTML, including embedded images and SVGs, must fit within both 60,000 UTF-16 units and 60,000 UTF-8 bytes. Base64 encoding adds about a third to an image’s size. Text after tag stripping has a separate 10,000-unit limit. An emoji can count as two units, and escaped text such as <code>&amp;amp;</code> can count as several. The meters measure the room source. The Studio also checks the formatted preview when you use <b>Copy rendered HTML</b>. The client checks the HTML in its own editor again after parsing and cleaning it.</p>
+ <h3>Archive references</h3><ul><li><code>FiletopiaFX.jar</code> — RoomProperties, Chat and the JavaFX manifest</li><li><code>lib/FTCore.jar</code> — Utils.stripHTML, Utils.toSafeHtml and org/filetopia/core/antisamy-ftfx.xml</li><li><code>home/css/</code> — style.css, global.css and presets</li><li><code>home/js/chatview.js</code> — chat line insertion</li></ul>
