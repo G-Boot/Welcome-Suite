@@ -11,7 +11,8 @@ if (!sets.includes(group) || !['restore','shelve'].includes(action)) {
   console.error('Use sh archive/<group>/library.sh restore|shelve');
   process.exit(2);
 }
-const original = require('../src/shared/templates.js');
+const original = require('../src/creator/templates.js');
+const designer = require('../src/shared/templates.js');
 const included = {
   'creator-artwork': !original.archivedArtwork.has('alpine'),
   'creator-templates': original.templates.some(t => t.id === 'orbit'),
@@ -39,12 +40,13 @@ try {
     for (const [,file] of patch.matchAll(/^\+\+\+ (src\/[\w./-]+)$/gm)) files.add(file);
     included[name] = restore;
   }
-  const model = require(path.join(trial,'src/shared/templates.js'));
+  const model = require(path.join(trial,'src/creator/templates.js'));
+  const nextDesigner = require(path.join(trial,'src/shared/templates.js'));
   const cards = model.templates.filter(t => t.id !== 'picture');
   const ids = model.artworkGroups.flatMap(g => g.options.map(o => o.id));
   const selection = name => require('./'+name+'/selection.json');
   const archivedCards = selection('creator-templates');
-  assert.equal(cards.length,included['creator-templates'] ? 21 : 10);
+  assert.equal(cards.length,included['creator-templates'] ? 28 : 17);
   for (const [id,name] of Object.entries(archivedCards)) {
     assert.equal(cards.find(t => t.id === id)?.name, included['creator-templates'] ? name : undefined);
   }
@@ -56,18 +58,21 @@ try {
   }
   assert.equal(new Set(ids).size,ids.length);
   for (const id of ids) assert.ok(model.artworkSource(id,'#142530','#93d7f4','#29414e'),id);
-  for (const t of original.templates) {
-    const kept = model.templates.find(u => u.id === t.id);
-    if (!kept && Object.hasOwn(archivedCards,t.id)) continue;
-    assert.deepEqual(model.newDraft(kept),original.newDraft(t));
-    for (const render of ['generate','generateChat']) {
-      assert.ok(model[render](kept,model.newDraft(kept)) === original[render](t,original.newDraft(t)),t.id);
+  // Both catalogues must survive archive changes without altering a retained welcome.
+  for (const [before,after] of [[original,model],[designer,nextDesigner]]) {
+    for (const t of before.templates) {
+      const kept = after.templates.find(u => u.id === t.id);
+      if (!kept && Object.hasOwn(archivedCards,t.id)) continue;
+      assert.deepEqual(after.newDraft(kept),before.newDraft(t));
+      for (const render of ['generate','generateChat']) {
+        assert.ok(after[render](kept,after.newDraft(kept)) === before[render](t,before.newDraft(t)),t.id);
+      }
     }
   }
   execFileSync(process.execPath,['build.cjs'],{cwd:trial});
   fs.mkdirSync(path.join(root,'dist'),{recursive:true});
   for (const file of files) fs.copyFileSync(path.join(trial,file),path.join(root,file));
-  console.log('Rebuilt both apps with '+cards.length+' Creator cards and '+ids.length+' shared illustrations.');
+  console.log('Rebuilt both apps with '+cards.length+' cards and '+ids.length+' illustrations in Welcome Templates.');
 } finally {
   fs.rmSync(trial,{recursive:true,force:true});
 }

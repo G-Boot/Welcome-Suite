@@ -14,8 +14,8 @@ test('Creator cards and optional artwork can be restored independently of Design
   for (const file of ['archive','src','build.cjs']) {
     fs.cpSync(path.join(root,file),path.join(cwd,file),{recursive:true});
   }
-  const load = () => {
-    const file = path.join(cwd,'src/shared/templates.js');
+  const load = (app = 'shared') => {
+    const file = path.join(cwd,'src',app,'templates.js');
     delete require.cache[file];
     return require(file);
   };
@@ -36,6 +36,10 @@ test('Creator cards and optional artwork can be restored independently of Design
     const restore = library === 'creator-templates' ? large : library === 'optional-artwork' && fullArt;
     execFileSync('sh',['archive/'+library+'/library.sh',restore?'restore':'shelve'],{cwd});
     const model = load();
+    const creator = load('creator');
+    assert.equal(creator.templates.length,large ? 28 : 17);
+    assert.equal(creator.artworkGroups[0].options.length,library === 'creator-artwork' ? 18 : fullArt ? 68 : 26);
+    assert.ok(!creator.templates.some(t => t.id === 'picture'));
     assert.equal(model.templates.length,large ? 22 : 11);
     assert.equal(model.artworkGroups[0].options.length,library === 'creator-artwork' ? 11 : fullArt ? 61 : 19);
     const designer = model.templates.find(t => t.id === 'picture');
@@ -45,6 +49,7 @@ test('Creator cards and optional artwork can be restored independently of Design
     }
     for (const [id,name] of Object.entries(cards)) {
       assert.equal(model.templates.find(t => t.id === id)?.name,large ? name : undefined);
+      assert.equal(creator.templates.find(t => t.id === id)?.name,large ? name : undefined);
     }
   }
   for (const file of Object.values(outputs)) {

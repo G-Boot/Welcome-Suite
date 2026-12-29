@@ -1,0 +1,102 @@
+        <section id="stained-settings" aria-labelledby="stained-heading" hidden>
+          <div class="control-group-heading"><span id="stained-heading">Stained Glass</span></div>
+          <small id="stained-hidden-hint" class="color-hint" hidden>Reduce transparency to show the window in your welcome.</small>
+          <div id="stained-presets" role="group" aria-label="Window designs"></div>
+          <div class="palette-actions">
+            <button type="button" id="shuffle-stained" data-tip="Try a new combination. Keep your paint, locked settings and message.">Shuffle window</button>
+            <button type="button" id="reset-stained" data-tip="Restore the Kingfisher window and clear all glass paint and locks. Keep your message, palette and layout.">Reset window</button>
+          </div>
+          <fieldset id="stained-locks">
+            <legend>Keep when shuffling</legend>
+            <label><input type="checkbox" data-keep="focus">Centre</label>
+            <label><input type="checkbox" data-keep="architecture">Surround</label>
+            <label><input type="checkbox" data-keep="colour">Colours &amp; lead</label>
+            <label><input type="checkbox" data-keep="light">Light</label>
+          </fieldset>
+          <div class="glass-grid">
+            <label>Centrepiece<select name="subject" id="stained-subject" data-tip="Change the subject in the medallion. Each one remembers your paint."></select></label>
+            <label>Glass palette<select name="harmony" id="stained-harmony" data-tip="Recolour the unpainted glass. Your custom colours and hand-painted panes stay in place."></select></label>
+          </div>
+          <details id="stained-paint">
+            <summary>Paint the glass</summary>
+            <div class="glass-grid">
+              <label>Brush<select id="stained-mode" data-tip="Choose how much glass to paint with each click.">
+                <option value="one">One pane</option><option value="pair">Mirrored sides</option>
+                <option value="area">Whole section</option><option value="dye">Matching colour</option>
+              </select></label>
+              <div class="palette-actions"><button type="button" id="stained-zoom" aria-pressed="false" data-tip="Enlarge the painting surface. Scroll to reach the edges.">Zoom in</button></div>
+            </div>
+            <div id="stained-inks" role="group" aria-label="Glass brush colours"></div>
+            <div class="glass-tools">
+              <input type="color" id="stained-brush" aria-label="Custom brush colour" value="#e43c66">
+              <input type="text" id="stained-hex" aria-label="Brush hex colour" spellcheck="false" maxlength="7" value="#E43C66">
+              <button type="button" id="stained-sample" aria-label="Sample pane" aria-pressed="false" data-tip="Choose a pane to pick up its colour. Escape cancels."><i data-icon="pipette"></i></button>
+              <button type="button" id="stained-erase" aria-pressed="false" data-tip="Restore the colour under your paint. The brush size still applies.">Eraser</button>
+            </div>
+            <p id="stained-paint-note" class="glass-intro" role="status"></p>
+            <div id="stained-stage">
+              <div id="stained-canvas" role="group" aria-label="Paint the window" aria-describedby="stained-paint-note stained-keys"></div>
+            </div>
+            <span class="sr-only" id="stained-keys">Use left and right to move between panes and up and down to change sections. Enter or Space paints.</span>
+            <div class="palette-actions">
+              <button type="button" id="stained-clear" data-tip="Clear individual pane edits on this window. Hidden subjects and other designs keep their paint.">Clear pane paint</button>
+              <button type="button" id="stained-clear-dyes" data-tip="Restore all matching colours to the glass palette. Keep individual pane edits.">Restore palette colours</button>
+            </div>
+          </details>
+          <details>
+            <summary>Compose the window</summary>
+            <div class="glass-grid">
+              <div class="pane-range">
+                <label for="stained-size">Size <output for="stained-size"></output></label>
+                <input type="range" id="stained-size" name="size" min="65" max="100" data-unit="%" data-tip="Resize the medallion within the window. Raised or lowered medallions stay inside the frame.">
+              </div>
+              <div class="pane-range">
+                <label for="stained-lift">Lift <output for="stained-lift"></output></label>
+                <input type="range" id="stained-lift" name="lift" min="-12" max="12" data-unit="%" data-tip="Move the centre up or down. Zero centres it.">
+              </div>
+              <div class="pane-range">
+                <label for="stained-turn">Turn <output for="stained-turn"></output></label>
+                <input type="range" id="stained-turn" name="turn" min="-20" max="20" data-unit="°" data-tip="Turn the subject inside its rim. Painted panes follow the turn.">
+              </div>
+              <label id="stained-facing"><input id="stained-reverse" name="reverse" type="checkbox" data-tip="Turn the whole bird and perch to the right."> Face right</label>
+            </div>
+            <div class="palette-actions"><button type="button" data-reset-stained="focus">Reset centre</button></div>
+            <div class="glass-grid">
+              <label>Background<select name="field" id="stained-field" data-tip="Change the cut of the surrounding glass and the light beyond it."></select></label>
+              <label>Side panels<select name="sides" id="stained-sides" data-tip="Frame the centre with flowers or spires. Choose Open for uninterrupted light."></select></label>
+              <label>Border<select name="frame" id="stained-frame" data-tip="Choose the rim and corner decorations."></select></label>
+              <div class="pane-range">
+                <label for="stained-cuts">Divisions <output for="stained-cuts"></output></label>
+                <input type="range" name="cuts" id="stained-cuts" min="8" max="20" data-tip="Change the number of rim jewels and the spacing of the background. This also recuts the rose and compass.">
+              </div>
+            </div>
+            <div class="palette-actions"><button type="button" data-reset-stained="architecture">Reset surround</button></div>
+          </details>
+          <details>
+            <summary>Light &amp; leadwork</summary>
+            <div class="glass-grid">
+              <div class="pane-range">
+                <label for="stained-light">Daylight <output for="stained-light"></output></label>
+                <input type="range" name="light" id="stained-light" min="0" max="100" data-unit="%" data-tip="Let more daylight through the coloured glass.">
+              </div>
+              <div class="pane-range">
+                <label for="stained-angle">Direction <output for="stained-angle"></output></label>
+                <input type="range" name="angle" id="stained-angle" min="-75" max="75" data-unit="°" data-tip="Angle the light and reflections from left or right.">
+              </div>
+              <div class="pane-range">
+                <label for="stained-texture">Ripples <output for="stained-texture"></output></label>
+                <input type="range" name="texture" id="stained-texture" min="0" max="100" data-unit="%" data-tip="Move from smooth colour to deeply rippled glass.">
+              </div>
+              <label><input id="stained-glints" name="glints" type="checkbox" data-tip="Add tiny points of light across the polished surface."> Glints</label>
+            </div>
+            <div class="palette-actions"><button type="button" data-reset-stained="light">Reset light</button></div>
+            <div class="glass-grid">
+              <label class="glass-line">Lead <input type="color" id="stained-lead" name="lead" aria-label="Lead colour" data-tip="Tint the metal seams between panes."></label>
+              <div class="pane-range">
+                <label for="stained-weight">Lead width <output for="stained-weight"></output></label>
+                <input type="range" name="weight" id="stained-weight" min="1" max="7" data-tip="Choose delicate seams or bold silhouettes.">
+              </div>
+            </div>
+            <div class="palette-actions"><button type="button" data-reset-stained="colour">Reset colours &amp; lead</button></div>
+          </details>
+        </section>

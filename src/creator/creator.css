@@ -1,3 +1,15 @@
+.intro { flex-wrap: wrap; }
+.room-starting :is(#workspace,#room-notice,[data-welcome="save"]){display:none}
+#room-start {margin:20px 0;padding:18px;border:1px solid var(--stroke);background:var(--panel);border-radius:12px}
+#room-start .section-row {flex-wrap:wrap;gap:10px}
+#room-heading {overflow-wrap:anywhere;min-width:0}
+#resume-draft {font-size:13px;padding:8px 12px;font-weight:600}
+#room-guidance {line-height:1.5;margin:8px 0;color:var(--muted)}
+#review-room {display:block;width:100%;height:clamp(260px,46vh,580px);border:0;margin-top:14px}
+@media (max-width: 1320px) {
+  .welcome-files { order: 1; width: 100%; justify-content: flex-start; }
+}
+
 .count {
   font: .74rem var(--mono);
   border: 1px solid #3f463f;

@@ -13,19 +13,30 @@ async function check(app, sample) {
   const byId = id => document.getElementById(id);
   const requireThat = (value, message) => { if (!value) throw Error(message); };
   try {
+    const previous = window.app.loadState();
     await window.ftOpenRoomWelcome('room', sample);
-    const state = JSON.parse(window.app.loadState()).workspaces[app];
-    const draft = state.drafts[state.selected];
     const text = 'Bienvenidos a la sala #musica';
-    if (app === 'creator') {
-      requireThat(draft.body.includes(text), 'Creator did not load the room text');
-    } else {
-      requireThat(draft.picture.rows.some(row => row.kind === 'text'), 'Missing Designer text layer');
-    }
     requireThat(window.ftReplacesOther('room', sample), 'Unrecognised HTML should have a replacement warning');
-    // The simulated destination is empty. No actual room or file is touched.
-    byId('apply-room').click();
-    requireThat(window.current?.includes(text), 'Room export lost the imported text');
+    if (app === 'creator') {
+      requireThat(window.app.loadState() === previous, 'The room replaced a local draft');
+      requireThat(byId('review-room').srcdoc.includes(text), 'Room preview lost the greeting');
+      document.querySelector('#gallery .template').click();
+      byId('body').value = text;
+      byId('body').dispatchEvent(new Event('input', {bubbles:true}));
+      byId('apply-room').click();
+      requireThat(byId('welcome-review').open && !window.current, 'Room review was skipped');
+      const accept = byId('review-accept');
+      // Review enables Apply after the embedded artwork has decoded.
+      for (let i = 0; accept.disabled && i < 100; i++) await new Promise(resolve => setTimeout(resolve, 25));
+      accept.click();
+      requireThat(window.current === byId('source').value, 'Applied HTML differs from the preview');
+    } else {
+      const state = JSON.parse(window.app.loadState()).workspaces[app];
+      const draft = state.drafts[state.selected];
+      requireThat(draft.picture.rows.some(row => row.kind === 'text'), 'Missing Designer text layer');
+      byId('apply-room').click();
+    }
+    requireThat(window.current?.includes(text), 'Room export lost the greeting');
     requireThat(!window.current.includes('filetopia-welcome'), 'Editable data in the room export');
     requireThat(!window.ftReplacesOther('room', window.current), 'Applied design not recognised');
     document.body.dataset.check = 'passed';
@@ -35,7 +46,7 @@ async function check(app, sample) {
 }
 
 for (const [app, file] of Object.entries(outputs)) {
-  test(app + ' imports and applies a welcome through the client host', t => {
+  test(app + ' opens and applies a welcome through the client host', t => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'welcome-browser-'));
     t.after(() => fs.rmSync(dir, {recursive:true, force:true}));
     const sample = JSON.stringify(read('client/samples/plain.html')).replaceAll('<', '\\u003c');

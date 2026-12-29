@@ -4,8 +4,8 @@
 
 Run from the project root with Node.js and GNU patch installed.
 
-- `sh archive/creator-templates/library.sh restore` restores the 21-card gallery.
-- `sh archive/creator-templates/library.sh shelve` returns to the 10-card gallery.
+- `sh archive/creator-templates/library.sh restore` restores the 28-card gallery.
+- `sh archive/creator-templates/library.sh shelve` returns to the 17-card gallery.
 
 The script applies the change in a temporary copy and checks the remaining factory exports before updating the source and both HTML files. A patch conflict stops the switch. Save your edits before reopening a browser page or standalone launcher.
 

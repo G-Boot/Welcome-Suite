@@ -1,6 +1,6 @@
 # Filetopia Welcome Suite
 
-Create room welcomes for Filetopia FX. Start from an illustrated template in **Welcome Creator** or arrange text, photos and layers in **Welcome Designer**. Exchange editable designs between the two with a `.ftwelcome` file.
+[Welcome Templates](dist/index.html) is the self-contained Filetopia FX 905 template editor. Open this one HTML file to choose artwork, edit a greeting and preview the result. Its gallery and file preview run independently of the separate Welcome Designer app.
 
 ## Open an editor
 
@@ -8,7 +8,7 @@ Extract the ZIP first if you downloaded one. Open either HTML file from the tabl
 
 | Application | Browser | Linux with Filetopia FX 904 |
 |---|---|---|
-| **Welcome Creator** · 10 templates, palettes and SVG artwork | [Open Creator](dist/index.html) | `"./dist/Welcome Creator FX"` |
+| **Welcome Templates** · 17 templates, 24 palettes and SVG artwork | [Open Templates](dist/index.html) | `"./dist/Welcome Creator FX"` |
 | **Welcome Designer** · free placement, photos, rich text and layers | [Open Designer](dist/welcome-designer.html) | `"./dist/Welcome Designer FX"` |
 
 Run the [FX launchers](fx/README.md) from the project directory. They read the installed runtime and libraries without changing Filetopia. Neither launcher connects to a room. Both applications work offline with bundled or embedded artwork.
@@ -19,26 +19,24 @@ The apps keep separate drafts, defaults, saved colours and preview settings. Eac
 
 Use [main](https://github.com/G-Boot/Welcome-Suite/tree/main) for the agreed build and [development](https://github.com/G-Boot/Welcome-Suite/tree/development) for ongoing work. See [Contributing](CONTRIBUTING.md) for pull requests, local tests and checksums. Check the [latest automated runs](https://github.com/G-Boot/Welcome-Suite/actions/workflows/checks.yml) before merging.
 
-- Edit the application files under [src](src/). Run `node build.cjs` to regenerate both pages. Keep them together when updating the Filetopia client.
+- Edit the application files under [src](src/). Run `node build.cjs` to regenerate both pages. For Templates alone, edit [src/creator](src/creator/) and run `node build.cjs creator`. The launcher and workspace still use the Creator name. The separate Designer build keeps its existing model and artwork library.
 - Run `node --test tests/*.test.cjs` with Node.js 24, a POSIX shell and GNU patch. Run `sh fx/build.sh` with JDK 17 or later to rebuild the standalone launchers. See [development notes](AGENTS.md) and [JavaFX setup](fx/README.md).
 - [Support’s client integration](client/README.md) includes the [JavaFX window](client/WelcomeSuiteWindow.java), [host script](client/welcome-host.js), [browser simulator](client/try-in-browser.js), samples and client tests. The Filetopia client loads the host script separately. Its Java window and test suites require the client development project. The standalone editors work independently.
 - Before rebuilding, you can verify the supplied files on Linux with `sha256sum -c SHA256SUMS`. The manifest covers the contents of this snapshot.
 
 Keep editable welcomes, personal projects and private room data out of the source tree. When reporting a problem, use a fictional room and sample text.
 
-## Exchange welcomes between Creator and Designer
+## Save and reopen a template
 
-Choose **Save welcome…** at the top of Creator or in Designer’s **…** menu. In the other app choose **Open welcome…** and select the `.ftwelcome` file. Both apps can edit text and the palette, preview the result, copy the room HTML and save the file again. This window edits a separate copy. Save changes before closing it. Use a new filename to retain the original.
+Choose **Save welcome…** to keep a private, editable version 1 `.ftwelcome` file. Choose **Open welcome…** to preview a copy, change the words or palette, undo edits, copy HTML or save the copy. **Open in editor** replaces the draft for that template. Undo restores the previous draft. Files can include hidden content and must fit within 3 MB. Open freeform projects in their original editor.
 
-Open the file in its original app and choose **Open in editor** for all controls. This replaces the corresponding draft and supports Undo. Designer also offers **Make canvas copy** for supported Creator layouts. It creates movable layers and can change spacing, formatting and special layouts such as departure tables. Keep the Creator file for exact recovery. Use **Save welcome…** directly in the exchange window to preserve the template.
+In Filetopia, the Templates opening screen can preview a room welcome without overwriting your draft. Choose a template to start fresh, **Resume local draft** to continue your work or open the matching template file. Review the proposed replacement before applying it to Room Properties. Save the room there to publish.
 
-A welcome file is private editable data up to 3 MB. It can contain the working photo, hidden layers, text and links. Check before sharing. Linked images need a connection and require confirmation before loading. **Copy HTML** remains the room export. Designer’s **Open editable project** and **Save editable project** still handle JSON projects.
+## Welcome Templates
 
-## Welcome Creator
+The [Creator template archive](archive/creator-templates/README.md) holds 11 older templates. Their drafts and defaults stay saved while the cards are away. Run `sh archive/creator-templates/library.sh restore` to bring them back or `sh archive/creator-templates/library.sh shelve` to return to seventeen.
 
-The [Creator template archive](archive/creator-templates/README.md) holds 11 older templates. Their drafts and defaults stay saved while the cards are away. Run `sh archive/creator-templates/library.sh restore` to bring them back or `sh archive/creator-templates/library.sh shelve` to return to ten. The separate Designer app and the shared artwork picker work with either set.
-
-1. Pick one of the 10 templates and select one of 24 built-in color palettes or create your own. Each swatch shows the message background and accent. The gallery order is **Garden Gate → Aurora Skies → Butterfly Vale → Autumn Woods → Film Society → Stained Glass Studio → Mandala Creator → Ocean Depths → City Lights → Night Express**. Creator opens on Garden Gate until you save a selection in this browser.
+1. Pick one of the 17 templates and select one of 24 built-in color palettes or create your own. Each swatch shows the message background and accent. The gallery order is **Garden Gate → Aurora Skies → Butterfly Vale → Autumn Woods → Stained Glass → Stained Glass Studio → Mandala Creator → Mandala Maker 2 → Film Society → Ocean Depths → City Lights → Night Express → Midnight Café → Lantern Festival → Clockwork Emporium → Enchanted Forest → Postcard Creator**. Templates opens on Garden Gate until you save a selection in this browser.
 2. Edit the fields. Leave a field empty to omit it. Each template remembers its own draft in the current browser when local storage is available. **Save as default** stores the current text and design and updates the template thumbnail. Gallery thumbnails fill the card width and may crop the bottom of taller welcomes. The thumbnail uses the built-in settings until you save a default in this browser. Later draft edits leave the thumbnail unchanged.
 3. Choose a room theme to preview the surrounding chat. Choose a personal preset to preview a visitor’s override. Select **Use room theme** to restore the remembered room, or pick any item in **Room themes** to switch directly to it. Both dropdowns open the live preview when you make a selection. These selections affect only the preview. The preview substitutes Guest for `$nick` and The Lounge for `$channel`. The export preserves both tokens.
 4. Choose **Copy HTML**. In Filetopia FX, open **Room Properties › Welcome Message › <> (Edit HTML)**. Replace the source, click **Ok**, then **Save**. **Download HTML** saves the same room fragment for later use.

@@ -1,0 +1,58 @@
+<section id="mandala2-settings" aria-labelledby="mandala2-heading" hidden>
+  <div class="control-group-heading"><span id="mandala2-heading">Mandala Maker 2</span></div>
+  <small id="mandala2-hidden-hint" class="color-hint" hidden>Lower transparency from 100% to see the mandala.</small>
+  <div id="mandala2-studies" class="aspect-ratio-options" role="group" aria-label="Mandala starting designs"></div>
+  <div class="palette-actions">
+    <button type="button" id="shuffle-mandala2" data-tip="Try new combinations. Keep locked settings, hidden layers and custom colours.">Shuffle design</button>
+    <button type="button" id="reset-mandala2" data-tip="Restore Peacock and clear shuffle locks. Keep your text, layout and welcome palette.">Reset design</button>
+  </div>
+  <details id="mandala2-locks">
+    <summary>Shuffle locks <span id="mandala2-lock-count"></span></summary>
+    <div class="pane-visibility">
+      <label><input type="checkbox" id="mandala2-lockColours" name="lockColours" data-tip="Keep the current colour scheme when you shuffle."> Colours</label>
+      <label><input type="checkbox" id="mandala2-lockShape" name="lockShape" data-tip="Keep rotation, size, twist, line weight and mirror settings."> Transform</label>
+      <label><input type="checkbox" id="mandala2-lockScene" name="lockScene" data-tip="Keep the finish, halo, light and surroundings."> Setting</label>
+    </div>
+    <div id="mandala2-pattern-locks" class="pane-visibility"></div>
+    <small class="color-hint">Layer locks protect the petal settings. Lock colours and transforms too for a closer match. Presets replace the whole design.</small>
+  </details>
+  <div class="mandala2-pair">
+    <label>Colours<select id="mandala2-colours" class="editor-select" name="colours" data-tip="Choose the enamels, metal and centre stone. Hand-painted layers keep their colours."></select></label>
+    <label>Finish<select id="mandala2-finish" class="editor-select" name="finish" data-tip="Choose solid enamel, overlapping translucent petals or fine outlines."></select></label>
+  </div>
+  <details id="mandala2-form">
+    <summary>Transform &amp; light</summary>
+    <div class="mandala2-pair">
+      <label>Surroundings<select id="mandala2-scenery" class="editor-select" name="scenery" data-tip="Change the setting around the mandala."></select></label>
+      <label>Halo<select id="mandala2-halo" class="editor-select" name="halo" data-tip="Frame the petals with a sunburst, lace or concentric circles."></select></label>
+    </div>
+    <div id="mandala2-transforms" class="mandala-ranges"></div>
+    <div class="pane-visibility">
+      <label><input type="checkbox" id="mandala2-reverse" name="reverse" data-tip="Reflect the design before rotating it. Try this with a twist or Flame petals."> Mirror design</label>
+    </div>
+  </details>
+  <fieldset id="mandala2-petals">
+    <legend>Layers <span>Outer to inner</span></legend>
+    <div id="mandala2-tabs" class="aspect-ratio-options" role="group" aria-label="Edit a layer"></div>
+    <div class="mandala2-pair">
+      <label>Petal shape<select id="mandala2-motif" name="motif" class="editor-select" data-tip="Change the silhouette and the inlay on this layer."></select></label>
+      <div>
+        <label for="mandala2-colour">Petal colour</label>
+        <div id="mandala2-paint">
+          <input type="color" id="mandala2-colour" name="colour" data-tip="Paint this layer with a colour of your choice.">
+          <button type="button" id="mandala2-automatic" data-tip="Return this layer to the chosen colour scheme.">Auto</button>
+        </div>
+      </div>
+    </div>
+    <div id="mandala2-adjust" class="mandala-ranges"></div>
+    <div class="pane-visibility">
+      <label><input type="checkbox" id="mandala2-visible" name="visible" data-tip="Hide this layer without losing its settings."> Show layer</label>
+      <label><input type="checkbox" id="mandala2-locked" name="locked" data-tip="Keep these petal settings when you shuffle."> Lock pattern</label>
+    </div>
+    <div class="palette-actions">
+      <button type="button" id="mandala2-align" data-tip="Turn this layer by half the angle between two neighbouring petals.">Half step</button>
+      <button type="button" id="mandala2-reset-layer" data-tip="Return just this layer to the starting design.">Reset layer</button>
+    </div>
+  </fieldset>
+  <small id="mandala2-status" class="color-hint" role="status"></small>
+</section>

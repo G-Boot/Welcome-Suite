@@ -2,10 +2,10 @@
 
 [The selection](selection.json) lists the eight artwork IDs and labels. The [restoration patch](restore.patch) contains their drawing code, gallery entries, Airwaves controls and legacy version switch. Keep the archive with the project source. Neither portable app loads it.
 
-The standard library includes ten Creator defaults and Designer’s Neon Tide. To switch libraries from the project root, use Node.js and GNU patch.
+Welcome Templates includes 17 template illustrations and Neon Tide. Designer retains its 11 artwork choices. To switch libraries from the project root, use Node.js and GNU patch.
 
-- `sh archive/creator-artwork/library.sh restore` brings back just these eight illustrations, for 19 shared choices. It leaves the Creator gallery at ten cards.
-- `sh archive/creator-artwork/library.sh shelve` returns to 11 shared choices.
+- `sh archive/creator-artwork/library.sh restore` brings back just these eight illustrations, for 26 choices in Templates and 19 in Designer. The gallery keeps its 17 cards.
+- `sh archive/creator-artwork/library.sh shelve` returns to 18 choices in Templates and 11 in Designer.
 
 The [older Creator cards](../creator-templates/README.md) use these illustrations, and the [42 optional illustrations](../optional-artwork/README.md) use some of their drawing helpers. Restoring either group automatically includes the eight. To return to the standard library after restoring other groups, shelve those groups first.
 

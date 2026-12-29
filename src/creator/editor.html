@@ -1,0 +1,1069 @@
+  <aside id="room-notice" hidden role="status"><span id="room-message"></span>
+    <button id="room-open">Open .ftwelcome…</button>
+  </aside>
+  <div id="workspace" class="workspace">
+    <section class="panel editor" aria-labelledby="editor-title">
+      <div class="panel-head">
+        <div class="section-title"><i data-icon="sliders"></i><h2 id="editor-title">Message editor</h2></div>
+        <span id="draft-status" class="meta" role="status"></span>
+        <div class="editor-meta" role="group" aria-label="Template actions">
+          <button id="undo-template" type="button" disabled aria-keyshortcuts="Control+Z Meta+Z" title="Undo the last edit to this template (Ctrl+Z)"><i data-icon="undo"></i>Undo</button>
+          <button id="redo-template" type="button" disabled aria-keyshortcuts="Control+Y Control+Shift+Z Meta+Shift+Z" title="Redo an edit (Ctrl+Y or Ctrl+Shift+Z)"><i data-icon="redo"></i>Redo</button>
+          <button id="save-template-default" type="button" title="Save this text and design as your default">Save as default</button>
+          <div class="reset-actions">
+            <button id="reset-options" type="button" aria-expanded="false" aria-controls="reset-choices">Reset<i data-icon="down"></i></button>
+            <div id="reset-choices" role="group" aria-label="Reset this template" hidden>
+              <button id="reset-template" type="button" disabled title="Replace this draft with your saved text and settings">Restore saved default</button>
+
+              <button id="reset-illustration" type="button" hidden disabled title="Restore just the illustration. Keep your text, colours and layout.">Reset illustration</button>
+
+              <button id="restore-original" type="button" title="Restore the built-in text and design. Keep your saved default.">Restore original template</button>
+              <button id="clear-template-default" type="button" disabled title="Remove the saved default and reset the thumbnail. Keep your draft.">Clear saved default</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="editor-body">
+
+        <fieldset><legend>Color palette <span class="palette-name" id="palette-name"></span></legend><div id="palettes"></div>
+          <div class="palette-actions">
+            <button id="new-palette" type="button">+ New palette</button>
+            <button id="edit-palette" type="button" hidden>Edit palette</button>
+          </div>
+        </fieldset>
+        <fieldset id="welcome-background">
+          <legend>Welcome background</legend>
+          <div class="palette-actions">
+            <input type="color" id="welcome-color" aria-label="Welcome background colour" aria-describedby="welcome-contrast">
+            <input type="text" id="welcome-hex" aria-label="Welcome background hex colour" aria-describedby="welcome-contrast" maxlength="7" spellcheck="false" placeholder="#RRGGBB">
+            <button type="button" id="welcome-color-reset" data-tip="Follow the background colour of the selected palette.">Use palette</button>
+            <button type="button" id="welcome-image-settings">Image settings ↓</button>
+
+            <button type="button" id="jump-streams" hidden>Stream links ↓</button>
+          </div>
+          <small class="color-hint" id="welcome-image-hint">Fade the image in Image settings to show more of the colour.</small>
+          <div id="welcome-contrast" class="contrast-note" hidden></div>
+        </fieldset>
+<!-- include creator/stained.html -->
+        <section id="glass-settings" aria-labelledby="glass-heading" hidden>
+          <div class="control-group-heading"><span id="glass-heading">Window shape</span><span id="glass-count"></span></div>
+          <div id="glass-shapes" role="group" aria-label="Window shape"></div>
+          <small id="glass-hidden-hint" class="color-hint" hidden>Lower the transparency from 100% to see the window in your welcome.</small>
+          <p class="glass-intro" id="glass-help">Pick a colour and click a pane. Each shape keeps its paint. Choose <b>Clear glass</b> to start with pale panes.</p>
+          <div class="glass-grid">
+            <label>Glass palette<select id="glass-palette" data-tip="Recolour the unpainted glass and side windows. Your hand-painted panes keep their colours."></select></label>
+            <label>Paint mode<select id="glass-mode">
+            </select></label>
+          </div>
+          <div id="glass-swatches" role="group" aria-label="Glass colours"></div>
+          <div class="glass-tools">
+            <input type="color" id="glass-brush" aria-label="Custom paint colour">
+            <input type="text" id="glass-hex" maxlength="7" spellcheck="false" aria-label="Paint hex colour" placeholder="#RRGGBB">
+            <button type="button" id="glass-pick" aria-label="Eyedropper" aria-pressed="false" data-tip="Pick the colour of one pane before shading. Press Escape to cancel."><i data-icon="pipette"></i></button>
+            <button type="button" id="glass-erase" aria-pressed="false" data-tip="Click painted panes to return them to the glass palette. The paint mode still applies.">Eraser</button>
+            <button type="button" id="glass-undo" aria-label="Undo glass edit" data-tip="Undo the last glass edit."><i data-icon="reset"></i></button>
+            <button type="button" id="glass-redo" aria-label="Redo glass edit" data-tip="Redo the last glass edit."><i data-icon="reset"></i></button>
+          </div>
+          <div class="glass-memory">
+            <div id="glass-recent" role="group" aria-label="Recent colours"></div>
+            <span id="glass-pick-hint" role="status" hidden>Pick a pane to sample its colour.</span>
+          </div>
+          <div id="glass-stage">
+            <div id="glass-canvas" role="group" aria-label="Paint the glass" aria-describedby="glass-help glass-keys"></div>
+          </div>
+          <span class="sr-only" id="glass-keys">Left and right move between panes. Up and down change sections or rings. Enter or Space paints.</span>
+          <div class="palette-actions">
+            <button type="button" id="glass-zoom" aria-pressed="false" data-tip="Enlarge the painting area and scroll to reach small panes.">Zoom in</button>
+            <button type="button" id="glass-clear" data-tip="Remove the paint on this shape, including hidden panes.">Clear paint</button>
+            <button type="button" id="glass-reset" data-tip="Reset this shape and the shared glass effects. Keep other shapes’ paint and your welcome text.">Reset design</button>
+          </div>
+          <fieldset class="glass-rings" hidden>
+            <legend>Ring settings <span>Outer to inner</span></legend>
+            <div id="glass-tabs" role="group" aria-label="Edit a ring"></div>
+            <div class="glass-grid">
+              <div class="pane-range">
+                <label for="glass-rings">Rings <output for="glass-rings"></output></label>
+                <input id="glass-rings" name="rings" type="range" min="2" max="5" data-tip="Add or hide inner rings. A hidden ring keeps its shape and paint.">
+              </div>
+              <label>Pattern<select id="glass-pattern" data-row="pattern"></select></label>
+              <div class="pane-range">
+                <label for="glass-count-range">Divisions <output for="glass-count-range"></output></label>
+                <input id="glass-count-range" data-row="count" type="range" min="6" max="16" data-tip="Choose how many times the pattern repeats on this ring.">
+              </div>
+              <div class="pane-range">
+                <label for="glass-rotation">Rotation <output for="glass-rotation"></output></label>
+                <input id="glass-rotation" data-row="rotation" type="range" min="-30" max="30" data-unit="°" data-tip="Turn this ring and its painted panes together.">
+              </div>
+              <div class="pane-range">
+                <label for="glass-width">Width <output for="glass-width"></output></label>
+                <input id="glass-width" data-row="width" type="range" min="50" max="200" data-unit="%" data-tip="A 200% ring gets twice the space of a 100% ring.">
+              </div>
+              <button type="button" id="glass-reset-ring" data-tip="Restore this ring’s pattern, divisions, rotation and width. Keep its paint.">Reset ring</button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Lead, border and light</legend>
+            <div class="glass-grid">
+              <div class="pane-range">
+                <label for="glass-weight">Lead width <output for="glass-weight"></output></label>
+                <div class="glass-line">
+                  <input id="glass-lead" name="lead" type="color" aria-label="Lead colour">
+                  <input id="glass-weight" name="weight" type="range" min="2" max="12">
+                </div>
+              </div>
+              <div class="pane-range">
+                <label for="glass-border">Border width <output for="glass-border"></output></label>
+                <div class="glass-line">
+                  <input id="glass-trim" name="trim" type="color" aria-label="Border colour">
+                  <input id="glass-border" name="border" type="range" min="0" max="12" data-tip="Set to zero to hide the decorative border.">
+                </div>
+              </div>
+              <div class="pane-range">
+                <label for="glass-shading">Shading <output for="glass-shading"></output></label>
+                <input id="glass-shading" name="shading" type="range" min="0" max="100" data-unit="%">
+              </div>
+              <div class="pane-range">
+                <label for="glass-light">Backlight <output for="glass-light"></output></label>
+                <input id="glass-light" name="light" type="range" min="0" max="100" data-unit="%">
+              </div>
+              <div class="pane-range">
+                <label for="glass-transparency">Transparency <output for="glass-transparency"></output></label>
+                <input id="glass-transparency" name="transparency" type="range" min="0" max="90" data-unit="%" data-tip="Fade the glass while keeping the lead outlines solid.">
+              </div>
+              <div class="pane-visibility"><label><input id="glass-ornate" name="ornate" type="checkbox" data-tip="Add etched highlights, faceted glass and decorative trim. Turn off to restore the original finish without changing your paint."> Ornamental finish</label></div>
+              <div class="pane-visibility"><label><input id="glass-sides" name="sides" type="checkbox"> Side windows</label></div>
+            </div>
+          </fieldset>
+        </section>
+        <!-- include creator/mandala2.html -->
+        <section id="mandala-settings" aria-labelledby="mandala-heading" hidden>
+          <div class="control-group-heading"><span id="mandala-heading">Mandala design</span></div>
+          <small id="mandala-hidden-hint" class="color-hint" hidden>Lower the transparency from 100% to see your design.</small>
+          <div class="aspect-ratio-options" role="group" aria-label="Mandala motif">
+            <button type="button" data-motif="lotus" title="Layer pointed lotus petals">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27Q4 17 16 3Q28 17 16 27ZM16 27Q2 26 2 10Q7 11 11 16M16 27Q30 26 30 10Q25 11 21 16M16 27V13"/></svg><span>Lotus</span>
+            </button>
+            <button type="button" data-motif="fan" title="Round the petals into scalloped fans">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28L2 15Q2 9 9 9Q16 0 23 9Q30 9 30 15ZM9 9L16 28L23 9M16 6V28"/></svg><span>Fan</span>
+            </button>
+            <button type="button" data-motif="star" title="Draw an angular star with faceted points">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2L20 9L28 8L24 16L28 24L20 23L16 30L12 23L4 24L8 16L4 8L12 9ZM16 9L21 16L16 23L11 16Z"/></svg><span>Star</span>
+            </button>
+            <button type="button" data-motif="lace" title="Weave loops of lace around the centre">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16C-6 12 12 -6 16 16C20 -6 38 12 16 16C38 20 20 38 16 16C12 38 -6 20 16 16Z"/><circle cx="16" cy="16" r="12"/></svg><span>Lace</span>
+            </button>
+          </div>
+          <div class="mandala-ranges">
+            <div class="pane-range">
+              <label for="mandala-petals">Petals per ring <output for="mandala-petals"></output></label>
+              <input id="mandala-petals" name="petals" type="range" min="6" max="16" data-tip="Set the petal count for rings set to Auto.">
+            </div>
+            <div class="pane-range">
+              <label for="mandala-rings">Rings <output for="mandala-rings"></output></label>
+              <input id="mandala-rings" name="rings" type="range" min="2" max="5" data-tip="Add or remove layers of petals.">
+            </div>
+            <div class="pane-range">
+              <label for="mandala-offset">Ring offset <output for="mandala-offset"></output></label>
+              <input id="mandala-offset" name="offset" type="range" min="0" max="100" data-unit="%" data-tip="For equal petal counts, 0% aligns the tips and 50% alternates them.">
+            </div>
+            <div class="pane-range">
+              <label for="mandala-rotation">Rotation <output for="mandala-rotation"></output></label>
+              <input id="mandala-rotation" name="rotation" type="range" min="0" max="90" data-unit="°" data-tip="Turn the whole mandala clockwise.">
+            </div>
+            <div class="pane-range">
+              <label for="mandala-scale">Size <output for="mandala-scale"></output></label>
+              <input id="mandala-scale" name="scale" type="range" min="50" max="100" data-unit="%" data-tip="Scale the mandala inside the frame.">
+            </div>
+            <div class="pane-range">
+              <label for="mandala-weight">Line weight <output for="mandala-weight"></output></label>
+              <input id="mandala-weight" name="weight" type="range" min="1" max="5" data-tip="Thicken the outlines of the petals and rings.">
+            </div>
+          </div>
+          <div class="pane-visibility">
+            <label><input id="mandala-outline" name="outline" type="checkbox"> Outlines only</label>
+            <label><input id="mandala-ornaments" name="ornaments" type="checkbox"> Side ornaments</label>
+          </div>
+          <fieldset class="mandala-rings">
+            <legend>Ring settings <span>Outer to inner</span></legend>
+            <div id="mandala-ring-colors"></div>
+            <div class="ring-menu-label">Pattern <span id="ring-pattern-hint"></span></div>
+            <div id="mandala-ring-patterns" class="ring-menus"></div>
+            <div class="ring-menu-label">Petals <span id="ring-petal-hint"></span></div>
+            <div id="mandala-ring-petals" class="ring-menus"></div>
+            <div id="mandala-ring-adjustments">
+              <div class="ring-adjustment ring-menu-label" aria-hidden="true">
+                <div>Ring</div><div>Rotation</div><div>Width</div>
+              </div>
+            </div>
+            <template id="ring-adjustment-template">
+              <div class="ring-adjustment">
+                <span class="ring-number"></span>
+                <div class="pane-range">
+                  <input type="range" min="-30" max="30" value="0" data-unit="°" data-tip="Turn this ring relative to its current offset. Negative values turn it anticlockwise.">
+                  <output></output>
+                </div>
+                <div class="pane-range">
+                  <input type="range" min="50" max="200" value="100" data-unit="%" data-tip="Give this ring more or less of the space between the rim and the centre.">
+                  <output></output>
+                </div>
+                <button type="button"></button>
+              </div>
+            </template>
+            <small class="color-hint">Widths are relative. A 200% ring gets twice the space of a 100% ring.</small>
+          </fieldset>
+          <div class="palette-actions">
+            <button id="shuffle-mandala" type="button" title="Try a new main pattern, petal count, rings, offset and rotation. Keep custom ring settings, colours and text.">Shuffle design</button>
+            <button id="undo-mandala" type="button" hidden>Undo shuffle</button>
+            <button id="reset-mandala" type="button" title="Restore the original lotus pattern and keep your colours, layout and text.">Reset design</button>
+          </div>
+        </section>
+        <div class="divider"></div>
+        <div id="single-size-settings" hidden>
+          <fieldset class="field aspect-ratio-field">
+            <legend>Minimum welcome aspect ratio</legend>
+            <div class="aspect-ratio-options" role="group" aria-label="Minimum welcome aspect ratio">
+              <button type="button" data-frame-ratio="auto" aria-pressed="false" title="Auto · use the text height">
+                <svg viewBox="0 0 32 24" aria-hidden="true"><rect x="4" y="3" width="24" height="18" rx="2"/><path d="M7 8h18M7 12h14M7 16h18"/></svg><span>Auto</span>
+              </button>
+              <button type="button" data-frame-ratio="16:9" aria-pressed="false" title="16:9 widescreen">
+                <svg viewBox="0 0 32 24" aria-hidden="true"><rect x="4" y="5.25" width="24" height="13.5" rx="1.5"/></svg><span>16:9</span>
+              </button>
+              <button type="button" data-frame-ratio="16:10" aria-pressed="false" title="16:10">
+                <svg viewBox="0 0 32 24" aria-hidden="true"><rect x="4.8" y="5" width="22.4" height="14" rx="1.5"/></svg><span>16:10</span>
+              </button>
+              <button type="button" data-frame-ratio="4:3" aria-pressed="false" title="4:3 classic">
+                <svg viewBox="0 0 32 24" aria-hidden="true"><rect x="6" y="4.5" width="20" height="15" rx="1.5"/></svg><span>4:3</span>
+              </button>
+              <button type="button" data-frame-ratio="21:9" aria-pressed="false" title="21:9 ultrawide">
+                <svg viewBox="0 0 32 24" aria-hidden="true"><rect x="2" y="6" width="28" height="12" rx="1.5"/></svg><span>21:9</span>
+              </button>
+              <button type="button" data-frame-ratio="1:1" aria-pressed="false" title="1:1 square">
+                <svg viewBox="0 0 32 24" aria-hidden="true"><rect x="8" y="4" width="16" height="16" rx="1.5"/></svg><span>1:1</span>
+              </button>
+              <button type="button" data-frame-ratio="9:16" aria-pressed="false" title="9:16 portrait">
+                <svg viewBox="0 0 32 24" aria-hidden="true"><rect x="10.375" y="2" width="11.25" height="20" rx="1.5"/></svg><span>9:16</span>
+              </button>
+              <button type="button" data-frame-ratio="custom" aria-pressed="false" title="Set custom dimensions">
+                <svg viewBox="0 0 32 24" aria-hidden="true"><path d="M4 5h24v14H4zM8 5v4m4-4v2m4-2v4m4-4v2m4-2v4"/></svg><span>Custom</span>
+              </button>
+            </div>
+          </fieldset>
+          <div id="custom-frame-dimensions" class="wallpaper-dimensions" hidden>
+            <div class="field"><label for="frame-width">Custom ratio width (px)</label><input id="frame-width" type="number" min="1" max="20000" step="1" value="1920"></div>
+            <div class="field"><label for="frame-height">Custom ratio height (px)</label><input id="frame-height" type="number" min="1" max="20000" step="1" value="1080"></div>
+          </div>
+          <small class="color-hint">The ratio sets a minimum height at the chosen welcome width. Longer text can expand it.</small>
+          <div class="field"><label for="welcome-width">Welcome width <output id="welcome-width-value" for="welcome-width">100%</output></label>
+            <input id="welcome-width" type="range" min="60" max="100" step="5" value="100"></div>
+          <div class="divider"></div>
+        </div>
+        <div class="control-group-heading"><span id="background-heading">Background image</span></div>
+        <div id="background-settings">
+
+
+          <div id="artwork-background-control" class="pane-visibility"><label><input id="artwork-background" type="checkbox"> Use template artwork as the background</label></div>
+          <button type="button" class="secondary" id="premiere-settings" hidden></button>
+          <div id="background-artwork-control" class="field"><label for="background-artwork">Built-in vector illustration (SVG)</label>
+            <select id="background-artwork" class="editor-select"><option value="none">No illustration</option></select>
+            <small>Choosing an illustration embeds it in the welcome and replaces the current background. Build 902 removes SVGs from direct chat.</small>
+          </div>
+          <div id="backgroundTransparency-control" class="field" hidden>
+            <label for="backgroundTransparency"><span id="background-transparency-label">Background image transparency</span> <output id="backgroundTransparency-value" for="backgroundTransparency"></output></label>
+            <input id="backgroundTransparency" type="range" min="0" max="100" step="10" aria-describedby="background-transparency-help">
+            <small id="background-transparency-help" class="color-hint">Fade the image without fading the text. At 100% the image is left out of the export.</small>
+          </div>
+          <section id="cafe-settings" aria-labelledby="cafe-heading" hidden>
+            <div class="control-group-heading"><span id="cafe-heading">Midnight Café</span></div>
+            <small id="cafe-hidden-hint" class="color-hint" hidden>Lower the transparency from 100% to see the café.</small>
+            <div class="wallpaper-dimensions">
+              <div class="pane-range">
+                <label for="cafe-rain">Rainfall <output for="cafe-rain"></output></label>
+                <input id="cafe-rain" name="rain" type="range" min="0" max="100" data-unit="%">
+              </div>
+              <div class="pane-range">
+                <label for="cafe-glow">Lamp glow <output for="cafe-glow"></output></label>
+                <input id="cafe-glow" name="glow" type="range" min="0" max="100" data-unit="%">
+              </div>
+            </div>
+            <div class="field">
+              <label for="cafe-mug">Mug and saucer</label>
+              <select id="cafe-mug" name="mug" class="editor-select">
+                <option value="jade">Jade and gold</option>
+                <option value="rose">Rose porcelain</option>
+                <option value="cobalt">Starry cobalt</option>
+              </select>
+            </div>
+            <div class="pane-visibility">
+              <label><input type="checkbox" id="cafe-steam" name="steam"> Steam</label>
+              <label><input type="checkbox" id="cafe-cat" name="cat"> Sleeping cat</label>
+            </div>
+            <div class="palette-actions">
+              <button type="button" id="reset-cafe">Reset Midnight Café</button>
+            </div>
+          </section>
+          <section id="postcard-settings" aria-labelledby="postcard-heading" hidden>
+            <div class="control-group-heading"><span id="postcard-heading">Postcard Creator</span></div>
+            <small id="postcard-hidden-hint" class="color-hint" hidden>Lower the transparency from 100% to see the postcard.</small>
+            <div class="wallpaper-dimensions">
+              <div class="field">
+                <label for="postcard-destination">Destination</label>
+                <select id="postcard-destination" class="editor-select" name="destination"></select>
+              </div>
+              <div class="field">
+                <label for="postcard-paper">Paper</label>
+                <select id="postcard-paper" class="editor-select" name="paper"></select>
+              </div>
+            </div>
+            <div class="wallpaper-dimensions">
+              <div class="field">
+                <label for="postcard-stamp">Stamp</label>
+                <select id="postcard-stamp" class="editor-select" name="stamp"></select>
+              </div>
+              <div class="field">
+                <label for="postcard-postmark">Postmark</label>
+                <select id="postcard-postmark" class="editor-select" name="postmark"></select>
+              </div>
+            </div>
+            <div id="postcard-correspondence" class="field">
+              <label for="postcard-hand">Handwriting</label>
+              <select id="postcard-hand" class="editor-select" name="hand"></select>
+              <small class="color-hint">Edit the salutation, note and signature below. Lettering uses the recipient’s fonts.</small>
+            </div>
+            <div class="pane-visibility">
+              <label><input type="checkbox" id="postcard-border" name="border"> Air mail border</label>
+              <label><input type="checkbox" id="postcard-boat" name="boat"> Sailboat</label>
+            </div>
+            <div class="palette-actions"><button type="button" id="reset-postcard">Reset postcard</button></div>
+          </section>
+          <section id="garden-settings" aria-labelledby="garden-heading" hidden>
+            <div class="control-group-heading"><span id="garden-heading">Garden Gate</span></div>
+            <small id="garden-hidden-hint" class="color-hint" hidden>Lower the transparency from 100% to see your garden.</small>
+            <div class="wallpaper-dimensions">
+              <div class="field">
+                <label for="garden-light">Light</label>
+                <select id="garden-light" class="editor-select" name="light"></select>
+              </div>
+              <div class="field">
+                <label for="garden-view">Beyond the gate</label>
+                <select id="garden-view" class="editor-select" name="view"></select>
+              </div>
+            </div>
+            <div class="pane-visibility">
+              <label><input type="checkbox" id="garden-open" name="open"> Open gate</label>
+              <label><input type="checkbox" id="garden-lamps" name="lamps"> Light the lanterns</label>
+            </div>
+            <div class="field">
+              <label for="garden-arch">Over the arch</label>
+              <select id="garden-arch" class="editor-select" name="arch"></select>
+            </div>
+            <div class="wallpaper-dimensions">
+              <div class="field">
+                <label for="garden-left">Left flower bed</label>
+                <select id="garden-left" class="editor-select" name="left"></select>
+              </div>
+              <div class="field">
+                <label for="garden-right">Right flower bed</label>
+                <select id="garden-right" class="editor-select" name="right"></select>
+              </div>
+            </div>
+            <fieldset id="garden-visitors">
+              <legend>Flying visitors</legend>
+              <div class="pane-visibility">
+                <label><input type="checkbox" id="garden-butterflies" name="butterflies"> Butterfly</label>
+                <label><input type="checkbox" id="garden-bees" name="bees"> Bees</label>
+                <label><input type="checkbox" id="garden-swallows" name="swallows"> Swallows</label>
+                <label><input type="checkbox" id="garden-dragonflies" name="dragonflies"> Dragonfly</label>
+                <label><input type="checkbox" id="garden-fireflies" name="fireflies"> Fireflies</label>
+              </div>
+            </fieldset>
+            <div class="palette-actions">
+              <button type="button" id="quiet-garden">Clear visitors</button>
+              <button type="button" id="shuffle-garden">Shuffle garden</button>
+              <button type="button" id="reset-garden">Reset Garden Gate</button>
+            </div>
+          </section>
+          <section id="lantern-settings" aria-labelledby="lantern-heading" hidden>
+            <div class="control-group-heading"><span id="lantern-heading">Lantern Festival</span></div>
+            <small id="lantern-hidden-hint" class="color-hint" hidden>Lower the transparency from 100% to see the festival.</small>
+            <div class="wallpaper-dimensions">
+              <div class="field">
+                <label for="lantern-shape">Lantern shape</label>
+                <select id="lantern-shape" class="editor-select" name="shape"></select>
+              </div>
+              <div class="field">
+                <label for="lantern-colour">Lantern colours</label>
+                <select id="lantern-colour" class="editor-select" name="colour"></select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="lantern-moon">Moon phase</label>
+              <select id="lantern-moon" class="editor-select" name="moon"></select>
+            </div>
+            <div class="pane-visibility">
+              <label><input type="checkbox" id="lantern-blossoms" name="blossoms"> Cherry blossoms</label>
+              <label><input type="checkbox" id="lantern-floats" name="floats"> Floating lanterns</label>
+            </div>
+            <div class="palette-actions">
+              <button type="button" id="reset-lantern">Reset Lantern Festival</button>
+            </div>
+          </section>
+          <section id="enchanted-settings" aria-labelledby="enchanted-heading" hidden>
+            <div class="control-group-heading"><span id="enchanted-heading">Enchanted Forest</span></div>
+            <small id="enchanted-hidden-hint" class="color-hint" hidden>Lower the transparency from 100% to see the village.</small>
+            <div class="wallpaper-dimensions">
+              <div class="field">
+                <label for="enchanted-cottages">Mushroom cottages</label>
+                <select id="enchanted-cottages" class="editor-select" name="cottages"></select>
+              </div>
+              <div class="field">
+                <label for="enchanted-caps">Mushroom caps</label>
+                <select id="enchanted-caps" class="editor-select" name="caps"></select>
+              </div>
+            </div>
+            <div class="wallpaper-dimensions">
+              <div class="field">
+                <label for="enchanted-fireflies">Fireflies</label>
+                <select id="enchanted-fireflies" class="editor-select" name="fireflies"></select>
+              </div>
+              <div class="field">
+                <label for="enchanted-owl">Hidden owl</label>
+                <select id="enchanted-owl" class="editor-select" name="owl"></select>
+              </div>
+            </div>
+            <div class="pane-visibility">
+              <label><input type="checkbox" id="enchanted-waterfall" name="waterfall"> Waterfall</label>
+              <label><input type="checkbox" id="enchanted-rabbit" name="rabbit"> Rabbit</label>
+            </div>
+            <div class="palette-actions">
+              <button type="button" id="reset-enchanted">Reset Enchanted Forest</button>
+            </div>
+          </section>
+          <section id="aurora-settings" aria-labelledby="aurora-heading" hidden>
+            <div class="control-group-heading"><span id="aurora-heading">Aurora Skies</span></div>
+            <small id="aurora-hidden-hint" class="color-hint" hidden>Lower the transparency from 100% to see the fjord.</small>
+            <div class="wallpaper-dimensions">
+              <div class="field">
+                <label for="aurora-intensity">Northern lights</label>
+                <select id="aurora-intensity" class="editor-select" name="intensity"></select>
+              </div>
+              <div class="field">
+                <label for="aurora-colour">Aurora colour</label>
+                <select id="aurora-colour" class="editor-select" name="colour"></select>
+              </div>
+            </div>
+            <div class="wallpaper-dimensions">
+              <div class="field">
+                <label for="aurora-moon">Moon</label>
+                <select id="aurora-moon" class="editor-select" name="moon"></select>
+              </div>
+              <div class="field">
+                <label for="aurora-sky">Night sky</label>
+                <select id="aurora-sky" class="editor-select" name="sky"></select>
+              </div>
+            </div>
+            <div class="wallpaper-dimensions">
+              <div class="field">
+                <label for="aurora-shore">Shoreline</label>
+                <select id="aurora-shore" class="editor-select" name="shore"></select>
+              </div>
+              <div class="pane-visibility">
+                <label><input type="checkbox" id="aurora-boat" name="boat"> Fishing boat</label>
+              </div>
+            </div>
+            <div class="palette-actions">
+              <button type="button" id="shuffle-aurora">Shuffle scene</button>
+              <button type="button" id="reset-aurora">Reset Aurora Skies</button>
+            </div>
+          </section>
+          <section id="butterfly-settings" aria-labelledby="butterfly-heading" hidden>
+            <div class="control-group-heading"><span id="butterfly-heading">Butterfly Vale</span></div>
+            <small id="butterfly-hidden-hint" class="color-hint" hidden>Lower the transparency from 100% to see the valley.</small>
+            <div class="wallpaper-dimensions">
+              <div class="field">
+                <label for="butterfly-species">Centre Piece</label>
+                <select id="butterfly-species" class="editor-select" name="species"></select>
+              </div>
+              <div class="field">
+                <label for="butterfly-colour">Centre Piece Wing Color</label>
+                <select id="butterfly-colour" class="editor-select" name="colour"></select>
+              </div>
+            </div>
+            <div class="pane-range">
+              <label for="butterfly-rotation">Centre Piece Rotation <output for="butterfly-rotation"></output></label>
+              <input id="butterfly-rotation" name="rotation" type="range" min="-180" max="180" step="1" data-unit="°">
+            </div>
+            <div class="wallpaper-dimensions">
+              <div class="field">
+                <label for="butterfly-light">Light</label>
+                <select id="butterfly-light" class="editor-select" name="light"></select>
+              </div>
+              <div class="field">
+                <label for="butterfly-valley">Valley</label>
+                <select id="butterfly-valley" class="editor-select" name="valley"></select>
+              </div>
+            </div>
+            <div class="wallpaper-dimensions">
+              <div class="field">
+                <label for="butterfly-left">Left bank</label>
+                <select id="butterfly-left" class="editor-select" name="left"></select>
+              </div>
+              <div class="field">
+                <label for="butterfly-right">Right bank</label>
+                <select id="butterfly-right" class="editor-select" name="right"></select>
+              </div>
+            </div>
+            <fieldset id="butterfly-visitors">
+              <legend>Flying visitors</legend>
+              <div class="wallpaper-dimensions">
+                <div class="field">
+                  <label for="butterfly-flight">Butterflies</label>
+                  <select id="butterfly-flight" class="editor-select" name="flight" aria-describedby="butterfly-count"></select>
+                </div>
+                <div class="field">
+                  <label for="butterfly-visitor-type">Butterfly type</label>
+                  <select id="butterfly-visitor-type" class="editor-select" name="visitors"></select>
+                </div>
+              </div>
+              <small id="butterfly-count" class="color-hint" aria-live="polite"></small>
+              <div class="pane-visibility">
+                <label><input type="checkbox" id="butterfly-bees" name="bees"> Bees</label>
+                <label><input type="checkbox" id="butterfly-bird" name="bird"> Hummingbird</label>
+                <label><input type="checkbox" id="butterfly-fireflies" name="fireflies"> Fireflies</label>
+              </div>
+              <div class="palette-actions">
+                <button type="button" id="randomise-butterfly">Randomise positions</button>
+                <button type="button" id="quiet-butterfly">Clear visitors</button>
+              </div>
+            </fieldset>
+            <div class="pane-visibility">
+              <label><input type="checkbox" id="butterfly-pollen" name="pollen"> Sparkling pollen</label>
+            </div>
+            <div class="palette-actions">
+              <button type="button" id="shuffle-butterfly">Shuffle valley</button>
+            </div>
+          </section>
+          <section id="autumn-settings" aria-labelledby="autumn-heading" hidden>
+            <div class="control-group-heading"><span id="autumn-heading">Autumn Woods</span></div>
+            <small id="autumn-hidden-hint" class="color-hint" hidden>Lower the transparency from 100% to see the woods.</small>
+            <div class="wallpaper-dimensions">
+              <div class="field">
+                <label for="autumn-fox">Centrepiece</label>
+                <select id="autumn-fox" class="editor-select" name="fox"></select>
+              </div>
+              <div class="field">
+                <label for="autumn-coat">Coat</label>
+                <select id="autumn-coat" class="editor-select" name="coat"></select>
+              </div>
+            </div>
+            <div class="wallpaper-dimensions">
+              <div class="field">
+                <label for="autumn-scarf">Scarf</label>
+                <select id="autumn-scarf" class="editor-select" name="scarf"></select>
+              </div>
+              <div class="field">
+                <label for="autumn-fall">Falling leaves</label>
+                <select id="autumn-fall" class="editor-select" name="fall"></select>
+              </div>
+            </div>
+            <div class="wallpaper-dimensions">
+              <div class="field">
+                <label for="autumn-light">Light</label>
+                <select id="autumn-light" class="editor-select" name="light"></select>
+              </div>
+              <div class="field">
+                <label for="autumn-grove">Trees</label>
+                <select id="autumn-grove" class="editor-select" name="grove"></select>
+              </div>
+            </div>
+            <div class="pane-visibility">
+              <label><input type="checkbox" id="autumn-beams" name="beams"> Light beams</label>
+              <label><input type="checkbox" id="autumn-mist" name="mist"> Mist</label>
+            </div>
+            <div class="wallpaper-dimensions">
+              <div class="field">
+                <label for="autumn-trail">Clearing</label>
+                <select id="autumn-trail" class="editor-select" name="trail"></select>
+              </div>
+            </div>
+            <div class="wallpaper-dimensions">
+              <div class="field">
+                <label for="autumn-left">Left bank</label>
+                <select id="autumn-left" class="editor-select" name="left"></select>
+              </div>
+              <div class="field">
+                <label for="autumn-right">Right bank</label>
+                <select id="autumn-right" class="editor-select" name="right"></select>
+              </div>
+            </div>
+            <fieldset id="autumn-visitors">
+              <legend>Woodland visitors</legend>
+              <div class="pane-visibility">
+                <label><input type="checkbox" id="autumn-owl" name="owl"> Owl</label>
+                <label><input type="checkbox" id="autumn-hare" name="hare"> Hare</label>
+                <label><input type="checkbox" id="autumn-fireflies" name="fireflies"> Fireflies</label>
+              </div>
+            </fieldset>
+            <div class="palette-actions">
+              <button type="button" id="quiet-autumn">Clear visitors</button>
+              <button type="button" id="shuffle-autumn">Shuffle woods</button>
+              <button type="button" id="reset-autumn">Reset Autumn Woods</button>
+            </div>
+          </section>
+          <section id="clockwork-settings" aria-labelledby="clockwork-heading" hidden>
+            <div class="control-group-heading"><span id="clockwork-heading">Clockwork Emporium</span></div>
+            <small id="clockwork-hidden-hint" class="color-hint" hidden>Lower the transparency from 100% to see the watch.</small>
+            <div class="wallpaper-dimensions">
+              <div class="field">
+                <label for="clockwork-hour">Hour</label>
+                <select id="clockwork-hour" class="editor-select" name="hour" aria-describedby="clockwork-time-hint"></select>
+              </div>
+              <div class="field">
+                <label for="clockwork-minute">Minute</label>
+                <select id="clockwork-minute" class="editor-select" name="minute" aria-describedby="clockwork-time-hint"></select>
+              </div>
+            </div>
+            <small id="clockwork-time-hint" class="color-hint">The hands stay put. Include am or pm and the time zone in your message.</small>
+            <div class="wallpaper-dimensions">
+              <div class="field">
+                <label for="clockwork-finish">Finish</label>
+                <select id="clockwork-finish" class="editor-select" name="finish">
+                  <option value="brass">Polished brass</option>
+                  <option value="copper">Rose copper</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="clockwork-gears">Gear layout</label>
+                <select id="clockwork-gears" class="editor-select" name="gears">
+                  <option value="train">Wheel train</option>
+                  <option value="tower">Clock tower</option>
+                  <option value="twin">Twin wheels</option>
+                </select>
+              </div>
+            </div>
+            <div class="pane-visibility">
+              <label><input type="checkbox" id="clockwork-main" name="main"> Main bulb</label>
+              <label><input type="checkbox" id="clockwork-pilot" name="pilot"> Pilot bulb</label>
+            </div>
+            <div class="palette-actions"><button type="button" id="reset-clockwork">Reset Clockwork Emporium</button></div>
+          </section>
+          <section id="city-settings" aria-labelledby="city-heading" hidden>
+            <div class="control-group-heading"><span id="city-heading">City Lights</span></div>
+            <small id="city-hidden-hint" class="color-hint" hidden>Lower the transparency from 100% to see the city in your welcome.</small>
+            <div class="wallpaper-dimensions">
+              <div class="field">
+                <label for="city-time">Sky</label>
+                <select id="city-time" class="editor-select" name="time">
+                  <option value="sunset">Sunset</option>
+                  <option value="dusk">Blue hour</option>
+                  <option value="midnight">Midnight</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="city-phase">Moon</label>
+                <select id="city-phase" class="editor-select" name="phase">
+                  <option value="full">Full</option>
+                  <option value="crescent">Crescent</option>
+                  <option value="hidden">Hidden</option>
+                </select>
+              </div>
+            </div>
+            <div class="pane-visibility">
+              <label><input type="checkbox" id="city-train" name="train"> Express train</label>
+              <label><input type="checkbox" id="city-boat" name="boat"> Harbour ferry</label>
+            </div>
+            <div class="palette-actions"><button type="button" id="reset-city">Reset City Lights</button></div>
+          </section>
+          <section id="express-settings" aria-labelledby="express-heading" hidden>
+            <div class="control-group-heading"><span id="express-heading">Night Express</span></div>
+            <small id="express-hidden-hint" class="color-hint" hidden>Lower the transparency from 100% to see the train in your welcome.</small>
+            <div class="express-fields">
+              <div class="field">
+                <label for="express-livery">Train colour</label>
+                <select id="express-livery" class="editor-select" name="livery">
+                  <option value="scarlet">Scarlet</option>
+                  <option value="green">Bottle green</option>
+                  <option value="blue">Midnight blue</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="express-number">Train number</label>
+                <input id="express-number" name="number" type="text" inputmode="numeric" pattern="[0-9]{0,5}" autocomplete="off" placeholder="No number" aria-describedby="express-number-hint">
+                <small id="express-number-hint" class="color-hint" role="status" hidden>Use up to 5 digits (0–9) or leave blank.</small>
+              </div>
+              <div class="field">
+                <label for="express-phase">Moon</label>
+                <select id="express-phase" class="editor-select" name="phase">
+                  <option value="full">Full</option>
+                  <option value="half">Half</option>
+                  <option value="crescent">Crescent</option>
+                  <option value="hidden">Hidden</option>
+                </select>
+              </div>
+            </div>
+            <div class="pane-visibility">
+              <label><input type="checkbox" id="express-steam" name="steam"> Steam</label>
+              <label><input type="checkbox" id="express-lights" name="lights"> Village lights</label>
+              <label><input type="checkbox" id="express-aurora" name="aurora"> Northern lights</label>
+              <label><input type="checkbox" id="express-snow" name="snow"> Snowfall</label>
+            </div>
+            <div class="palette-actions"><button type="button" id="reset-express">Reset Night Express</button></div>
+          </section>
+          <div class="field single-only" hidden>
+            <label for="textShadow">Text shadow</label>
+            <select id="textShadow" class="editor-select" aria-describedby="text-shadow-help">
+              <option value="off">Off</option>
+              <option value="auto">Auto</option>
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+            </select>
+            <small id="text-shadow-help">Auto adds a dark shadow to light body text and a light shadow to dark body text.</small>
+          </div>
+          <div id="svg-import-control" class="field">
+            <label for="background-svg-file">Import vector SVG <small>Optional</small></label>
+            <input id="background-svg-file" type="file" accept=".svg,image/svg+xml" aria-describedby="svg-import-hint svg-import-status">
+            <small id="svg-import-hint">Choose a standalone vector SVG up to 45 KB. It is embedded in the welcome and replaces any other background source. Scripts, animation, and external references are rejected.</small>
+            <div class="svg-import-row"><small id="svg-import-status" role="status" aria-live="polite"></small><button id="clear-background-svg" type="button" hidden>Remove SVG</button></div>
+          </div>
+<!-- include creator/wallpaper.html -->
+
+          <fieldset id="background-mode-control" class="field background-mode-field">
+            <legend>Image display mode</legend>
+            <div class="background-mode-options" role="group" aria-label="Image display mode">
+              <button type="button" data-background-mode="tile" aria-pressed="false" title="Tile the image">
+                <svg viewBox="0 0 32 24" aria-hidden="true"><rect x="4" y="3" width="24" height="18" rx="1.5"/><path d="M12 3v18M20 3v18M4 9h24M4 15h24"/></svg><span>Tile</span>
+              </button>
+              <button type="button" data-background-mode="fit" aria-pressed="false" title="Fit width and keep proportions">
+                <svg viewBox="0 0 32 24" aria-hidden="true"><rect x="4" y="3" width="24" height="18" rx="1.5"/><path d="M5 5.5h22v12H5z"/></svg><span>Fit width</span>
+              </button>
+              <button type="button" data-background-mode="stretch" aria-pressed="false" title="Fill the content area">
+                <svg viewBox="0 0 32 24" aria-hidden="true"><rect x="4" y="3" width="24" height="18" rx="1.5"/><path d="M8 7h16v10H8zM8 7l-2-2m18 2 2-2M8 17l-2 2m18-2 2 2"/></svg><span>Fill area</span>
+              </button>
+              <button type="button" data-background-mode="no-repeat" aria-pressed="false" title="Center without repeating">
+                <svg viewBox="0 0 32 24" aria-hidden="true"><rect x="4" y="3" width="24" height="18" rx="1.5"/><rect x="11" y="7" width="10" height="10" rx="1"/></svg><span>Center</span>
+              </button>
+              <button type="button" data-background-mode="repeat-x" aria-pressed="false" title="Repeat horizontally">
+                <svg viewBox="0 0 32 24" aria-hidden="true"><rect x="3" y="6" width="8" height="12" rx="1"/><rect x="12" y="6" width="8" height="12" rx="1"/><rect x="21" y="6" width="8" height="12" rx="1"/></svg><span>Repeat horizontally</span>
+              </button>
+              <button type="button" data-background-mode="repeat-y" aria-pressed="false" title="Repeat vertically">
+                <svg viewBox="0 0 32 24" aria-hidden="true"><rect x="10" y="1" width="12" height="7" rx="1"/><rect x="10" y="8.5" width="12" height="7" rx="1"/><rect x="10" y="16" width="12" height="7" rx="1"/></svg><span>Repeat vertically</span>
+              </button>
+            </div>
+            <small class="color-hint">Fit keeps proportions and may leave gaps. Fill covers the content area and may stretch the image.</small>
+          </fieldset>
+        </div>
+        <div id="split-settings" hidden>
+          <fieldset class="field aspect-ratio-field">
+            <legend>Wallpaper aspect ratio</legend>
+            <div id="wallpaper-ratio-options" class="aspect-ratio-options" role="group" aria-label="Wallpaper aspect ratio">
+              <button type="button" data-wallpaper-ratio="auto" aria-pressed="false" title="Auto · use image dimensions">
+                <svg viewBox="0 0 32 24" aria-hidden="true"><rect x="4" y="3" width="24" height="18" rx="2"/><path d="m7 17 5-5 4 3 5-6 4 4"/><circle cx="11" cy="8" r="1.5"/></svg><span>Auto</span>
+              </button>
+              <button type="button" data-wallpaper-ratio="16:9" aria-pressed="false" title="16:9 widescreen">
+                <svg viewBox="0 0 32 24" aria-hidden="true"><rect x="4" y="5.25" width="24" height="13.5" rx="1.5"/></svg><span>16:9</span>
+              </button>
+              <button type="button" data-wallpaper-ratio="16:10" aria-pressed="false" title="16:10">
+                <svg viewBox="0 0 32 24" aria-hidden="true"><rect x="4.8" y="5" width="22.4" height="14" rx="1.5"/></svg><span>16:10</span>
+              </button>
+              <button type="button" data-wallpaper-ratio="4:3" aria-pressed="false" title="4:3 classic">
+                <svg viewBox="0 0 32 24" aria-hidden="true"><rect x="6" y="4.5" width="20" height="15" rx="1.5"/></svg><span>4:3</span>
+              </button>
+              <button type="button" data-wallpaper-ratio="21:9" aria-pressed="false" title="21:9 ultrawide">
+                <svg viewBox="0 0 32 24" aria-hidden="true"><rect x="2" y="6" width="28" height="12" rx="1.5"/></svg><span>21:9</span>
+              </button>
+              <button type="button" data-wallpaper-ratio="1:1" aria-pressed="false" title="1:1 square">
+                <svg viewBox="0 0 32 24" aria-hidden="true"><rect x="8" y="4" width="16" height="16" rx="1.5"/></svg><span>1:1</span>
+              </button>
+              <button type="button" data-wallpaper-ratio="9:16" aria-pressed="false" title="9:16 portrait">
+                <svg viewBox="0 0 32 24" aria-hidden="true"><rect x="10.375" y="2" width="11.25" height="20" rx="1.5"/></svg><span>9:16</span>
+              </button>
+              <button type="button" data-wallpaper-ratio="custom" aria-pressed="false" title="Set custom dimensions">
+                <svg viewBox="0 0 32 24" aria-hidden="true"><path d="M4 5h24v14H4zM8 5v4m4-4v2m4-2v4m4-4v2m4-2v4"/></svg><span>Custom</span>
+              </button>
+            </div>
+          </fieldset>
+          <div id="custom-wallpaper-dimensions" class="wallpaper-dimensions" hidden>
+            <div class="field"><label for="wallpaper-width">Image width (px)</label><input id="wallpaper-width" type="number" min="1" max="20000" step="1" value="1920"></div>
+            <div class="field"><label for="wallpaper-height">Image height (px)</label><input id="wallpaper-height" type="number" min="1" max="20000" step="1" value="1080"></div>
+          </div>
+          <small id="custom-wallpaper-hint" class="color-hint" hidden>These dimensions set the layout ratio; the image still scales to the room width.</small>
+        </div>
+
+        <div id="welcome-blocks"><div id="block-header">
+        <div class="control-group-heading"><span>Header</span></div>
+        <div class="field">
+          <div class="field-label-row">
+            <label id="header-label-field-label" for="label">Header label</label>
+            <div class="field-tools pane-color-picker" data-pane="header">
+              <div class="alignment-buttons" role="group" aria-labelledby="header-label-field-label">
+                <button type="button" title="Center" aria-label="Center" aria-pressed="false" data-alignment-target="headerAlign" data-alignment="center"><i data-icon="alignCenter"></i></button>
+                <button type="button" title="Left" aria-label="Left" aria-pressed="true" data-alignment-target="headerAlign" data-alignment="left"><i data-icon="alignLeft"></i></button>
+                <button type="button" title="Right" aria-label="Right" aria-pressed="false" data-alignment-target="headerAlign" data-alignment="right"><i data-icon="alignRight"></i></button>
+                <button type="button" title="Justify" aria-label="Justify" aria-pressed="false" data-alignment-target="headerAlign" data-alignment="justify"><i data-icon="alignJustify"></i></button>
+                <button id="header-text-color-trigger" type="button" class="toolbar-color-trigger" aria-label="Choose header colors" aria-expanded="false"><span class="toolbar-color-swatch" aria-hidden="true"></span></button>
+                <button type="button" class="toolbar-border-toggle" title="Toggle header border" aria-label="Toggle header border" aria-pressed="false" data-border-target="borderHeader"><i data-icon="border"></i></button>
+              </div>
+            </div>
+          </div>
+          <input id="label" autocomplete="off">
+        </div>
+        <div id="headerTransparency-control" class="field transparency-control split-transparency-control" hidden>
+          <label for="headerTransparency">Header background transparency <output id="headerTransparency-value" for="headerTransparency">0%</output></label>
+          <div class="transparency-row">
+            <input id="headerTransparency" type="range" min="0" max="100" step="10" value="0">
+            <button type="button" id="headerTransparency-lock" class="transparency-lock" aria-label="Lock header transparency with footer" aria-pressed="false" aria-describedby="headerTransparency-tip"></button>
+            <span id="headerTransparency-tip" role="tooltip"></span>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label-row">
+            <label id="title-field-label" for="title"><span id="title-label">Welcome title</span></label>
+            <div class="field-tools single-field-tools pane-color-picker" data-pane="title">
+              <div class="alignment-buttons" role="group" aria-labelledby="title-field-label">
+                <button id="title-text-color-trigger" type="button" class="toolbar-color-trigger" aria-expanded="false"><span class="toolbar-color-swatch" aria-hidden="true"></span></button>
+                <button type="button" class="toolbar-border-toggle" title="Toggle title border" aria-label="Toggle title border" aria-pressed="false" data-border-target="borderTitle"><i data-icon="border"></i></button>
+              </div>
+            </div>
+          </div>
+          <input id="title" autocomplete="off">
+        </div>
+        <div id="welcomeHeaderTransparency-control" class="field" hidden><label for="welcomeHeaderTransparency">Header background transparency <output id="welcomeHeaderTransparency-value" for="welcomeHeaderTransparency">0%</output></label>
+          <input id="welcomeHeaderTransparency" type="range" min="0" max="100" step="10" value="0"></div>
+        </div><div id="block-body">
+        <div class="control-group-heading single-only" hidden><span>Welcome message</span></div>
+        <div class="field">
+          <div class="field-label-row">
+            <label id="body-field-label" for="body"><span id="body-label">Welcome message</span></label>
+            <div class="field-tools single-field-tools pane-color-picker" data-pane="body">
+              <div class="alignment-buttons" role="group" aria-labelledby="body-field-label">
+                <button id="body-text-color-trigger" type="button" class="toolbar-color-trigger" aria-expanded="false"><span class="toolbar-color-swatch" aria-hidden="true"></span></button>
+                <button type="button" class="toolbar-border-toggle" title="Toggle message border" aria-label="Toggle message border" aria-pressed="false" data-border-target="borderBody"><i data-icon="border"></i></button>
+              </div>
+            </div>
+          </div>
+          <textarea id="body" rows="3"></textarea>
+        </div>
+        <div class="tokens"><span>Insert placeholder</span><button data-token="$nick">$nick</button><button data-token="$channel">$channel</button></div>
+        </div>
+        <div id="block-streams" hidden>
+          <div class="control-group-heading"><span>Stream links</span></div>
+          <small class="color-hint">Use a public HTTP or HTTPS link to a stream, playlist or player page. Leave the room stream blank for DJs only. Hidden links stay in your draft.</small>
+          <div id="stream-list"></div>
+          <div id="stream-contrast" class="contrast-note" hidden></div>
+          <div class="palette-actions"><button type="button" id="add-dj">+ Add DJ stream</button></div>
+          <template id="stream-fields">
+            <fieldset class="stream">
+              <legend></legend>
+              <div class="stream-tools">
+                <label><input type="checkbox" name="visible"> Show</label>
+                <a target="_blank" rel="noopener noreferrer" hidden>Open ↗</a>
+                <button type="button" data-action="up">↑</button>
+                <button type="button" data-action="down">↓</button>
+                <button type="button" data-action="remove"></button>
+              </div>
+              <label>Stream URL<input type="url" name="url" placeholder="https://radio.example.org:8000/live" spellcheck="false" autocomplete="off"></label>
+              <small role="status" hidden></small>
+              <label>Link label <small>Optional</small><input name="label" type="text" autocomplete="off"></label>
+              <label>Details <small>Optional</small><input name="detail" type="text" placeholder="Genre, show time or bitrate" autocomplete="off"></label>
+            </fieldset>
+          </template>
+        </div>
+        <div id="block-notes">
+        <div id="section-fields">
+        <div class="field">
+          <div class="field-label-row">
+            <label id="heading-field-label" for="heading"><span id="heading-label">Section heading</span></label>
+            <div class="field-tools single-field-tools pane-color-picker" data-pane="section">
+              <div class="alignment-buttons" role="group" aria-labelledby="heading-field-label">
+                <button id="section-text-color-trigger" type="button" class="toolbar-color-trigger" aria-expanded="false"><span class="toolbar-color-swatch" aria-hidden="true"></span></button>
+                <button type="button" class="toolbar-border-toggle" title="Toggle section border" aria-label="Toggle section border" aria-pressed="false" data-border-target="borderSection"><i data-icon="border"></i></button>
+              </div>
+            </div>
+          </div>
+          <input id="heading" autocomplete="off">
+        </div>
+        <div class="field">
+          <div class="field-label-row">
+            <label id="notes-field-label" for="notes"><span id="notes-label">Room notes</span> <small id="notes-hint">One per line</small></label>
+            <div class="field-tools single-field-tools pane-color-picker" data-pane="notes">
+              <div class="alignment-buttons" role="group" aria-labelledby="notes-field-label">
+                <button id="notes-text-color-trigger" type="button" class="toolbar-color-trigger" aria-expanded="false"><span class="toolbar-color-swatch" aria-hidden="true"></span></button>
+                <button type="button" class="toolbar-border-toggle" title="Toggle notes border" aria-label="Toggle notes border" aria-pressed="false" data-border-target="borderNotes"><i data-icon="border"></i></button>
+              </div>
+            </div>
+          </div>
+          <textarea id="notes" rows="3"></textarea>
+          <div id="timetable-help" class="meta" hidden>Use “20:00 | Stop name” or enter a plain line for automatic numbering. Start a line with * and a space to highlight it.</div>
+        </div>
+        <div id="sectionTransparency-control" class="field" hidden><label for="sectionTransparency">Section background transparency <output id="sectionTransparency-value" for="sectionTransparency">0%</output></label>
+          <input id="sectionTransparency" type="range" min="0" max="100" step="10" value="0"></div>
+        <div id="notesTransparency-control" class="field" hidden><label for="notesTransparency">Room notes background transparency <output id="notesTransparency-value" for="notesTransparency">0%</output></label>
+          <input id="notesTransparency" type="range" min="0" max="100" step="10" value="0"></div>
+        </div>
+        <div id="section-manager" class="single-only" hidden>
+          <div class="section-actions">
+            <button id="add-section" type="button" title="Insert a new section after the selected one using its formatting">+ Add section</button>
+          </div>
+        </div>
+        </div>
+        <div id="block-panes" class="split-only" hidden>
+          <div class="control-group-heading"><span>Pane layout</span></div>
+          <div id="pane-layout">
+            <div class="pane-visibility mini-preview-toggle">
+              <label><input id="show-pane-preview" type="checkbox" aria-controls="pane-preview" checked> Show mini preview</label>
+            </div>
+            <iframe id="pane-preview" sandbox="allow-same-origin" title="Live pane preview"></iframe>
+            <div class="pane-visibility pane-auto">
+              <label><input id="adapt-pane-layout" type="checkbox" aria-describedby="pane-width-hint" checked> Auto-size panes</label>
+              <small id="pane-width-hint"></small>
+            </div>
+            <div class="pane-grid">
+              <div class="pane-title pane-visibility"><strong>Left pane</strong>
+                <label><input id="left-text-visible" type="checkbox" aria-label="Show left pane text" checked> Show text</label>
+              </div>
+              <span aria-hidden="true"></span>
+              <div class="pane-title pane-visibility"><strong>Right pane</strong>
+                <label><input id="right-text-visible" type="checkbox" aria-label="Show right pane text" checked> Show text</label>
+              </div>
+              <div class="field-tools split-field-tools pane-color-picker" data-pane="left">
+                <div class="alignment-buttons" role="group" aria-labelledby="body-field-label">
+                  <button type="button" title="Left" aria-label="Left" aria-pressed="true" data-alignment-target="leftAlign" data-alignment="left"><i data-icon="alignLeft"></i></button>
+                  <button type="button" title="Center" aria-label="Center" aria-pressed="false" data-alignment-target="leftAlign" data-alignment="center"><i data-icon="alignCenter"></i></button>
+                  <button type="button" title="Right" aria-label="Right" aria-pressed="false" data-alignment-target="leftAlign" data-alignment="right"><i data-icon="alignRight"></i></button>
+                  <button type="button" title="Justify" aria-label="Justify" aria-pressed="false" data-alignment-target="leftAlign" data-alignment="justify"><i data-icon="alignJustify"></i></button>
+                  <button id="left-text-color-trigger" type="button" class="toolbar-color-trigger" title="Choose left pane colors" aria-label="Choose left pane colors" aria-expanded="false"><span class="toolbar-color-swatch" aria-hidden="true"></span></button>
+                  <button type="button" class="toolbar-border-toggle" title="Toggle left pane border" aria-label="Toggle left pane border" aria-pressed="false" data-border-target="borderLeftPane"><i data-icon="border"></i></button>
+                  <button type="button" id="leftVisible" class="pane-eye" aria-label="Show left pane" aria-pressed="true"></button>
+                </div>
+              </div>
+              <span aria-hidden="true"></span>
+              <div class="field-tools split-field-tools pane-color-picker" data-pane="right">
+                <div class="alignment-buttons" role="group" aria-labelledby="notes-field-label">
+                  <button type="button" title="Left" aria-label="Left" aria-pressed="true" data-alignment-target="rightAlign" data-alignment="left"><i data-icon="alignLeft"></i></button>
+                  <button type="button" title="Center" aria-label="Center" aria-pressed="false" data-alignment-target="rightAlign" data-alignment="center"><i data-icon="alignCenter"></i></button>
+                  <button type="button" title="Right" aria-label="Right" aria-pressed="false" data-alignment-target="rightAlign" data-alignment="right"><i data-icon="alignRight"></i></button>
+                  <button type="button" title="Justify" aria-label="Justify" aria-pressed="false" data-alignment-target="rightAlign" data-alignment="justify"><i data-icon="alignJustify"></i></button>
+                  <button id="right-text-color-trigger" type="button" class="toolbar-color-trigger" title="Choose right pane colors" aria-label="Choose right pane colors" aria-expanded="false"><span class="toolbar-color-swatch" aria-hidden="true"></span></button>
+                  <button type="button" class="toolbar-border-toggle" title="Toggle right pane border" aria-label="Toggle right pane border" aria-pressed="false" data-border-target="borderRightPane"><i data-icon="border"></i></button>
+                  <button type="button" id="rightVisible" class="pane-eye" aria-label="Show right pane" aria-pressed="true"></button>
+                </div>
+              </div>
+              <div class="pane-range">
+                <label for="leftWidth">Width <output id="leftWidth-value" for="leftWidth"></output></label>
+                <input id="leftWidth" type="range" min="1" max="99" step="1" aria-label="Left pane width">
+              </div>
+              <span aria-hidden="true"></span>
+              <div class="pane-range">
+                <label for="rightWidth">Width <output id="rightWidth-value" for="rightWidth"></output></label>
+                <input id="rightWidth" type="range" min="1" max="99" step="1" aria-label="Right pane width">
+              </div>
+              <div class="pane-range">
+                <label for="leftSize">Text size <output id="leftSize-value" for="leftSize"></output></label>
+                <input id="leftSize" type="range" min="10" max="24" step="1" aria-label="Left pane text size">
+              </div>
+              <button type="button" id="sizesLocked" class="transparency-lock" aria-label="Link text size" aria-pressed="false"></button>
+              <div class="pane-range">
+                <label for="rightSize">Text size <output id="rightSize-value" for="rightSize"></output></label>
+                <input id="rightSize" type="range" min="10" max="24" step="1" aria-label="Right pane text size">
+              </div>
+              <div class="pane-range">
+                <label for="leftTransparency">Transparency <output id="leftTransparency-value" for="leftTransparency"></output></label>
+                <input id="leftTransparency" type="range" min="0" max="100" step="10" aria-label="Left pane transparency">
+              </div>
+              <button type="button" id="panesLocked" class="transparency-lock" aria-label="Link transparency" aria-pressed="false"></button>
+              <div class="pane-range">
+                <label for="rightTransparency">Transparency <output id="rightTransparency-value" for="rightTransparency"></output></label>
+                <input id="rightTransparency" type="range" min="0" max="100" step="10" aria-label="Right pane transparency">
+              </div>
+              <div class="pane-range">
+                <label for="leftFade">Fade length <output id="leftFade-value" for="leftFade"></output></label>
+                <input id="leftFade" type="range" min="0" max="100" step="5" aria-label="Left pane fade length">
+              </div>
+              <button type="button" id="fadesLocked" class="transparency-lock" aria-label="Link fade length" aria-pressed="false"></button>
+              <div class="pane-range">
+                <label for="rightFade">Fade length <output id="rightFade-value" for="rightFade"></output></label>
+                <input id="rightFade" type="range" min="0" max="100" step="5" aria-label="Right pane fade length">
+              </div>
+              <div class="pane-edge">
+                <span>Shade direction</span>
+                <div id="leftDirection" class="alignment-buttons shade-directions" role="group" aria-label="Left pane shade direction"></div>
+              </div>
+              <button type="button" id="directionsLocked" class="transparency-lock" aria-label="Link shade directions" aria-pressed="false"></button>
+              <div class="pane-edge">
+                <span>Shade direction</span>
+                <div id="rightDirection" class="alignment-buttons shade-directions" role="group" aria-label="Right pane shade direction"></div>
+              </div>
+            </div>
+            <div id="pane-format-buttons"></div>
+            <div id="pane-formats"></div>
+            <small class="color-hint">The eye hides the whole pane and keeps its space. Show text affects only the heading and body.</small>
+            <div id="pane-copy">
+              <div class="pane-copy-fields"><div id="left-copy"></div><div id="right-copy"></div></div>
+            </div>
+          </div>
+        </div>
+        <div id="block-footer">
+        <div class="control-group-heading"><span>Footer</span></div>
+        <div class="field">
+          <div class="field-label-row">
+            <label id="footer-field-label" for="footer">Footer</label>
+            <div class="field-tools pane-color-picker" data-pane="footer">
+              <div class="alignment-buttons" role="group" aria-labelledby="footer-field-label">
+                <button type="button" title="Center" aria-label="Center" aria-pressed="false" data-alignment-target="footerAlign" data-alignment="center"><i data-icon="alignCenter"></i></button>
+                <button type="button" title="Left" aria-label="Left" aria-pressed="true" data-alignment-target="footerAlign" data-alignment="left"><i data-icon="alignLeft"></i></button>
+                <button type="button" title="Right" aria-label="Right" aria-pressed="false" data-alignment-target="footerAlign" data-alignment="right"><i data-icon="alignRight"></i></button>
+                <button type="button" title="Justify" aria-label="Justify" aria-pressed="false" data-alignment-target="footerAlign" data-alignment="justify"><i data-icon="alignJustify"></i></button>
+                <button id="footer-text-color-trigger" type="button" class="toolbar-color-trigger" aria-label="Choose footer colors" aria-expanded="false"><span class="toolbar-color-swatch" aria-hidden="true"></span></button>
+                <button type="button" class="toolbar-border-toggle" title="Toggle footer border" aria-label="Toggle footer border" aria-pressed="false" data-border-target="borderFooter"><i data-icon="border"></i></button>
+              </div>
+            </div>
+          </div>
+          <input id="footer" autocomplete="off">
+        </div>
+        <div id="footerTransparency-control" class="field transparency-control split-transparency-control" hidden>
+          <label for="footerTransparency">Footer background transparency <output id="footerTransparency-value" for="footerTransparency">0%</output></label>
+          <div class="transparency-row">
+            <input id="footerTransparency" type="range" min="0" max="100" step="10" value="0">
+            <button type="button" id="footerTransparency-lock" class="transparency-lock" aria-label="Lock footer transparency with header" aria-pressed="false" aria-describedby="footerTransparency-tip"></button>
+            <span id="footerTransparency-tip" role="tooltip"></span>
+          </div>
+        </div>
+        </div></div>
+        <small class="color-hint">Area borders use a color from the selected palette.</small>
+      </div>
+    </section>
+    <section id="output-panel" class="panel output" aria-labelledby="preview-title">
+      <div class="panel-head"><div class="section-title"><i data-icon="monitor"></i><h2 id="preview-title">Live preview</h2></div>
+        <div class="switch" role="group" aria-label="Output view"><button id="view-preview" aria-pressed="true">Preview</button><button id="view-html" aria-pressed="false">HTML</button></div></div>
+      <div class="preview-settings">
+        <div><label for="theme">Room themes</label><select id="theme"><option value="" disabled>Choose a room theme</option></select></div>
+        <div><label for="preset">Personal presets</label><select id="preset"><option value="">Use room theme</option></select></div>
+        <div><label for="preview-width">Preview width</label><div class="preview-width-row"><input id="preview-width" type="number" min="1" max="10000" step="1" value="640" aria-label="Preview width in pixels"><span>px</span><button id="preview-fit" type="button">Fit panel</button></div></div>
+        <p id="theme-note" role="status" hidden></p>
+      </div>
+      <div id="preview-stage"><iframe id="frame" sandbox="allow-same-origin" title="Simulated Filetopia FX room welcome"></iframe></div>
+      <div id="source-stage" hidden><label class="sr-only" for="source">Generated welcome HTML</label><textarea id="source" readonly spellcheck="false"></textarea></div>
+      <div class="output-body">
+        <div class="meter-head"><h3>Message size</h3><span id="limit-state"></span></div>
+        <div class="meter-row"><label for="html-meter">HTML · UTF-16 units</label><span id="html-count"></span></div><progress id="html-meter" max="60000"></progress>
+        <div class="meter-row"><label for="bytes-meter">HTML · UTF-8 bytes</label><span id="bytes-count"></span></div><progress id="bytes-meter" max="60000"></progress>
+        <div class="meter-row"><label for="text-meter">Text after stripping tags</label><span id="text-count"></span></div><progress id="text-meter" max="10000"></progress>
+        <p class="issue" id="issue" hidden role="status"></p>
+        <p id="contrast-warning" hidden role="status" aria-atomic="true"></p>
+        <details id="contrast-more" hidden><summary></summary><ul></ul></details>
+        <div class="actions">
+          <button id="apply-room" hidden class="primary">Apply to room</button>
+          <button id="copy" class="primary" aria-describedby="copy-tip"><i data-icon="copy"></i><span>Copy HTML</span></button>
+          <span id="copy-tip" role="tooltip">Copy the HTML source for your room welcome. Paste it into Room Properties › Welcome Message › &lt;&gt; (Edit HTML). Filetopia fills in $nick and $channel for each visitor.</span>
+          <button id="copy-rendered" class="secondary" aria-describedby="rendered-tip"><i data-icon="copy"></i><span>Copy rendered HTML</span></button>
+          <span id="rendered-tip" role="tooltip">Copy the formatted preview to paste into a rich-text editor. It shows Guest and The Lounge. Some apps may change the formatting or omit images.</span>
+          <!-- Copy Thumbnail is a placeholder with no clipboard action. -->
+          <button id="copy-thumbnail" type="button" class="secondary" disabled aria-describedby="thumbnail-tip"><i data-icon="copy"></i>Copy Thumbnail</button>
+          <span id="thumbnail-tip" role="tooltip">Thumbnail copying is unavailable.</span>
+          <button id="download" class="secondary" aria-describedby="download-tip"><i data-icon="download"></i>Download HTML</button>
+          <span id="download-tip" role="tooltip">Save the same room welcome source as Copy HTML in an .html file for later use. The file keeps $nick and $channel. Downloading it leaves your Filetopia room settings unchanged.</span>
+        </div>
+        <p class="paste-hint">For a room welcome, use <b>Copy HTML</b> and paste into <b>Room Properties</b> › <b>Welcome Message</b> › <b>&lt;&gt;</b>.</p>
+        <p id="feedback" role="status" hidden></p>
+      </div>
+    </section>
+  </div>

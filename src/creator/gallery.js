@@ -1,6 +1,6 @@
 'use strict';
 
-// Only Creator has a paged library. The shared form owns the selected draft.
+// Only Templates has a paged library. The shared form owns the selected draft.
 function installCreatorGallery({current,select,defaultDraft,previewDocumentHead,icon}) {
   const {templates,generate} = Welcome;
   const $ = id => document.getElementById(id);
@@ -16,9 +16,14 @@ function installCreatorGallery({current,select,defaultDraft,previewDocumentHead,
     const [card] = galleryTemplates.splice(from,1);
     galleryTemplates.splice(position-1,0,card);
   }
+  // Keep both generations together on the second page, independent of
+  // the optional archive and the order in the shared artwork picker.
+  moveGalleryCard('stained',5);
   moveGalleryCard('glass',6);
   moveGalleryCard('mandala',7);
-  moveGalleryCard('ocean',8);
+  moveGalleryCard('mandala2',8);
+  moveGalleryCard('cinema',9);
+  moveGalleryCard('ocean',10);
   let page = 0;
 
   function fitThumbnail(cover) {
@@ -72,7 +77,7 @@ function installCreatorGallery({current,select,defaultDraft,previewDocumentHead,
     $('next').disabled = start + 4 >= templates.length;
     for (const t of galleryTemplates.slice(start,start+4)) {
       const card = document.createElement('button');
-      const active = t.id === current().id;
+      const active = !starting() && t.id === current().id;
       card.className = 'template';
       card.dataset.tip = 'Open ' + t.name + '. Each template keeps its own draft when you switch.';
       card.setAttribute('aria-pressed',String(active));
@@ -96,5 +101,51 @@ function installCreatorGallery({current,select,defaultDraft,previewDocumentHead,
     page = Math.floor(galleryTemplates.indexOf(current()) / 4);
     refresh();
   }
-  return {refresh,showCurrent};
+  // Filetopia can configure a window before supplying the room HTML, or
+  // without supplying it at all. Never present the previous draft as that room.
+  const start=$('room-start'),frame=$('review-room');
+  const starting=()=>!start.hidden;
+  let roomSource;
+  WelcomeReview.original.source=()=>roomSource;
+  function leave(){
+    start.hidden=true;
+    document.body.classList.remove('room-starting');
+    if(frame.srcdoc)frame.srcdoc='';
+    $('room-notice').hidden=true;
+  }
+  $('resume-draft').onclick=()=>{leave();showCurrent();};
+  function configure(name){
+    roomSource=undefined;
+    leave();
+    if(!name&&typeof window.app?.applyWelcome!=='function')return;
+    start.hidden=false;
+    document.body.classList.add('room-starting');
+    frame.hidden=true;
+    $('room-heading').textContent=name?'#'+name:'New room';
+    $('resume-draft').textContent='Resume local draft · '+current().name;
+    $('room-guidance').textContent='Choose a template to start fresh or open a welcome file. Check Room Properties if the current welcome is unavailable.';
+    if(page||$('gallery').querySelector('[aria-pressed=true]')){page=0;refresh();}
+    window.scrollTo(0,0);
+  }
+  Object.defineProperty(window,'ftOpenRoomWelcome',{configurable:true,set(open){
+    Object.defineProperty(window,'ftOpenRoomWelcome',{configurable:true,writable:true,value:(key,html)=>{
+      if(typeof html==='string'){
+        roomSource=html;
+        const tree=document.createElement('template');
+        tree.innerHTML=html;
+        const empty=!tree.content.textContent.replace(/[\s\u200b]+/g,'')&&!/<img\b|background-image/i.test(html);
+        frame.hidden=empty;
+        if(empty){
+          if(frame.srcdoc)frame.srcdoc='';
+          $('room-guidance').textContent='This room has no welcome yet. Choose a template above or open a welcome file.';
+        }else{
+          const result=WelcomeReview.pane('room','Current welcome',html);
+          $('room-guidance').textContent='Current welcome. Open its .ftwelcome file to edit the original template, or choose a template above to start fresh.'+
+            (result.external?' Linked images are hidden.':'');
+        }
+      }
+      return open(key,html);
+    }});
+  }});
+  return {refresh,showCurrent,configure,leave,starting,applied:html=>{roomSource=html;}};
 }

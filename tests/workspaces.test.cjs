@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const {render,outputs} = require('../build.cjs');
 const path = require('node:path');
 const workspaceState = require('../src/shared/workspace-state.js');
-const {templates} = require('../src/shared/templates.js');
+const {templates} = require('../src/creator/templates.js');
 const creator = workspaceState('creator'), designer = workspaceState('designer');
 
 for (const [app, file] of Object.entries(outputs)) {
@@ -34,7 +34,7 @@ test('the two portable files expose only their own application, with shared artw
     assert.doesNotMatch(html,/<!-- (?:app:|include |\/app )/);
     assert.match(html, new RegExp('data-app="' + app + '"'));
     assert.doesNotMatch(html, /<script src=|<link rel="stylesheet"|Picture Studio|id="open-picture"/);
-    const model = read('src/shared/templates.js');
+    const model = read(app === 'creator' ? 'src/creator/templates.js' : 'src/shared/templates.js');
     assert.ok(html.includes(model));
     const context = {TextEncoder,document:{documentElement:{dataset:{app}}}};
     const studio = vm.runInNewContext(model+';Welcome', context);
@@ -53,7 +53,31 @@ test('the two portable files expose only their own application, with shared artw
   assert.deepEqual(Array.from(a.studio.templates, t=>t.id), templates.filter(t=>t.id!=='picture').map(t=>t.id));
   assert.deepEqual(Array.from(b.studio.templates,t=>t.id), ['picture']);
   assert.equal(b.studio.templates[0].name,'Welcome Designer');
-  assert.equal(JSON.stringify(a.studio.artworkGroups), JSON.stringify(b.studio.artworkGroups));
+  assert.doesNotMatch(a.html, /Open in Canvas|Welcome Canvas|designer-backup|open-designer|canvas-view|installCanvasView|canvasCopy|part-panel/);
+  assert.match(a.html, /<title>Welcome Templates · Filetopia FX<\/title>/);
+  const artwork = model => model.artworkGroups.flatMap(group => group.options.map(o => o.id));
+  for (const id of artwork(b.studio)) assert.ok(artwork(a.studio).includes(id), id);
+});
+
+test('Templates reopens each scene with its own renderer and rejects freeform projects', () => {
+  const model = require('../src/creator/templates.js');
+  const script = fs.readFileSync(path.resolve(__dirname, '../src/creator/exchange.js'), 'utf8');
+  const files = vm.runInNewContext(script + ';WelcomeExchange', {Welcome:model, TextEncoder});
+  for (const template of model.templates) {
+    const draft = model.newDraft(template);
+    draft.body = 'Good evening, $nick. Welcome to $channel.';
+    draft.footerVisible = false;
+    draft.previousBackground = {backgroundUrl:'https://private.invalid/'};
+    const saved = files.serialize(template,draft);
+    assert.ok(!saved.includes('private.invalid'));
+    const opened = files.decode(JSON.parse(saved));
+    assert.equal(opened.template,template);
+    assert.equal(opened.draft.footerVisible,false);
+    for (const render of [model.generate,model.generateChat]) {
+      assert.ok(render(template,opened.draft) === render(template,draft),template.name);
+    }
+  }
+  assert.throws(() => files.decode({format:'filetopia-welcome',version:1,template:'picture'}), /Freeform/);
 });
 
 test('each app reads the previous combined store until it has saved its own draft', () => {

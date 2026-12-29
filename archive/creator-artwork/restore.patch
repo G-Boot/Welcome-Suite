@@ -859,3 +859,866 @@
    display: grid;
    grid-template-columns: repeat(2,minmax(0,1fr));
    gap: 10px 20px;
+--- src/creator/templates.js
++++ src/creator/templates.js
+@@ -155,8 +155,7 @@
+     'classic-alpine','signal','classic-signal','express','classic-express','meetup',
+     'classic-meetup','radio','classic-radio','radio-spectrum','arcade','classic-quiet',
+     'classic-archive','classic-help','classic-terminal','ocean','desert','botanical',
+-    'sakura','tropical','winter','reef','clouds','geometry',
+-    'orbit-giant-902','alpine','radio-airwaves-902','classic-arcade','quiet','archive','help','terminal'
++    'sakura','tropical','winter','reef','clouds','geometry'
+   ]);
+   const artworkGroups = [{label:'Artwork', options:[
+     {id:'cafe', label:'Midnight Café — Rainy window'},
+@@ -169,8 +168,16 @@
+     {id:'wings-vale', label:'Butterfly Vale — Jewel Wings'},
+     {id:'foxfire-woods', label:'Autumn Woods — Foxfire Trail'},
+     {id:'cinema-premiere-902', label:'Film Society — Premiere (902)'},
++    {id:'orbit-giant-902', label:'Orbital Station — Ringed Giant (902)'},
+     {id:'sunset-neon-902', label:'Sunset Lounge — Neon Tide (902)'},
++    {id:'alpine', label:'Alpine Lodge — Scene'},
+     {id:'express-moonlight', label:'Night Express — Moonlit Crossing'},
++    {id:'radio-airwaves-902', label:'Radio Room — Airwaves (902)'},
++    {id:'classic-arcade', label:'Arcade Lobby — Backdrop'},
++    {id:'quiet', label:'Quiet Hours — Scene'},
++    {id:'archive', label:'Archive Desk — Scene'},
++    {id:'help', label:'Help Desk — Scene'},
++    {id:'terminal', label:'Terminal — Scene'},
+     {id:'into-blue-902', label:'Ocean Depths — Into the Blue (902)'},
+     {id:'mandala2', label:'Mandala Maker 2 — Peacock'},
+     {id:'mandala-902', label:'Mandala Creator — Lotus (902)'},
+@@ -178,7 +185,7 @@
+     {id:'glass-902', label:'Stained Glass Studio — Iris Arch (902)'},
+     {id:'city', label:'City Lights — Backdrop'},
+   ]}];
+-  const upgradedArtwork = new Set();
++  const upgradedArtwork = new Set(['terminal', 'alpine', 'archive', 'help', 'quiet']);
+   const artworkIds = new Set(artworkGroups.flatMap(group => group.options.map(option => option.id)));
+
+   const htmlLimit = 60000;
+@@ -1439,8 +1446,135 @@
+       '<div class="POSITIONRELATIVE" style="height:100%">' + content + '</div></div></div>';
+   }
+
+-  // The standard collection contains no legacy greeting scenes.
+-  const templateArt = new Set();
++  // Scenes share the greeting. Posters have their own space for the artwork.
++  const templateArt = new Set(['alpine','quiet','archive','help','terminal']);
++
++  // Filetopia's JavaFX SVG renderer needs explicit user-space gradient coordinates.
++  function templateScene(kind, bg, a, panel, panorama) {
++    const ink = '#10162b', gold = '#ffbd64', ivory = '#fff2c9', teal = '#56e4cd', coral = '#ff7666';
++    const repeat = (n, fn) => Array.from({length:n}, (_, i) => fn(i)).join('');
++    const path = (d, fill, opacity=1) => `<path fill="${fill}" opacity="${opacity}" d="${d}"/>`;
++    const line = (d, color, width=1, opacity=1) => `<path fill="none" stroke="${color}" stroke-width="${width}" opacity="${opacity}" d="${d}"/>`;
++    const rect = (x,y,w,h,c,r=0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
++    const dot = (x,y,r,c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
++    const group = (transform, content) => `<g transform="${transform}">${content}</g>`;
++    let defs = '', scene = '';
++    function gradient(id,y,end,...colors) {
++      defs += `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${y}" x2="0" y2="${end}">` +
++        colors.map((color,i) => `<stop offset="${Math.round(100*i/(colors.length-1))}%" stop-color="${color}"/>`).join('') + '</linearGradient>';
++      return 'url(#' + id + ')';
++    }
++    function glow(id,x,y,r,color) {
++      defs += `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${x}" cy="${y}" r="${r}"><stop offset="0%" stop-color="${color}"/><stop offset="100%" stop-color="${color}" stop-opacity="0"/></radialGradient>`;
++      return dot(x,y,r,'url(#'+id+')');
++    }
++    function symbol(id, content) {
++      defs += `<g id="${id}">${content}</g>`;
++      return (x,y,s=1) => `<use xlink:href="#${id}" transform="translate(${x} ${y}) scale(${s})"/>`;
++    }
++    const stars = () => line(repeat(62,i => `M${i*79%207} ${(i*i*13+7*i)%41+3}h.6`),ivory,.55,.85) +
++      line('M32 15v4m-2-2h4m95-9v4m-2-2h4m50 13v4m-2-2h4M75 7 58 15',ivory,.45);
++    const skyline = () => {
++      const tower = symbol('tower', rect(0,-29,11,29,ink)+rect(2,-32,7,4,ink)+
++        line('M6-31v-6',ink,.6)+dot(6,-37,.7,coral)+
++        line(repeat(6,i=>`M2 ${-25+i*4}h2m2 0h3`),gold,1.4,.8));
++      return repeat(16,i=>tower(14*i-3,62,[.7,1.1,.9,1.4,.8][i%5]));
++    };
++    const pines = () => {
++      const fir = symbol('pine',path('M0-32l-4 12 2-1-5 10 3-1-6 12H10L4-12l3 1-5-10 2 1z',ink)+
++        line('M0-32l-4 12 2-1-5 10 3-1-6 12',a,.65));
++      return repeat(10,i=>fir(i<5?i*8:208-(i-5)*9,81,[1.8,1.2,1.4,.9,.65][i%5]));
++    };
++    const mountains = () => path('M0 45l32-22 19 16 28-26 26 24 9-5 18 14 34-25 42 21v24H0',panel) +
++      path('M0 47l40-23 29 22 31-24 24 20 22-12 16 11 21-16 25 15v23H0', '#364968') +
++      path('M23 34l17-10 14 11-12-5 2 5-7-6-4 5-1-3zm41-7 15-14 18 17-14-8 3 8-9-10-5 7 1-5zm20 7 16-12 16 14-12-7 2 6-8-8-4 6-1-3zm84 2 15-11 14 9-13-4 2 5-6-5z',ivory,.9);
++    const desk = () => rect(0,59,208,25,gradient('wood',59,84,'#be7952','#623837',ink)) +
++      line('M0 61h208M0 65h208M7 70h62m9 0h121M0 76h208M28 81h94',gold,.45,.5);
++    const mug = symbol('mug',line('M11-10q12-2 7 5l-7 2',ivory,2)+rect(0,-12,14,13,ivory,3)+
++      rect(1,-12,12,3,'#63382b',2)+line('M4-15q-4-4 0-9m5 9q4-4 0-7',ivory,.85,.68));
++    const keyboard = () => path('M70 62h62l10 12H60z',ink)+line('M71 65h60M67 68h67M64 71h74',a,1.4,.8)+
++      line(repeat(13,i=>`M${74+i*4} 64v9`),ink,1.3);
++    const screen = (x,y,w,h,content) => rect(x-4,y-4,w+8,h+9,a,4)+rect(x-3,y-3,w+6,h+7,ink,4)+
++      rect(x,y,w,h,'#102638',2)+content+dot(x+w-3,y+h+2,.8,teal);
++    const books = () => {
++      const row = symbol('books',repeat(9,i=>{
++        const h=[15,19,17,12,18,14,19,17,15][i];
++        return rect(i*6,-h,5.6,h,[panel,'#9d5545','#306767',a,'#754260'][i%5],.6)+
++          line(`M${i*6+1} ${3-h}h3m-3 2h3M${i*6+1}-2h3`,gold,.6);
++      })+rect(0,0,55,2,'#955d41'));
++      return repeat(3,i=>row(-3,27+i*21)+row(157,27+i*21));
++    };
++    const sky = gradient('sky',0,60,bg,panel,a);
++    scene = rect(0,0,208,84,sky);
++    switch(kind) {
++      case 'alpine':
++        scene += stars()+glow('sun',139,21,21,gold)+dot(139,21,10,ivory)+mountains()+
++          path('M0 52q57-14 106 3t102-5v34H0',a)+path('M0 64q40-16 90-2t118-6v28H0',ivory,.8)+
++          path('M90 61q56 5 20 12t5 11H80q-11-5 23-11t-13-12',panel,.55);
++        scene += path('M49 66q41-12 110-3l-23 5H62z',panel,.48)+
++          path('M67 45l23-16 43 7 12 12v15H67z','#733d30') +
++          line(repeat(5,i=>`M68 ${49+i*3}h76`),'#381d29',1)+rect(125,26,7,15,'#733d30')+
++          path('M59 49l31-24 42 4 20 21-49-2-13-13-25 17z',ink)+
++          path('M58 46l32-23 44 4 19 21-48-3-15-15-27 19z',ivory)+
++          path('M122 27q-12-6-1-10t-5-10q18 1 11 11t6 9',ivory,.55)+
++          rect(84,49,10,15,ink)+glow('lamp',89,54,15,gold)+rect(86,51,6,7,gold)+
++          repeat(3,i=>rect(107+12*i,51,8,8,gold)+line(`M${111+12*i} 51v8m-4-4h8`,ink,.75))+
++          pines()+line(repeat(46,i=>`M${i*47%208} ${i*19%75}h1`),'white',1);
++        break;
++      case 'terminal':
++      case 'help': {
++        scene += stars()+skyline()+desk()+rect(92,48,22,15,ink)+rect(76,60,56,4,ink,2);
++        if (kind === 'terminal') {
++          scene += glow('neon',102,35,47,teal)+screen(58,13,90,41,
++            line('M63 17h80',a,.6)+dot(64,15,.8,coral)+dot(67,15,.8,gold)+dot(70,15,.8,teal)+
++            line('M65 25l9 8-9 8m12 0h11',teal,2.8)+
++            line('M96 24h14m3 0h15M99 29h20m3 0h16M99 34h8m3 0h18M96 39h28M64 48h31',a,1.6)+
++            line('M113 24h8m-21 10h6m-4 14h7',gold,1.6))+
++            rect(151,24,22,39,ink,3)+rect(154,28,16,4,panel)+dot(162,49,8,teal)+dot(162,49,6,ink)+dot(162,49,2,a);
++        } else {
++          scene += screen(63,16,82,39, path('M71 22h41v17H88l-8 6v-6h-9z',teal)+
++            path('M101 33h36v14h-7v5l-8-5h-21z',gold)+line('M77 27h27M77 32h17m13 8h23',ink,1.5))+
++            line('M45 50V31a17 17 0 0 1 34 0v16M46 47q2 12 18 10',gold,3)+
++            rect(40,33,12,19,ink,5)+rect(73,33,12,19,ink,5)+rect(43,35,5,14,coral,2)+
++            rect(77,35,5,14,coral,2)+dot(65,57,3,teal)+mug(159,68);
++        }
++        scene += keyboard()+rect(150,67,9,7,ink,3)+line('M154 68v2',a);
++        if(kind==='terminal') scene+=mug(34,68);
++        break;
++      }
++      case 'archive':
++      case 'quiet': {
++        scene += rect(47,6,114,56,ink,3)+rect(51,9,106,50,gradient('night',9,59,panel,'#364774',a))+
++          glow('moon',130,25,15,ivory)+dot(130,25,8,ivory)+
++          line(repeat(28,i=>`M${54+i*31%100} ${10+i*11%31}h1`),ivory,.7)+
++          path('M51 53l21-19 18 16 17-12 18 13 19-12 13 8v13H51',ink)+
++          line('M104 8v52M50 33h108',ink,2)+desk();
++        if (kind==='archive') {
++          scene += books()+glow('reading',103,59,32,gold)+
++            path('M65 58q20-6 39 2 18-8 39-2l6 16q-24-5-45 2-17-7-45-2z','#833e32')+
++            path('M68 55q19-4 36 4 19-8 36-4l5 16q-20-4-41 3-19-7-41-3z',ivory)+
++            line('M104 59v15M72 59l25 3m-26 1 25 3m-26 1 22 2m19-7 24-3m-23 7 24-3m-23 6 21-2','#95664a',.7)+
++            line('M108 59l2 18',coral,2)+dot(136,55,10,ink)+dot(136,55,8,teal)+dot(136,55,6,panel)+
++            line('M143 62l11 12',ink,4)+line('M131 54l4-4',ivory,1.3);
++        } else {
++          scene += line(repeat(42,i=>`M${55+i*23%101} ${10+i*17%42}l-2 5`),ivory,.45,.47)+
++            glow('lamplight',51,45,31,gold)+line('M49 33v36m-12 1h25',ink,3)+
++            path('M38 21h21l10 20H28z',gradient('lamp',21,41,coral,gold,ivory))+
++            rect(122,31,42,38,'#793e47',10)+rect(126,34,34,29,'#b65c51',8)+
++            rect(114,50,13,25,'#893f42',6)+rect(159,50,13,25,'#893f42',6)+rect(126,58,34,13,'#dc7955',5)+
++            group('rotate(-13 140 51)',rect(131,43,18,15,teal,3)+line('M133 45l14 11m0-11-14 11',ivory))+
++            rect(66,67,47,5,ink,1)+rect(71,62,40,5,coral,1)+mug(83,61);
++        }
++        break;
++      }
++    }
++    defs += `<linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="84">
++      <stop offset="0%" stop-color="${bg}"/><stop offset="13%" stop-color="${bg}" stop-opacity="0"/>
++      <stop offset="86%" stop-color="${bg}" stop-opacity="0"/><stop offset="100%" stop-color="${bg}"/></linearGradient>`;
++    const frame = panorama ? 'height="208" viewBox="0 -124 208 208" preserveAspectRatio="xMidYMax slice"'
++      : 'height="84" viewBox="0 0 208 84" preserveAspectRatio="xMidYMid slice"';
++    return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="208" ${frame}><defs>${defs}</defs>${scene}${rect(0,0,208,84,'url(#fade)')}</svg>`.replace(/>\s+</g,'><');
++  }
+
+   function equalizerSettings(value) {
+     const v = value || {};
+@@ -1496,6 +1630,133 @@
+       night:tint(-111,8,35), shadow:tint(-116,17,68), steel:tint(-157,117,179)};
+   }
+
++  // A static stereo display. The two banks stretch with the room, while the
++  // record, headphones and microphone share a square-pixel coordinate system.
++  function airwaves(background,accent,panel,value) {
++    const eq = equalizerSettings(value);
++    const {light,tint,beam,night,shadow,steel} = radioColours(background,accent);
++    const white = '#fffbed', pink = tint(-30,62), amber = tint(33,73), aqua = tint(166,57);
++    const rim = tint(-151,186), face = mixColor(background,panel,.32);
++    const spectrum = {
++      spectrum:[beam(-36),beam(2),beam(43),beam(159),beam(201),beam(261)],
++      duo:[beam(-21),beam(158)], accent:[accent,accent], custom:[eq.low,eq.high]
++    }[eq.colours];
++    const sweep = spectrum.concat(spectrum.slice(0,-1).reverse());
++    const line = (id,x1,y1,x2,y2,colors) => gradient(id,x1,y1,x2,y2,
++      colors.map((c,i) => [+(100*i/(colors.length-1)).toFixed(1),c]));
++    const defs = line('rrSky',0,0,0,320,[background,face,panel,face,background]) +
++      line('rrLevels',0,0,1000,0,sweep) + glow('rrWarm',beam(-24)) + glow('rrCold',beam(170));
++    const micDefs =
++      line('rrEdge',-120,-124,110,128,[aqua,rim,pink,amber,white]) +
++      line('rrBand',-126,-80,130,100,[shadow,aqua,rim,white,steel,shadow,pink]) +
++      line('rrMetal',-58,0,58,0,[shadow,steel,rim,white,rim,steel,shadow]) +
++      line('rrCaps',0,-83,0,72,[white,steel,night,shadow,night]) +
++      line('rrLabel',-42,-30,25,70,[amber,white,amber,pink]) +
++      line('rrPad',-32,0,20,0,[night,steel,shadow,night,shadow]);
++    let sky = '<path fill="url(#rrSky)" d="M0 0h1000v320H0z"/>' +
++      haze('rrWarm',130,165,348,176,.17) + haze('rrCold',815,154,380,187,.2);
++    // Curved signal traces and a recessed grid behind the active LEDs.
++    let grid = '', waves = '';
++    for (let x=20;x<1000;x+=40) grid += `M${x} 22v276`;
++    for (let y=40;y<320;y+=20) grid += `M0 ${y}h1000`;
++    for (let i=0;i<7;i++) {
++      waves += `M-20 ${53+9*i}C168 ${-8+10*i} 204 ${292-16*i} 410 110S818 ${315-21*i} 1020 ${63+6*i}` +
++        `M-20 ${273-6*i}Q175 ${202-10*i} 303 ${243+7*i}T685 217T1030 ${275-9*i}`;
++    }
++    sky += `<g stroke="${accent}" fill="none"><path d="${grid}" opacity=".095"/>
++      <path d="${waves}" stroke="url(#rrLevels)" stroke-width="1.6" opacity=".21"/></g>`;
++    // The frequency bands run from bass at the outer edges to treble
++    // near the centre. Crossfade the gains to avoid artificial steps.
++    const step = 1000/eq.bars;
++    const barWidth = +(step*.72).toFixed(2);
++    const baseline = eq.mirror ? 160 : 273;
++    const height = eq.mirror ? 113 : 222;
++    const unit = eq.mirror ? 8 : 12;
++    let bars = '', reflections = '', peaks = '';
++    for (let i=0;i<eq.bars;i++) {
++      const x = Math.round((i+.5)*step);
++      const t = Math.min(x,1000-x)/(eq.microphone ? 350 : 500);
++      const f = Math.min(2,Math.max(0,(t-.16)*3));
++      const gain = f < 1 ? eq.bass+(eq.mid-eq.bass)*f : eq.mid+(eq.treble-eq.mid)*(f-1);
++      const phase = x<500 ? 0 : .68;
++      const level = .18 + .52*Math.sin(t*8.2+phase)**2 + .21*Math.sin(i*1.78)**2 + .1*Math.cos(i*.87);
++      const h = unit*Math.max(1,Math.round(Math.min(1,gain*level/100)*height/unit));
++      bars += `M${x} ${baseline}v-${h}`;
++      if (eq.mirror) reflections += `M${x} ${baseline+3}v${h}`;
++      peaks += `M${x} ${baseline-h-13}v4`;
++    }
++    const brush = eq.style === 'led' ? ` stroke-dasharray="${unit-2} 2"` :
++      eq.style === 'round' ? ' stroke-linecap="round"' : '';
++    sky += `<g stroke="url(#rrLevels)" fill="none">
++      <path d="${bars}" stroke-width="${barWidth+6}" opacity=".17"/>
++      <g stroke-width="${barWidth}"${brush}><path d="${bars}"/>` +
++      (eq.mirror ? `<path d="${reflections}" opacity=".62"/>` : '') +
++      `</g><path d="${peaks}" stroke-width="${barWidth}"/>
++      <path d="M0 ${baseline}h1000" stroke-width="4"/></g>
++      <path d="M0 ${baseline}h1000" stroke="${light ? night : white}" opacity=".85"/>`;
++    // Short and long ticks form a pair of analogue tuning scales.
++    let ticks = '';
++    for (let i=0;i<=100;i++) {
++      const size = i%10 === 0 ? 16 : i%5 === 0 ? 11 : 5;
++      ticks += `M${i*10} 5v${size}M${i*10} 315v-${size}`;
++    }
++    sky += `<path d="${ticks}" stroke="${accent}" opacity=".56" stroke-width="2"/>
++      <path d="M0 1h1000M0 319h1000" stroke="url(#rrLevels)" stroke-width="3"/>
++      <path d="M182 0h16l-8 12zM792 320h16l-8-12z" fill="${beam(-28)}"/>`;
++    const canvas = viewport(0,0,100,100,'0 0 1000 320','none',sky);
++    if (!eq.microphone) return responsiveSvg('<defs>'+defs+'</defs>'+canvas);
++
++    let grooves = '';
++    for (let r=86;r<137;r+=4) grooves += `<circle r="${r}"/>`;
++    const disc = `<circle r="150" fill="${night}" stroke="url(#rrEdge)" stroke-width="5"/>
++      <circle r="143" stroke="${steel}" stroke-dasharray="1.6 5" fill="none" stroke-width="5"/>
++      <circle r="137" fill="${shadow}" stroke="${night}" stroke-width="3"/>
++      <circle r="134" fill="${night}"/>
++      <g stroke="${steel}" stroke-width="1.4" fill="none" opacity=".36">${grooves}</g>
++      <path d="M0 0L-133-18A134 134 0 0 1-100-89ZM0 0l133 18a134 134 0 0 1-33 71Z" fill="${rim}" opacity=".18"/>
++      <circle r="81" fill="url(#rrLabel)" stroke="${night}" stroke-width="6"/>
++      <circle r="73" fill="none" stroke="${night}" stroke-width="2"/>
++      <path d="M-110 18C-137-153 137-153 110 18" fill="none" stroke="${night}" stroke-width="32"/>
++      <path d="M-110 18C-137-153 137-153 110 18" fill="none" stroke="url(#rrBand)" stroke-width="22"/>
++      <path d="M-108-41C-78-130 78-130 108-41" fill="none" stroke="${white}" stroke-width="3"/>
++      <path d="M-90-67Q0-158 90-67" fill="none" stroke="${night}" stroke-width="12" stroke-linecap="round"/>`;
++    function ear(right) {
++      return `<g transform="scale(${right ? -1 : 1} 1) translate(-104 20) rotate(-14)">
++        <rect x="-16" y="-72" width="20" height="46" rx="6" fill="url(#rrBand)" stroke="${night}" stroke-width="4"/>
++        <rect x="-34" y="-39" width="46" height="82" rx="22" fill="url(#rrPad)" stroke="${night}" stroke-width="5"/>
++        <rect x="-27" y="-28" width="13" height="60" rx="6" fill="${aqua}"/>
++        <path d="M-23-20v35" stroke="${white}" stroke-width="3" stroke-linecap="round"/>
++        <rect x="-12" y="-48" width="34" height="100" rx="15" fill="url(#rrPad)" stroke="${night}" stroke-width="5"/>
++        <path d="M-6-34v70" stroke="${pink}" stroke-width="4" stroke-linecap="round"/>
++        <path d="M11-34v70" stroke="${steel}" stroke-width="3" stroke-linecap="round"/>
++      </g>`;
++    }
++    let slots = '';
++    for (let i=0;i<8;i++) {
++      const y = -63+i*12;
++      const x = [32,42,45,46,46,46,45,43][i];
++      slots += `M-${x} ${y}H-9M9 ${y}H${x}`;
++    }
++    const mic = `<g stroke="${night}" stroke-width="5" stroke-linejoin="round">
++      <path d="M-13 70h26v44l32 9v9h-90v-9l32-9Z" fill="url(#rrMetal)"/>
++      <path d="M-41 124h82" stroke="${aqua}" stroke-width="3"/>
++      <path d="M-69 2v25a69 69 0 0 0 138 0V2" fill="none" stroke-width="20"/>
++      <path d="M-69 2v25a69 69 0 0 0 138 0V2" fill="none" stroke-width="11" stroke="url(#rrMetal)"/>
++      <path d="M-78-4H78V16H-78z" fill="url(#rrLabel)"/>
++      <rect x="-56" y="-85" width="112" height="157" rx="46" fill="url(#rrMetal)"/>
++      <path d="M-47-48Q-42-74-17-76H18Q38-76 45-54" fill="none" stroke="${white}" stroke-width="4"/>
++      <path d="${slots}" stroke="url(#rrCaps)" fill="none" stroke-width="7" stroke-linecap="round"/>
++      <path d="M-47 36Q-39 64-9 64H9Q39 64 47 36Z" fill="url(#rrCaps)" stroke-width="3"/>
++      <path d="M-31 42v6m10-6v12m10-12v14M0 42v15m11-15v14m10-14v12m10-12v6" stroke="${steel}" stroke-width="5" stroke-linecap="round"/>
++      <circle cy="4" r="16" fill="url(#rrLabel)" stroke-width="4"/>
++      <path d="M2-7L-7 6H0L-2 15 9 1H2L5-7Z" fill="${night}" stroke="none"/>
++    </g>`;
++    const sparkles = [[-132,-89,12],[128,-94,7],[102,105,12],[-112,98,6],[-91,-120,4],[145,64,5]]
++      .map(([x,y,s],i) => `<path transform="translate(${x} ${y}) scale(${s/10})" d="M0-16Q1-1 12 0Q1 1 0 16Q-1 1-12 0Q-1-1 0-16" fill="${i%2 ? amber : white}" stroke="${night}" stroke-width="1.4"/>`).join('');
++    return responsiveSvg('<defs>'+defs+micDefs+'</defs>'+canvas +
++      viewport(28,0,44,100,'-160 -160 320 320','xMidYMid meet',disc+ear(false)+ear(true)+mic+sparkles));
++  }
++
+   // Percentage viewports are resolved against the image's actual painted area.
+   // Terrain fills its bounds. Objects use their own aspect ratio and anchor.
+   function viewport(x, y, width, height, box, fit, body) {
+@@ -1508,6 +1769,254 @@
+
+   function responsiveSvg(body) {
+     return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100%" height="100%">${body}</svg>`.replace(/>\s+</g,'><');
++  }
++
++  function softArtwork(kind, background, accent, panel, upgrade) {
++    // Each motif gets a secondary hue. Leave the middle quieter behind text.
++    const hues = {arcade:'#ff874a'};
++    const wash = `<defs>
++      <linearGradient id="softInk" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="208" y2="84">
++        <stop offset="0%" stop-color="${accent}"/>
++        <stop offset="42%" stop-color="${hues[kind]}"/>
++        <stop offset="75%" stop-color="${accent}"/>
++        <stop offset="100%" stop-color="${hues[kind]}"/>
++      </linearGradient>
++      <linearGradient id="softShade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="84">
++        <stop offset="0%" stop-color="${background}" stop-opacity=".08"/>
++        <stop offset="50%" stop-color="${background}" stop-opacity=".36"/>
++        <stop offset="100%" stop-color="${background}" stop-opacity=".08"/>
++      </linearGradient>
++    </defs>`;
++    const paint = 'url(#softInk)';
++    const motif = templateBackdrop(kind, background, paint, panel, accent, upgrade);
++    return wash + motif + field('<path d="M0 0h208v84H0z" fill="url(#softShade)"/>');
++  }
++
++  function templateBackdrop(kind, background, paint, panel, accent, upgrade) {
++    switch (kind) {
++      case 'arcade':
++        return viewport(6, 3, 88, 47, '0 0 170 40', 'xMidYMin meet', `
++            <path d="M3 6h3m-1-2v4m31 10h2m35-9h1m35 7h2m48-9h6m-3-3v6M20 32h5m-3-2v4m113-4h2" stroke="${paint}"/>`) +
++          field(`
++            <path d="M0 54H208V84H0z" fill="${panel}" opacity=".7"/><path d="M0 58H208M0 76H208" stroke="${paint}" stroke-width="0.4" fill="none"/>`) +
++          viewport(16, 2, 74, 72, '56 0 127 71', 'xMidYMax meet', `
++            <rect x="58" y="1" width="123" height="67" rx="3" fill="${panel}" stroke="${paint}" stroke-opacity=".55"/>
++            <path d="M74 7q37-4 74 0 6 1 7 7 3 21 0 40-1 6-7 7-37 4-74 0-6-1-7-7-3-20 0-40 1-6 7-7z" fill="${background}" stroke="${paint}" stroke-opacity=".48"/>
++            <path d="M111 11v48" stroke="${paint}" stroke-dasharray="3 2" stroke-opacity=".48"/>
++            <path d="M76 20h3v13h-3zM144 30h3v13h-3zM127 24h3v3h-3z" fill="${paint}"/>
++            <path d="M169 10a5 5 0 1 0 .1 0zm0 16a5 5 0 1 0 .1 0zM169 15l3-3m-3 19 3-3M163 43h12m-12 3h12m-12 3h12m-12 3h12m-12 3h12m-12 3h12" fill="none" stroke="${paint}" stroke-opacity=".55"/>`) +
++          viewport(4, 46, 85, 53, '14 36 127 49', 'xMidYMax meet', `
++            <g transform="translate(5 31) scale(.68)">
++            <path d="M119 33q12 4 24 4c12 1 11 8 0 10s-3 7 12 7" fill="none" stroke="${paint}" stroke-opacity=".56" stroke-width="2"/>
++            <path d="M20 51l9-22h96l12 22-3 13H23zM28 63h10v4H28zm89 0h11v4h-11z" fill="${panel}" stroke="${paint}" stroke-opacity=".58"/>
++            <path d="M27 36h101M25 40h105M24 43h108M22 46h112M21 49h115" stroke="${paint}" stroke-opacity=".32"/>
++            <path d="M22 52h113l-2 10H24z" fill="${paint}" fill-opacity=".53"/>
++            <path d="M25 55q17-2 37 0t42 0h28M36 60q10-4 24-2t24 1m6-1q14-2 34 1" fill="none" stroke="${panel}"/>
++            <path d="M62 32V13l2-2h25l2 2v19z" fill="${panel}" stroke="${paint}" stroke-opacity=".72"/>
++            <path d="M66 15h21v11H66z" fill="${paint}" fill-opacity=".5"/>
++            <path d="m69 24 5-5 4 3 3-4 4 6z" fill="${panel}"/>
++            <path d="M35 33l1-5m7 5 1-5m7 5 1-5m49 5 1-5m7 5 1-5m7 5 1-5" stroke="${paint}" stroke-width="2"/>
++            <path d="m141 62 8-14h34l10 14-2 10h-48z" fill="${panel}" stroke="${paint}" stroke-opacity=".68"/>
++            <path d="M142 63h50" stroke="${paint}" stroke-opacity=".46"/>
++            <ellipse cx="169" cy="56" rx="12" ry="4.5" fill="${paint}" fill-opacity=".54"/>
++            <ellipse cx="169" cy="55" rx="9" ry="3.2" fill="${panel}"/>
++            <path d="m165 54 1-9-2-18q-.5-4 3-4h2q2 0 2 3l1 19 2 9q-4 3-9 0z" fill="${panel}" stroke="${paint}" stroke-opacity=".7"/>
++            <ellipse cx="152" cy="54" rx="4" ry="2.5" fill="${paint}"/></g>`);
++    }
++  }
++
++  // Orbital Station. Keep the ring plane, globe and its atmosphere in one
++  // coordinate system. Other objects have their own anchors in the sky.
++  function ringedGiant(background, accent, panel) {
++    const plane = body => viewport(0,0,100,100,'0 0 720 360','none',body);
++    const stops = colors => colors.map(([offset,color,alpha]) =>
++      `<stop offset="${offset}%" stop-color="${color}"${alpha == null ? '' : ' stop-opacity="'+alpha+'"'}/>`).join('');
++    const linear = (id,x1,y1,x2,y2,colors) =>
++      `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops(colors)}</linearGradient>`;
++    const radial = (id,x,y,r,colors) =>
++      `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${x}" cy="${y}" r="${r}">${stops(colors)}</radialGradient>`;
++    const defs = '<defs>' +
++      linear('night',0,0,0,360,[[0,'#050922'],[53,'#181238'],[92,'#1b285e'],[100,background]]) +
++      radial('dust',0,0,100,[[0,accent,.49],[28,'#9353e4',.48],[70,'#5635bb',.29],[100,'#513ecc',0]]) +
++      radial('hydrogen',0,0,100,[[0,'#ff76c5',.62],[15,'#f560b4',.54],[56,'#bf348b',.41],[100,'#792e99',0]]) +
++      radial('ice',0,0,100,[[0,'#62efff',.69],[27,'#208df2',.54],[62,'#3155dd',.27],[100,'#283cda',0]]) +
++      radial('fire',0,0,100,[[0,'#fffceb'],[9,'#fff8bc',.92],[21,'#ff9966',.75],[60,'#ff7369',.23],[100,'#ed4064',0]]) +
++      linear('clouds',0,-100,0,100,[[0,'#fff9cd'],[19,'#ffbf83'],[45,'#ef6c69'],[54,'#ffd7a2'],[81,'#ee7fa2'],[100,'#733fb0']]) +
++      radial('shade',-58,-72,179,[[0,'#fffdda',.75],[32,'#ffb95d',0],[53,'#bf316e',.12],[64,'#822367',.48],[74,'#411862',.84],[82,'#150f43',.97],[100,'#080d30']]) +
++      radial('limb',0,0,100,[[0,'#a554ed',0],[78,'#806bff',0],[96,'#6563ff',.21],[100,'#91ceff',.85]]) +
++      linear('rim',-74,-65,52,86,[[0,'#fffde1'],[28,'#ffba69'],[64,'#ff5190',0],[100,'#8cd5ff',.1]]) +
++      linear('rings',-210,0,210,0,[[0,'#c171ec'],[16,'#ffb7ae'],[35,'#fff6c6'],[58,'#ffca9e'],[72,'#9964b4'],[88,'#afb6ff'],[97,'#9defff']]) +
++      radial('moon',-25,-32,81,[[0,'#d2fffe'],[28,'#53bce3'],[40,'#4789d6'],[56,'#304083'],[70,'#24194f'],[100,'#090c29']]) +
++      radial('ash',-11,-12,36,[[0,'#fff5dd'],[30,'#ffab51'],[54,'#b4538b'],[77,'#422465'],[100,'#211441']]) +
++      linear('array',-94,-35,-55,30,[[0,'#499ee1'],[38,'#5252bd'],[52,'#323295'],[100,'#171a56']]) +
++      linear('hull',-21,0,21,0,[[0,'#31235a'],[17,'#5d5685'],[53,'#b7adcc'],[70,'#fff1c8'],[96,'#ffab68'],[100,'#a35053']]) +
++      linear('ocean',0,287,0,361,[[0,'#2483c7'],[24,'#204395'],[52,'#162559'],[100,'#070a24']]) +
++      linear('air',0,0,720,0,[[0,'#814ec9'],[27,'#8ac8ff'],[50,'#fcffff'],[82,'#6ffbff'],[100,'#4666ed']]) +
++      '</defs>';
++    const haze = (id,x,y,rx,ry,angle=0) =>
++      `<circle r="100" transform="translate(${x} ${y}) rotate(${angle}) scale(${rx/100} ${ry/100})" fill="url(#${id})"/>`;
++    const space = plane(`
++      <path fill="url(#night)" d="M0 0H720V360H0z"/>
++      <path fill="${panel}" opacity=".15" d="M0 0H720V360H0z"/>
++      <path d="M163 32h6m-3-3v6M249 266h6m-3-3v6M638 32h6m-3-3v6" stroke="${accent}"/>
++      ${haze('ice',100,201,330,103,-24)}
++      ${haze('dust',191,174,370,98,-23)}
++      ${haze('hydrogen',207,146,267,90,-23)}
++      ${haze('dust',595,138,332,150,-30)}
++      ${haze('ice',706,73,201,69,-42)}
++      ${haze('dust',550,134,236,58,-23)}
++      ${haze('hydrogen',324,72,170,98)}
++      ${haze('ice',392,246,285,121,-18)}
++      ${haze('ice',38,199,227,21,-31)}
++      ${haze('hydrogen',165,147,154,13,-24)}
++      ${haze('ice',615,131,161,14,-31)}
++      ${haze('dust',554,148,247,22,-34)}
++      <path d="M0 215q37-25 87-39t80-46q-30 28-77 36t-90 41M720 54Q602 159 539 163q101-35 181-120" fill="#481663" opacity=".38"/>
++      <path d="M0 189q81-39 116-42Q39 168 0 201M110 149q49-10 158-87-69 57-158 87M720 95q-56 41-99 48 42-10 99-54" fill="#9fbaff" opacity=".21"/>`);
++    // Each belt ends on the circular limb. Two arcs replace a clip path.
++    const round = value => +value.toFixed(1);
++    const edge = y => round(Math.sqrt(10000-y*y));
++    function belt(top,bottom,color,alpha) {
++      const a = edge(top), b = edge(bottom);
++      const bow = y => round(y + (10000-y*y)*.002);
++      return `<path fill="${color}"${alpha ? ' opacity="'+alpha+'"' : ''} d="M-${a} ${top}Q0 ${bow(top)} ${a} ${top}A100 100 0 0 1 ${b} ${bottom}Q0 ${bow(bottom)} -${b} ${bottom}A100 100 0 0 1 -${a} ${top}"/>`;
++    }
++    const giant = `<circle r="100" fill="url(#clouds)"/>
++      ${belt(-84,-77,'#f59883')}
++      ${belt(-71,-65,'#ffebac')}
++      ${belt(-62,-53,'#d75661')}
++      ${belt(-50,-44,'#ffc28d')}
++      ${belt(-41,-23,'#b9345e',.8)}
++      ${belt(-22,-20,'#ffca81')}
++      ${belt(-17,-12,'#ffefac')}
++      ${belt(-9,4,'#ffad72')}
++      ${belt(5,9,'#ffebbc')}
++      ${belt(13,17,'#cb475c')}
++      ${belt(23,33,'#b23565')}
++      ${belt(48,61,'#ffce99')}
++      ${belt(67,73,'#cf526b')}
++      ${belt(75,77,'#ffd488')}
++      <path d="M-64-75q45 9 92 5l-25 2q29 3 53-2-64 10-120-5M-82-54q26 5 40 4t30 2q-37 0-70-6M-82-36q17 6 48 5t42 3q-28-2-46 0t-44-8M-12-2q43 4 79-3Q39 3-12-2" fill="#ffea9c"/>
++      <path d="M-87-32q13 8 29 9t24-4q9-3 33 3-18-2-25 0t-17 7q-23 5-44-15M26-26q12 2 56-8l-22 9zM-79-49q25 1 47 8t65 2q-67 6-112-10" fill="#ff966d"/>
++      <path d="M-92-24q31 9 45 16 8 4 22 1-13 4-22 3t-45-20M-88 8q30 10 48 3t42-7q-21 0-39 5t-51-1" fill="#b43357"/>
++      <path d="M-92 13q9 2 22 17t35 2q18-11 48-9-35-6-52 0t-53-10" fill="#ffce82"/>
++      <ellipse cx="-56" cy="23" rx="18" ry="9" fill="#dc4c49" transform="rotate(8 -56 23)"/>
++      <path d="M-77 17q14-11 37 1 12 7 32 4-19 5-32-1-26-12-31-2-2 9 23 12-31 0-29-14M-43 24q-7-9-20-5 12-1 20 5M-54 26q-17-4-7-5-16 2 7 5" fill="#ffedb1"/>
++      <path d="M-67 49q49 10 93 5-23 6-51 3t-42-8M-51 62q37 11 89 4-34 9-89-4" fill="#f48973"/>
++      <circle r="100" fill="url(#shade)"/>
++      <circle r="100" fill="url(#limb)"/>
++      <circle r="100" fill="none" stroke="url(#rim)" stroke-width="2.2"/>`;
++    // Intersect the projected ring ellipse with the globe (r = 100).
++    // Start and end each band on the far limb, drawing the whole visible
++    // arc in one pass to avoid seams where the front and rear halves meet.
++    const ringEdge = radius => {
++      const tilt = .21;
++      const x = Math.sqrt((10000 - (radius*tilt)**2) / (1-tilt**2));
++      return [round(x), -edge(x), round(radius*tilt)];
++    };
++    const rings = [[123,138,.23],[139,143,.7],[145,162,.95],[163,168,.6],
++      [173,183,.93],[185,190,.61],[197,198,.95],[210,211,.54]].map(([a,b,alpha]) => {
++      const [x,y,h] = ringEdge(a), [u,v,k] = ringEdge(b);
++      return `<path opacity="${alpha}" d="M-${x} ${y}A${a} ${h} 0 1 0 ${x} ${y}A100 100 0 0 0 ${u} ${v}A${b} ${k} 0 1 1 -${u} ${v}Z"/>`;
++    }).join('');
++    const planet = viewport(8,1,92,80,'-203 -118 406 236','xMidYMid meet',`
++      <g transform="rotate(-21)">
++        ${giant}
++        <path d="M-93 36Q0 66 94 34L91 41Q0 79-91 41zM-90 44Q0 82 90 44Q0 88-90 44" fill="#271243" opacity=".68"/>
++        <g fill="url(#rings)">${rings}</g>
++      </g>
++      ${haze('fire',-78,-63,54,48)}
++      ${haze('fire',-78,-63,91,10)}
++      <path d="M-95-80l17 16 13-11-12 12 15 17-16-16-14 13 13-14z" fill="white"/>
++      <path d="M-80-62.5l-64-.5 65-1 1-38 1 38 74 1-74 1-1 35-1-35z" fill="#fff7c2"/>
++      <circle cx="-78" cy="-63" r="4" fill="white"/>`);
++    // Keep the stars in the same places when the user changes a colour.
++    let seed = 902;
++    function random() {
++      seed = seed * 16807 % 2147483647;
++      return seed / 2147483647;
++    }
++    const stars = (count,size,alpha,color,cluster) => {
++      let path = '';
++      for (let i=0;i<count;i++) {
++        const x = Math.floor(720*random());
++        const y = cluster ? Math.round(261-x*.31+(random()+random()-1)*84) : Math.floor(335*random());
++        path += 'M'+x+' '+y+'h1';
++      }
++      return `<path d="${path}" stroke="${color}" stroke-width="${size}" stroke-opacity="${alpha}" stroke-linecap="round"/>`;
++    };
++    const sky = plane(
++      stars(128,.7,.78,'#e6f3ff') + stars(110,.8,.69,accent,true) +
++      stars(54,1.2,.87,'#fffaf8') + stars(22,1.6,.87,'#b0f3ff',true));
++    const star = (x,y,w,color) => viewport(x-w,y-w*2,2*w,4*w,'-10 -10 20 20','xMidYMid meet',
++      `<path fill="${color}" d="M-9 0l8-1 1-9 1 9 8 1-8 1-1 9-1-9z"/>`);
++    const glints = star(5,6,1,'#8be4ff') + star(6,49,1.3,'white') + star(82,46,1.2,'#a4e6ff') +
++      star(69,8,1,'#ffe9cb') + star(94,57,1.5,'white');
++    const moons = viewport(29,3,7,12,'-20 -20 40 40','xMidYMid meet',`
++      <circle r="15" fill="url(#ash)"/>
++      <path d="M-15 0A15 15 0 0 1 9-12Q-8-16-15 0" fill="#fffbd1"/>
++      <path d="M-12 9Q-16-8 9-12A15 15 0 1 1-12 9" fill="#160d40" opacity=".57"/>`) +
++      viewport(76,51,17,28,'-56 -56 112 112','xMidYMid meet',`
++        ${haze('ice',-1,-3,54,52)}
++        <circle r="40" fill="url(#moon)"/>
++        <path d="M-31 16q-7-2-6-12l4 3-1-12 3-9 4 3 3-11 8-6 9 1 3-5 7 4-10 6-8 12-6 2-6 18z" fill="#4564a8"/>
++        <path d="M-31-4a8 11 27 1 0 10-16 8 11 27 0 0-10 16M-24 5a5 6 0 1 0 10 0 5 6 0 1 0-10 0M-9-24a6 4 0 1 0 12-6 6 4 0 1 0-12 6" fill="#293776" opacity=".72"/>
++        <path d="M-31-4q4 9 13-2-12 7-11-5M-23 6q4 6 9-1-3 10-9 1M-9-24q5 0 12-6-3 9-12 6" fill="#9ce6ff"/>
++        <path d="M-24 32Q-41-28 24-32A40 40 0 0 1-24 32" fill="#100d32" opacity=".8"/>
++        <path d="M-36 17A40 40 0 0 1 12-38Q-39-41-36 17" fill="#bffffd"/>
++      `);
++    // Draw each array locally. The mirrored wing shares the same grid
++    // spacing, but the antenna, dish and docking collar stay asymmetric.
++    const wing = `
++      <path d="M-106-4H-15V5H-106z" fill="#1a1539"/>
++      <path d="M-104-2H-16M-94 2h59" stroke="#ffe7bc" stroke-width="1.6"/>
++      <path d="M-104-32h55v28h-55zM-104 5h55v28h-55z" fill="url(#array)" stroke="#140f34" stroke-width="3"/>
++      <path d="M-103-32h54v28h-54zM-103 5h54v28h-54zM-103-18h54m-54 37h54M-94-32v28m0 9v28m9-65v28m0 9v28m9-65v28m0 9v28m9-65v28m0 9v28m9-65v28m0 9v28" fill="none" stroke="#9ed9ff" stroke-width=".7"/>
++      <path d="M-104-32h55m-55 37h55M-76-32v65" stroke="#ffcf9d" stroke-width="1.4"/>
++      <path d="M-43-7h11v14h-11z" fill="#d49063"/>
++      <path d="M-33-11h18v23h-18z" fill="#21183e"/>
++      <path d="M-38-5h6v9h-6zM-33-8h15v12h-15z" fill="#9088b3"/>
++      <path d="M-33-8h15m-12 1V4" stroke="#ffefd4" stroke-width="3"/>`;
++    const station = viewport(0,4,30,44,'-120 -86 240 172','xMidYMid meet',`
++      <g transform="rotate(16)">
++        ${wing}<g transform="scale(-1 1)">${wing}</g>
++        <path d="M-4-51v-22M-26 0v-38M23 10v37m4-37v29" stroke="#d1cceb" stroke-width="1.7"/>
++        <path d="M-10-49H8v15h-18zM-15 34h30v16h-30z" fill="url(#hull)" stroke="#291a41" stroke-width="3"/>
++        <path d="M-17-32l8-7H9l9 7v62l-7 8h-22l-6-8z" fill="url(#hull)" stroke="#171335" stroke-width="3"/>
++        <path d="M-17-28h35v6h-35zM-17 22h35v6h-35z" fill="#f26434"/>
++        <path d="M-17-29h35M-17 30h35M-15 45h29" stroke="#18122f" stroke-width="3"/>
++        <path d="M-13-31h28m-22 4H7m-14 50H7m-19 12h22m-21 16h23" stroke="#fff6dd" stroke-width="2"/>
++        <path d="M16-21v42M-12-22v42" stroke="#483e70" stroke-width="2"/>
++        <circle r="20" fill="#171535" stroke="#ffd6a3" stroke-width="2"/>
++        <circle r="15" fill="#574d8d" stroke="#afa8cc" stroke-width="2"/>
++        <circle r="12" fill="#0a193e"/><circle r="8" fill="#32edff"/>
++        <circle cx="1" cy="1" r="5" fill="#1a5ea7"/><circle cx="3" cy="-3" r="3" fill="white"/>
++        <path d="M-5-47L12-56 21-72M2-69l19-3 6 23" fill="none" stroke="#eeb892" stroke-width="2"/>
++        <path d="M0-70Q-6-42 28-47z" fill="#f6eee7"/>
++        <path d="M0-70Q3-51 28-47Q-5-40 0-70" fill="#686496"/>
++        <path d="M-13 40H9" stroke="#63faff" stroke-width="3" stroke-dasharray="4 3"/>
++        <circle cx="-4" cy="-73" r="2" fill="#ff554f"/>
++        <circle cx="23" cy="47" r="2" fill="#8af5ff"/>
++      </g>`);
++    const horizon = 'M0 336Q360 240 720 336';
++    const earth = plane(`
++      ${haze('ice',361,308,356,64)}
++      <g fill="none" stroke="url(#air)">
++        <path d="${horizon}" stroke-width="22" opacity=".074"/>
++        <path d="${horizon}" stroke-width="12" opacity=".16"/>
++        <path d="${horizon}" stroke-width="6" opacity=".68"/>
++      </g>
++      <path d="${horizon}v24H0z" fill="url(#ocean)"/>
++      <path d="M0 338q36-11 81-18l24-2 21-5 24-2-7 2 48-2-28 5-8 7-40 2 10 3-29 4-6 5 25 2-6 3-88 18H0zM171 309l47-8 53-4-15 4-42 2 14 4-24 1-5-3zM127 360l50-17 14 4 19-5-2-6 45-4 25-9 36 1 8 5-26 4 2 3-35 2-26 11-24 5 19 6zM312 302l30-6 47 1 28 5-21 2-19-2 7 4 40 5-34 1-12 7-19 3-5-8-30-6 6-3zM437 296l56 2 35 5 9 8-74-6 9-2zM459 313l18-3 14 5 61 4-10 4 12 4 11-1 26 7 24-2 63 9 42 15v5H524l13-7 27-4-12-5-38-4-17-10-38-5-15-7z" fill="#0e1746"/>
++      <path d="M13 351l23-10 54-8-31 9zM94 327l69-12 47-2-69 7zM225 310l25-5 74-5-52 7zM286 318l29-7 65 3-35-4 7-2 65 6-81 4zM359 299l77 2-50-4zM437 310l99 8-64-8zM577 313l40 7 64 9-65-12zM457 333l37 1 115 19-93-11z" fill="#5fa4e5" opacity=".35"/>
++      <path d="M118 347q67-24 182-27-56 6-114 16l46-6zM113 319q169-34 263-27-89-1-195 18l10-4zM441 297q100 7 177 24l-128-18zM341 332q88-11 164 1-99-5-164-1" fill="#a7eaff" opacity=".5"/>
++      <path d="M0 360q312-81 720-9v9z" fill="#07091f" opacity=".5"/>
++      <path d="M29 340l32-8 22-3 29-9 34-3m46 40 18-4 11-9 27-4 17-7 23-2 10-4m37-26 24 5 7 4 23-3m63 9 27 1 24 8 10 5 30 4 12 9 21 1 17-5 41 13 21-1 16 7" fill="none" stroke="#ffab67" stroke-width="1.6" stroke-dasharray="1 4 4 2 1 2"/>
++      <path d="M39 342h3m3-5h7m13-3h3m8-6h2m13 0h5m9-5h2m6-4h4m101 24h6m4 5h3m14-8h2m12-7h4m28-5h3m52-28h2m12 6h4m6-2h2m88 12h5m12 5h2m18 4h4m3 5h2m21 7h5m7-1h3m6 6h6m9-1h3m14-1h7m7 8h3m23 3h5" stroke="#fff3b9" stroke-width="1.5"/>
++      <path d="${horizon}" stroke="url(#air)" stroke-width="2" fill="none"/>
++      ${haze('ice',353,288,218,19)}
++      <path d="M208 296q135-16 279-2-148-9-279 2" fill="#caffff"/>`);
++    return responsiveSvg(defs + space + sky + glints + planet + moons + earth + station);
+   }
+
+   // Neon Tide. The horizon stays at 62% and the light track at 54% of
+@@ -1652,6 +2161,51 @@
+       viewport(78,77,22,23,'0 0 110 80','xMaxYMax meet',`
+       <path d="${leaves}" transform="translate(110 0) scale(-1 1)" fill="${midnight}"/>`);
+     return responsiveSvg(defs + sky + aura + disc + islands + water + boat + birds + glints + palms + shore + plants);
++  }
++
++  // Only Studio-generated symbols enter this pass. Imported SVGs use the
++  // separate import validator. Preserve the nested viewports and gradients.
++  function expandArtworkSymbols(svg) {
++    if (!svg.includes('<use ')) return svg;
++    const symbols = new Map();
++    // The artwork generators define groups (including nested groups) and
++    // a single path for the viaduct. Keep paint servers in their original defs.
++    svg = svg.replace(/<defs>([\s\S]*?)<\/defs>/g, (_,body) => {
++      const groups = [];
++      let start = 0, kept = '';
++      for (const tag of body.matchAll(/<g\b[^>]*>|<\/g>|<path id="[^"]+"[^>]*\/>/g)) {
++        const end = tag.index + tag[0].length;
++        if (tag[0].startsWith('<g')) {
++          groups.push(tag.index);
++          continue;
++        }
++        const from = tag[0] === '</g>' ? groups.pop() : tag.index;
++        if (groups.length) continue;
++        const shape = body.slice(from,end);
++        const id = shape.match(/^<(?:g|path) id="([^"]+)"/);
++        if (!id) continue;
++        symbols.set(id[1],shape.replace(' id="' + id[1] + '"',''));
++        kept += body.slice(start,from);
++        start = end;
++      }
++      kept += body.slice(start);
++      return kept ? '<defs>' + kept + '</defs>' : '';
++    });
++    function expand(content) {
++      return content.replace(/<use xlink:href="#([^"]+)"([^>]*)\/>/g, (_,id,attrs) => {
++        const shape = symbols.get(id);
++        if (!shape) throw new Error('Unknown artwork symbol ' + id);
++        const x = attrs.match(/ x="([^"]+)"/);
++        const y = attrs.match(/ y="([^"]+)"/);
++        if (x || y) {
++          attrs = attrs.replace(/ [xy]="[^"]+"/g,'');
++          attrs += ' transform="translate(' + (x?.[1] || 0) + ' ' + (y?.[1] || 0) + ')"';
++        }
++        const copy = expand(shape);
++        return attrs ? '<g' + attrs + '>' + copy + '</g>' : copy;
++      });
++    }
++    return expand(svg).replace(/ xmlns:xlink="[^"]+"/g,'');
+   }
+
+   // Draw circular bands directly so the gaps reveal the sky without a clipPath.
+@@ -8430,7 +8984,7 @@
+     return markup.replaceAll('id="','id="'+prefix).replaceAll('url(#','url(#'+prefix);
+   }
+
+-  function artworkSvg(kind, background, accent, panel, design) {
++  function artworkSvg(kind, background, accent, panel, panorama, upgrade, design) {
+     if (kind === 'stained') return stainedWindow(background,accent,design);
+     if (kind === 'cafe') return cafeWindow(background,accent,design);
+     if (kind === 'lantern') return lanternRiver(background,accent,design);
+@@ -8447,13 +9001,19 @@
+     if (kind === 'aurora-fjord') return winterFjord(background,accent,design);
+     if (kind === 'garden-spring') return springGarden(background,accent,panel,design);
+     if (kind === 'express-moonlight') return moonlitCrossing(background, accent, panel, design);
++    if (templateArt.has(kind)) return templateScene(kind, background, accent, panel, panorama);
++    if (kind === 'classic-arcade') return responsiveSvg(softArtwork('arcade', background, accent, panel, upgrade));
++    if (kind === 'orbit-giant-902') return ringedGiant(background, accent, panel);
+     if (kind === 'cinema-premiere-902') return premiere(background, accent, panel);
+     if (kind === 'sunset-neon-902') return neonTide(background, accent, panel);
++    if (kind === 'radio-airwaves-902') return airwaves(background,accent,panel,design);
+     return '';
+   }
+
+   function artworkSource(kind, background, accent, panel, legacy = false, panorama = false, design) {
+-    const svg = artworkSvg(kind, background, accent, panel, design);
++    const upgrade = !legacy && upgradedArtwork.has(kind);
++    let svg = artworkSvg(kind, background, accent, panel, panorama, upgrade, design);
++    if (upgrade) svg = expandArtworkSymbols(svg);
+     return svg ? 'data:image/svg+xml;base64,' + btoa(svg) : '';
+   }
+
+@@ -8464,7 +9024,7 @@
+     // Room welcomes embed the SVG. Build 902 direct chat strips this source.
+     const design = kind === 'stained' ? draft.stained : kind === 'postcard' ? draft.postcard
+       : kind === 'mandala2' ? draft.mandala2
+-      : kind === 'city' ? draft.city
++      : kind === 'radio-airwaves-902' ? draft.equalizer : kind === 'city' ? draft.city
+       : kind === 'cafe' ? draft.cafe
+       : kind === 'lantern' ? draft.lantern
+       : kind === 'clockwork' ? {...clockworkSettings(draft.clockwork),...clockworkLayout(draft)}
+--- src/creator/editor.html
++++ src/creator/editor.html
+@@ -266,6 +266,9 @@
+             <select id="background-artwork" class="editor-select"><option value="none">No illustration</option></select>
+             <small>Choosing an illustration embeds it in the welcome and replaces the current background. Build 902 removes SVGs from direct chat.</small>
+           </div>
++          <div id="artwork-version-control" class="pane-visibility" hidden>
++            <label><input id="artwork-902" type="checkbox"> Use Build 902 artwork for room welcomes</label>
++          </div>
+           <div id="backgroundTransparency-control" class="field" hidden>
+             <label for="backgroundTransparency"><span id="background-transparency-label">Background image transparency</span> <output id="backgroundTransparency-value" for="backgroundTransparency"></output></label>
+             <input id="backgroundTransparency" type="range" min="0" max="100" step="10" aria-describedby="background-transparency-help">
+@@ -706,6 +709,45 @@
+               <label><input type="checkbox" id="express-snow" name="snow"> Snowfall</label>
+             </div>
+             <div class="palette-actions"><button type="button" id="reset-express">Reset Night Express</button></div>
++          </section>
++          <section id="equalizer" aria-labelledby="equalizer-heading" hidden>
++            <div class="control-group-heading"><span id="equalizer-heading">Airwaves equalizer</span></div>
++            <img id="eq-preview" alt="Current equalizer design at full strength">
++            <small class="color-hint" id="eq-hint">Shape the static display from the outside in. Bass controls the outer bars and treble the centre.</small>
++            <small class="color-hint" id="eq-hidden" hidden>Lower background transparency to see the design in the welcome.</small>
++            <div class="aspect-ratio-options" role="group" aria-label="Equalizer bar style">
++              <button type="button" data-eq-style="led"><svg viewBox="0 0 32 24" aria-hidden="true"><path stroke-dasharray="3 2" d="M4 22V9M10 22V2M16 22V6M22 22V3M28 22V13"/></svg><span>LED</span></button>
++              <button type="button" data-eq-style="solid"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M4 22V9M10 22V2M16 22V6M22 22V3M28 22V13"/></svg><span>Solid</span></button>
++              <button type="button" data-eq-style="round"><svg viewBox="0 0 32 24" aria-hidden="true"><path stroke-linecap="round" d="M4 19V10M10 19V4M16 19V8M22 19V5M28 19V13"/></svg><span>Rounded</span></button>
++            </div>
++            <div class="eq-ranges" role="group" aria-describedby="eq-hint" aria-label="Equalizer levels">
++              <div class="pane-range"><label for="eq-bass">Bass <output for="eq-bass"></output></label>
++                <input type="range" id="eq-bass" name="bass" min="0" max="150" step="5" data-unit="%"></div>
++              <div class="pane-range"><label for="eq-mid">Midrange <output for="eq-mid"></output></label>
++                <input type="range" id="eq-mid" name="mid" min="0" max="150" step="5" data-unit="%"></div>
++              <div class="pane-range"><label for="eq-treble">Treble <output for="eq-treble"></output></label>
++                <input type="range" id="eq-treble" name="treble" min="0" max="150" step="5" data-unit="%"></div>
++              <div class="pane-range"><label for="eq-bars">Bars <output for="eq-bars"></output></label>
++                <input type="range" id="eq-bars" name="bars" min="24" max="96" step="2"></div>
++            </div>
++            <div class="field">
++              <label for="eq-colours">Bar colours</label>
++              <select class="editor-select" name="colours" id="eq-colours">
++                <option value="spectrum">Palette spectrum</option>
++                <option value="duo">Two palette tones</option>
++                <option value="accent">Palette accent</option>
++                <option value="custom">Custom blend</option>
++              </select>
++            </div>
++            <div id="eq-blend" hidden>
++              <label>Outer bars <input type="color" id="eq-low" name="low"></label>
++              <label>Centre bars <input type="color" id="eq-high" name="high"></label>
++            </div>
++            <div class="pane-visibility">
++              <label><input type="checkbox" name="mirror" id="eq-mirror"> Mirror bars</label>
++              <label><input type="checkbox" name="microphone" id="eq-microphone"> Studio mic</label>
++            </div>
++            <div class="palette-actions"><button type="button" id="reset-eq">Reset equalizer</button></div>
+           </section>
+           <div class="field single-only" hidden>
+             <label for="textShadow">Text shadow</label>
+--- src/creator/studio.js
++++ src/creator/studio.js
+@@ -774,6 +774,7 @@
+     $('welcome-color').value = colour;
+     $('welcome-hex').value = colour.toUpperCase();
+     $('welcome-color-reset').disabled = !draft.welcomeBackground;
++    if (!$('equalizer').hidden) showEqualizer(draft);
+     if (!mandalaPanel.hidden) showRingControls();
+     if (!maker2.panel.hidden) maker2.show();
+     if (!glassPanel.hidden) drawGlass();
+@@ -1253,7 +1254,7 @@
+     const transparency = $('backgroundTransparency-control');
+     transparency.classList.toggle('pane-range',creator);
+     if (creator) $('welcome-background').append(transparency);
+-    else $('background-artwork-control').after(transparency);
++    else $('artwork-version-control').after(transparency);
+     // A template can have built-in formatting without offering a separate preset.
+     $('premiere-settings').hidden = !selected.posterName;
+     if (selected.posterName) $('premiere-settings').textContent = 'Apply ' + selected.posterName + ' settings';
+@@ -1356,7 +1357,7 @@
+     $(key + '-value').value = value + '%';
+     $(key).setAttribute('aria-valuetext', value + '% transparent');
+     if (key === 'backgroundTransparency') {
+-      for (const id of ['stained-hidden-hint','cafe-hidden-hint','lantern-hidden-hint','clockwork-hidden-hint','mandala-hidden-hint','mandala2-hidden-hint','glass-hidden-hint','enchanted-hidden-hint','postcard-hidden-hint','garden-hidden-hint','aurora-hidden-hint','butterfly-hidden-hint','autumn-hidden-hint','city-hidden-hint','express-hidden-hint']) $(id).hidden = value !== 100;
++      for (const id of ['stained-hidden-hint','cafe-hidden-hint','lantern-hidden-hint','clockwork-hidden-hint','eq-hidden','mandala-hidden-hint','mandala2-hidden-hint','glass-hidden-hint','enchanted-hidden-hint','postcard-hidden-hint','garden-hidden-hint','aurora-hidden-hint','butterfly-hidden-hint','autumn-hidden-hint','city-hidden-hint','express-hidden-hint']) $(id).hidden = value !== 100;
+     }
+   }
+   function showPaneLock(draft, lock) {
+@@ -1893,6 +1894,7 @@
+     'new-palette':'Start with the current palette and save your own colours.',
+     'edit-palette':'Edit this custom palette. Changes apply to other drafts using it too.',
+     'welcome-width':'Set how much of the room width the welcome occupies. Narrower welcomes stay centred.',
++    'artwork-902':'Use static shapes supported in Build 902 room welcomes. Clear this to restore the original artwork for older clients.',
+     'artwork-background':'Use this template’s own illustration. Selecting it replaces a custom background.',
+     'background-artwork':'Choose an embedded illustration. A scene sits behind the greeting on single-pane templates. Backdrops fill the welcome.',
+     'city-time':'Change the light across the sky, skyline and river while keeping your palette.',
+@@ -3151,6 +3153,39 @@
+   const showCity = sceneControls('city',Welcome.citySettings);
+   const showExpress = sceneControls('express',Welcome.expressSettings);
+
++  const eqInputs = document.querySelectorAll('#equalizer input, #equalizer select');
++  const eqStyles = document.querySelectorAll('[data-eq-style]');
++  function showEqualizer(draft) {
++    const settings = Welcome.equalizerSettings(draft.equalizer);
++    for (const button of eqStyles) button.setAttribute('aria-pressed',String(button.dataset.eqStyle === settings.style));
++    for (const input of eqInputs) {
++      const value = settings[input.name];
++      if (input.type === 'checkbox') input.checked = value;
++      else if (input.type === 'range') showRange(input,value);
++      else input.value = value;
++    }
++    $('eq-blend').hidden = settings.colours !== 'custom';
++    const [,bg,accent,,panel] = Welcome.welcomePalette(draft);
++    $('eq-preview').src = Welcome.artworkSource('radio-airwaves-902',bg,accent,panel,false,false,settings);
++  }
++  function changeEqualizer(changes) {
++    const draft = drafts[selected.id];
++    draft.equalizer = Welcome.equalizerSettings(changes && {...draft.equalizer,...changes});
++    showEqualizer(draft);
++    renderOutput(); save();
++  }
++  for (const button of eqStyles) button.onclick = () => changeEqualizer({style:button.dataset.eqStyle});
++  for (const input of eqInputs) {
++    const event = input.tagName === 'SELECT' ? 'change' : 'input';
++    input.addEventListener(event,() => {
++      let value = input.value;
++      if (input.type === 'range') value = input.valueAsNumber;
++      if (input.type === 'checkbox') value = input.checked;
++      changeEqualizer({[input.name]:value});
++    });
++  }
++  $('reset-eq').onclick = () => changeEqualizer(null);
++
+   function templateArtwork() {
+     const original = selected.backgroundArtwork || selected.art;
+     return archivedArtwork.has(original) ? Welcome.selectedArtwork(selected, newDraft(selected)) : original;
+@@ -3187,6 +3222,8 @@
+     if (illustration === 'city') showCity(draft);
+     $('express-settings').hidden = illustration !== 'express-moonlight';
+     if (illustration === 'express-moonlight') showExpress(draft);
++    $('equalizer').hidden = illustration !== 'radio-airwaves-902';
++    if (!$('equalizer').hidden) showEqualizer(draft);
+     maker2.panel.hidden = illustration !== 'mandala2';
+     if (!maker2.panel.hidden) {
+       const anchor=selected.art===illustration ? $('welcome-background') : $('backgroundTransparency-control');
+@@ -3228,6 +3265,8 @@
+       picker.add(saved);
+     }
+     picker.value = archived ? id : illustration;
++    $('artwork-version-control').hidden = !Welcome.upgradedArtwork.has(illustration);
++    $('artwork-902').checked = !draft.legacyArtwork;
+     $('backgroundTransparency-control').hidden = illustration === 'none' && !draft.backgroundSvg && !draft.backgroundUrl.trim();
+     showTransparency('backgroundTransparency', Welcome.backgroundTransparency(selected, draft));
+     $('background-svg-file').value = '';
+@@ -3305,6 +3344,11 @@
+       previousPoster = current;
+       $('premiere-settings').textContent = 'Undo ' + selected.posterName + ' settings';
+     }
++  };
++  $('artwork-902').onchange = event => {
++    drafts[selected.id].legacyArtwork = !event.target.checked;
++    renderOutput();
++    save();
+   };
+   $('artwork-background').onchange = event => setBackground({artwork:event.target.checked});
+   $('background-artwork').onchange = event => setBackground({illustration:event.target.value});
+@@ -3944,6 +3988,7 @@
+     else if (id === 'mandala2-colour') draft.mandala2=maker2.paint(colour);
+     else if (id === 'stained-lead') draft.stained = {...draft.stained,lead:colour};
+     else if (id.startsWith('glass-')) draft.glass = {...draft.glass,[input.name]:colour};
++    else if (id.startsWith('eq-')) draft.equalizer = {...draft.equalizer,[input.name]:colour};
+     else if (id.startsWith('ring-')) {
+       draft.mandala = Welcome.mandalaSettings(draft.mandala);
+       draft.mandala.ringColors[Number(id.split('-')[1])-1] = colour;
+--- src/creator/studio.css
++++ src/creator/studio.css
+@@ -1486,7 +1486,7 @@
+ #postcard-settings .wallpaper-dimensions { grid-template-columns: repeat(auto-fit,minmax(min(100%,142px),1fr)); }
+ #cafe-settings .wallpaper-dimensions { grid-template-columns: repeat(auto-fit,minmax(min(100%,142px),1fr)); }
+ #cafe-settings .pane-range label { font-weight: 600; }
+-#cafe-settings, #clockwork-settings, #enchanted-settings, #aurora-settings, #autumn-settings, #butterfly-settings, #garden-settings, #city-settings, #express-settings { margin-bottom: 18px; }
++#cafe-settings, #clockwork-settings, #enchanted-settings, #aurora-settings, #autumn-settings, #butterfly-settings, #garden-settings, #city-settings, #express-settings, #equalizer { margin-bottom: 18px; }
+ #autumn-visitors, #butterfly-visitors, #garden-visitors { margin: 16px 0 0; }
+ #butterfly-settings .pane-range { margin-top: 12px; }
+ #butterfly-settings .pane-range label { font-weight: 600; }
+@@ -1504,6 +1504,14 @@
+ }
+ .express-fields .field { margin-top: 0; }
+ #express-number { min-height: 38px; padding: 7px 10px; font-variant-numeric: tabular-nums; }
++#eq-preview { display: block; width: 100%; aspect-ratio: 3.2; border-radius: 5px; }
++#equalizer .aspect-ratio-options { margin-top: 12px; grid-template-columns: repeat(3,minmax(0,1fr)); }
++#equalizer .aspect-ratio-options svg { stroke-width: 4; stroke-linecap: butt; }
++#equalizer .aspect-ratio-options span { font-size: .78rem; }
++.eq-ranges { margin-bottom: 10px; }
++#eq-blend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
++#eq-blend label { display: flex; align-items: center; gap: 6px; font-size: .82rem; }
++#eq-blend input { width: 42px; height: 32px; padding: 2px; cursor: pointer; }
+ #block-streams { margin-bottom: 18px; }
+ #stream-list .stream {
+   margin-top: 14px;
+@@ -1532,7 +1540,7 @@
+ .stream [role=status] { display: block; color: #ffb0a0; margin: 5px 0 0; }
+ .stream:has([name=visible]:not(:checked)) > label { color: var(--muted); }
+ #add-dj { color: var(--green); }
+-.mandala-ranges {
++.mandala-ranges, .eq-ranges {
+   display: grid;
+   grid-template-columns: repeat(2,minmax(0,1fr));
+   gap: 10px 20px;
