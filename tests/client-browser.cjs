@@ -256,6 +256,39 @@ async function check(app, sample) {
           requireThat(getComputedStyle(editor).overflow === expected, 'Unexpected editor clipping for ' + name);
         }
       }
+
+      function openScene(name) {
+        while (!byId('prev').disabled) byId('prev').click();
+        const card = () => document.querySelector('.template[aria-label^="' + name + ',"]');
+        while (!card() && !byId('next').disabled) byId('next').click();
+        card().click();
+      }
+      function setControl(id, value) {
+        const input = byId(id);
+        if (input.type === 'checkbox') input.checked = value;
+        else input.value = value;
+        const event = ['select-one', 'checkbox'].includes(input.type) ? 'change' : 'input';
+        input.dispatchEvent(new Event(event, {bubbles:true}));
+      }
+      function checkDependent(parent, on, off, id, value) {
+        const input = byId(id), label = input.labels[0];
+        setControl(parent, on);
+        setControl(id, value);
+        const source = byId('source').value;
+        setControl(parent, off);
+        requireThat(input.disabled && !input.offsetWidth && !label.offsetWidth, id + ' still visible');
+        setControl(parent, on);
+        requireThat(!input.disabled && input.offsetWidth && label.offsetWidth &&
+          input.value === String(value) && byId('source').value === source, id + ' was not restored');
+      }
+      openScene('Butterfly Vale');
+      checkDependent('butterfly-species', 'monarch', 'none', 'butterfly-colour', 'rose');
+      checkDependent('butterfly-species', 'monarch', 'none', 'butterfly-rotation', 40);
+      checkDependent('butterfly-flight', 'pair', 'solo', 'butterfly-visitor-type', 'warm');
+      openScene('Lantern Festival');
+      checkDependent('lantern-floats', true, false, 'lantern-density', 'few');
+      openScene('Aurora Skies');
+      checkDependent('aurora-intensity', 'bright', 'off', 'aurora-colour', 'violet');
     }
     document.body.dataset.check = 'passed';
   } catch (error) {

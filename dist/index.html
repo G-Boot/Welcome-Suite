@@ -3920,17 +3920,17 @@ dialog::backdrop {
 <h3>Lantern Festival</h3>
 <p>Write a short title and wish in the sky. For a birthday, try <b>Welcome to $channel, $nick. What would you wish for Sam this year?</b> Longer messages, extra sections and wider formatting use the full room width above and below the river. If a name is too long, scroll sideways in that field.</p>
 <p>Open <b>Image settings</b> to choose round, tall or diamond lanterns. Try <b>Palette accent</b> to match the paper to your room. Change the moon phase and switch the cherry blossoms or floating lanterns on and off. <b>Reset → Reset illustration</b> restores vermilion lanterns and a full moon without changing your words, palette or layout.</p>
-<p>Set <b>Water texture</b> to Still water, Gentle ripples or Evening breeze. <b>Reflected light</b> changes the glints on the river from 0% to 100% without dimming the sky or windows. Choose 3, 10 or 16 lights in <b>Floating lantern density</b>. Turning off <b>Floating lanterns</b> removes their trails and remembers your count. The original uses gentle ripples, 80% reflected light and ten floating lanterns.</p>
+<p>Set <b>Water texture</b> to Still water, Gentle ripples or Evening breeze. <b>Reflected light</b> changes the glints on the river from 0% to 100% without dimming the sky or windows. Choose 3, 10 or 16 lights in <b>Floating lantern density</b>. Turning off <b>Floating lanterns</b> hides the density menu and removes their trails. Your count returns when you turn them back on. The original uses gentle ripples, 80% reflected light and ten floating lanterns.</p>
 <p>At 100% image transparency the picture disappears. For the same controls on other backgrounds, look for <b>Lantern Festival — River of Wishes</b>. Use <b>Copy HTML</b> for the illustrated room welcome. Filetopia 904 removes the picture from direct chat.</p>
 <h3>Aurora Skies</h3>
-<p>Under <b>Image settings</b>, choose the strength and colour of the northern lights. Their reflection changes with them. Try <b>Ice violet</b> with a full moon and falling snow. Choose <b>No aurora</b> to leave just the night sky. Switch off the cabin lights, replace the cabins with pines or hide the fishing boat.</p>
+<p>Under <b>Image settings</b>, choose the strength and colour of the northern lights. Their reflection changes with them. Try <b>Ice violet</b> with a full moon and falling snow. Choose <b>No aurora</b> to hide the lights and their colour menu. Your colour returns with the lights. Switch off the cabin lights, replace the cabins with pines or hide the fishing boat.</p>
 <p><b>Shuffle scene</b> tries a new combination. <b>Reset → Reset illustration</b> brings back the green curtains, crescent, shooting stars, lit cabins and boat. Both keep your text, palette and layout.</p>
 <p>Add a title above the fjord or notes and a sign-off below the greeting. The frame grows with the text. Scroll sideways within a field to read a very long name. Use <b>Copy HTML</b> for the illustrated room welcome. Filetopia 904 removes the image in direct chat.</p>
 <p>The scene stays still until you resize it. Set transparency to 100% to hide it. Earlier replacement images stay in this browser. In other templates, select <b>Aurora Skies — Northern Lights</b> for the same controls.</p>
 <h3>Butterfly Vale</h3>
-<p>Butterfly Vale opens with seven butterflies over the lake at sunrise. To add a large butterfly or luna moth, open <b>Image settings → Centre Piece</b>. Try an emerald swallowtail tilted 25° above a meadow of poppies. <b>Centre Piece Wing Color</b> and <b>Centre Piece Rotation</b> affect only the large wings. Set rotation to 0° to return them upright.</p>
+<p>Butterfly Vale opens with seven butterflies over the lake at sunrise. To add a large butterfly or luna moth, open <b>Image settings → Centre Piece</b>. Try an emerald swallowtail tilted 25° above a meadow of poppies. <b>Centre Piece Wing Color</b> and <b>Centre Piece Rotation</b> appear when you choose a centrepiece. Set rotation to 0° to return them upright.</p>
 <p>Try widening the welcome with the ratio locked. The butterflies bank at different angles. The near wings and flowers shift against the peaks, while the falls meet their reflections in the lake. The picture stays still once you stop resizing.</p>
-<p>Under <b>Flying visitors</b>, choose a number and a <b>Butterfly type</b>. Use one species or a mix. The menu lists only counts that fit your scene and message, allowing 1,500 bytes for edits. <b>As many as fit</b> adjusts the count as you edit. If a fixed number no longer fits, the menu shows how many are visible. The rest return when there’s room.</p>
+<p>Under <b>Flying visitors</b>, choose a number and a <b>Butterfly type</b>. Choose <b>None</b> under <b>Butterflies</b> to hide the type menu. Your previous type returns when you add visitors. The menu lists only counts that fit your scene and message, allowing 1,500 bytes for edits. <b>As many as fit</b> adjusts the count as you edit. If a fixed number no longer fits, the menu shows how many are visible. The rest return when there’s room.</p>
 <p>Choose <b>Randomise positions</b> to spread the smaller butterflies across the valley, leaving space between their wings and around the centrepiece. Try it again for another arrangement. Drafts and saved defaults remember the positions.</p>
 <p>Choose the light, view and flowers on each bank. Add bees, a hummingbird or fireflies. <b>Clear visitors</b> keeps the centrepiece and pollen. For an empty sky, choose <b>No centrepiece</b> as well and turn off <b>Sparkling pollen</b>. <b>Shuffle valley</b> tries a new combination while keeping your palette, layout and words.</p>
 <p>Choose <b>Reset → Reset illustration</b> to bring back the sunrise flight without changing your words or layout. The opening greeting sits below the picture. Add a label and title above it or notes and a sign-off below it. The welcome grows to fit. If a name is too long, scroll that field sideways. Use 100% transparency to hide the picture.</p>
@@ -22894,6 +22894,12 @@ function installScreenprint({draft,own,commit,showRange}) {
     }
   };
 
+  function showSceneField(id, visible) {
+    const input = $(id);
+    input.disabled = !visible;
+    input.closest('.field, .pane-range').hidden = !visible;
+  }
+
   function sceneControls(key,normalise,update) {
     const inputs = document.querySelectorAll('#' + key + '-settings [name]');
     function show(draft) {
@@ -22994,13 +23000,13 @@ function installScreenprint({draft,own,commit,showRange}) {
     for (const [value,label] of Object.entries(Welcome.lanternOptions[input.name])) input.add(new Option(label,value));
   }
   const lanternShow = sceneControls('lantern',Welcome.lanternSettings,settings=>{
-    $('lantern-density').disabled = !settings.floats;
+    showSceneField('lantern-density', settings.floats);
   });
   for (const input of document.querySelectorAll('#aurora-settings select')) {
     for (const [value,label] of Object.entries(Welcome.auroraOptions[input.name])) input.add(new Option(label,value));
   }
   const showAurora = sceneControls('aurora',Welcome.auroraSettings,settings => {
-    $('aurora-colour').disabled = settings.intensity === 'off';
+    showSceneField('aurora-colour', settings.intensity !== 'off');
   });
   $('shuffle-aurora').onclick = () => {
     const draft = drafts[selected.id];
@@ -23021,8 +23027,9 @@ function installScreenprint({draft,own,commit,showRange}) {
     for (const [value,label] of Object.entries(options)) input.add(new Option(label,value));
   }
   const showButterfly = sceneControls('butterfly',Welcome.butterflySettings,settings => {
-    $('butterfly-rotation').disabled = $('butterfly-colour').disabled = settings.species === 'none';
-    $('butterfly-visitor-type').disabled = settings.flight === 'solo';
+    showSceneField('butterfly-colour', settings.species !== 'none');
+    showSceneField('butterfly-rotation', settings.species !== 'none');
+    showSceneField('butterfly-visitor-type', settings.flight !== 'solo');
   });
   function showFlightSize({count,capacity}) {
     const select = $('butterfly-flight');

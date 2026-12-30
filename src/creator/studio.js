@@ -2971,6 +2971,12 @@
     }
   };
 
+  function showSceneField(id, visible) {
+    const input = $(id);
+    input.disabled = !visible;
+    input.closest('.field, .pane-range').hidden = !visible;
+  }
+
   function sceneControls(key,normalise,update) {
     const inputs = document.querySelectorAll('#' + key + '-settings [name]');
     function show(draft) {
@@ -3071,13 +3077,13 @@
     for (const [value,label] of Object.entries(Welcome.lanternOptions[input.name])) input.add(new Option(label,value));
   }
   const lanternShow = sceneControls('lantern',Welcome.lanternSettings,settings=>{
-    $('lantern-density').disabled = !settings.floats;
+    showSceneField('lantern-density', settings.floats);
   });
   for (const input of document.querySelectorAll('#aurora-settings select')) {
     for (const [value,label] of Object.entries(Welcome.auroraOptions[input.name])) input.add(new Option(label,value));
   }
   const showAurora = sceneControls('aurora',Welcome.auroraSettings,settings => {
-    $('aurora-colour').disabled = settings.intensity === 'off';
+    showSceneField('aurora-colour', settings.intensity !== 'off');
   });
   $('shuffle-aurora').onclick = () => {
     const draft = drafts[selected.id];
@@ -3098,8 +3104,9 @@
     for (const [value,label] of Object.entries(options)) input.add(new Option(label,value));
   }
   const showButterfly = sceneControls('butterfly',Welcome.butterflySettings,settings => {
-    $('butterfly-rotation').disabled = $('butterfly-colour').disabled = settings.species === 'none';
-    $('butterfly-visitor-type').disabled = settings.flight === 'solo';
+    showSceneField('butterfly-colour', settings.species !== 'none');
+    showSceneField('butterfly-rotation', settings.species !== 'none');
+    showSceneField('butterfly-visitor-type', settings.flight !== 'solo');
   });
   function showFlightSize({count,capacity}) {
     const select = $('butterfly-flight');

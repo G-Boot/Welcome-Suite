@@ -29,6 +29,8 @@ Choosing a fresh scene and applying it without edits keeps the previous draft un
 
 In **Autumn Woods**, choose **Open clearing** to hide the fox and its Coat and Scarf menus. **Curled up** keeps Coat available. Choose a seated pose to restore both menus with their previous selections.
 
+**Butterfly Vale** hides wing colour and rotation without a centrepiece, and butterfly type without flying butterflies. **Lantern Festival** hides density when floating lanterns are off. **Aurora Skies** hides the colour menu when the northern lights are off. Each control remembers its value when hidden.
+
 **Postcards** offers the Amalfi Coast, Santorini, Mount Fuji, the Moon and Palm Cove. **Screenprint** pairs print designs with custom lettering and inks. **Backyard BBQ** lets you choose a setting and build a plate.
 
 ## Keep an editable copy
