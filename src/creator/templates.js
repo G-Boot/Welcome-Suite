@@ -1371,15 +1371,15 @@ const Welcome = (() => {
     // out of table sizing, including names Filetopia inserts after cleaning.
     const cityField = (html, clearance) => div('width:0;min-width:100%;overflow:auto' +
       (clearance ? ';padding-bottom:' + clearance + 'px' : ''),html);
-    const hasName = value => /\$(nick|channel)/i.test(value);
+    const needsClearance = value => /\$(nick|channel)/i.test(value) || joiningScript.test(value);
     function band(area,value,bordered,style) {
       if (!area.visible || !value) return '';
       const inset = 2 * ((area.padding ?? 6) + (bordered ? area.borderWidth : 0));
       const available = cityInnerWidth * area.width / 100 - inset;
       let copy = '&nbsp;';
       if (area.showText) {
-        copy = city ? cityField(wrappableText(value,area.size,Math.max(48,available),.64),
-          hasName(value) ? 16 : 0) : lines(value);
+        copy = city ? cityField(wrappableText(value,area.size,Math.max(48,available),.64,true),
+          needsClearance(value) ? 16 : 0) : lines(value);
       }
       const html = colorSurface(copy,area.background,area.transparency,style,
         bordered ? area.stroke(area.border) : '',area.shade);
@@ -1410,7 +1410,7 @@ const Welcome = (() => {
       const padding = format.padding ?? 12;
       const inset = 2 * (padding + (bordered ? format.borderWidth : 0));
       const available = cityInnerWidth * percent / 100 - inset;
-      const write = (value,px) => city ? wrappableText(value,px,available,.64) : lines(value);
+      const write = (value,px) => city ? wrappableText(value,px,available,.64,true) : lines(value);
       const heading = showText && title && draft[side+'HeadingVisible'] !== false
         ? div('color:' + headingColor + ';font-weight:bold;font-size:' + (headingSize ? headingSize + 'px' : '1.3em') +
           headingStyle + format.textStyle(headingColor,draft[side+'HeadingShadow']), write(title,headingSize || paneSize * 1.3)) : '';
@@ -1424,8 +1424,8 @@ const Welcome = (() => {
       if (field) {
         // Pad inside the scroll area for fallback fonts and shadows. JavaFX
         // can paint a scrollbar over the last 15px after name substitution.
-        const names = (heading && hasName(title)) || (text && hasName(body));
-        content = cityField(div('padding:' + padding + 'px',words),names ? Math.max(0,16 - padding) : 0);
+        const scrollable = (heading && needsClearance(title)) || (text && needsClearance(body));
+        content = cityField(div('padding:' + padding + 'px',words),scrollable ? Math.max(0,16 - padding) : 0);
         // Keep the scrollbar beside the copy, clear of the harbour below it.
         if (cityRoom && harbour && illustration && (!stacked || draft.rightVisible === false)) {
           content = div('padding-bottom:92px',content);
@@ -13089,7 +13089,7 @@ const Welcome = (() => {
     // Filetopia can insert a long, unbreakable name after RICH cleaning.
     // Confine scrolling to its field in themes without word wrapping.
     // JavaFX draws its horizontal scrollbar over the last 15px of content.
-    const preserveJoining = cinema || (landscape && template.id === 'garden') || ['bbq','screenprint','butterfly','mandala2','stained','cafe','lantern','clockwork','enchanted','postcard'].includes(template.id);
+    const preserveJoining = ocean || ticket || landscape || cinema || ['bbq','screenprint','butterfly','mandala2','stained','cafe','lantern','clockwork','enchanted','postcard'].includes(template.id);
     const nameField = (text,value) => {
       // Leave space for Arabic vowel marks and the WebView scrollbar.
       if (preserveJoining && joiningScript.test(value))

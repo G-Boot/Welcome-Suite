@@ -114,3 +114,16 @@ test('Clockwork can wrap its factory small capitals inside the side plaque', () 
   }
   assert.ok(W.generate(t,{...draft,title:'Clockwork Club'}).includes('Clockwork Club'));
 });
+
+test('Long Arabic and Syriac words stay joined in narrow welcome fields', () => {
+  for (const id of ['signal','ocean','express','autumn','aurora']) {
+    const t = find(id);
+    for (const word of ['مرحَباً'.repeat(12),'ܫܠܡܐ'.repeat(18)]) {
+      const draft = {...W.newDraft(t),body:word,notes:word,title:word};
+      for (const html of [W.generate(t,draft),W.generateChat(t,draft)]) {
+        assert.ok(html.includes(word),id);
+        assert.doesNotMatch(html,/[\p{sc=Arabic}\p{sc=Syriac}]\u200b[\p{sc=Arabic}\p{sc=Syriac}]/u,id);
+      }
+    }
+  }
+});
