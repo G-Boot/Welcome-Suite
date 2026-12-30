@@ -525,7 +525,7 @@ const Welcome = (() => {
       : background + foreground;
   }
 
-  function colorSurface(content, color, transparency, foregroundStyle, stroke, shade = '') {
+  function colorSurface(content, color, transparency, foregroundStyle, stroke, shade = '', automaticShadow = true) {
     const opacity = 10 - paneTransparency(transparency) / 10;
     const border = stroke ? ';border:' + stroke : '';
     if (opacity === 10 && !shade) {
@@ -534,12 +534,12 @@ const Welcome = (() => {
 
     const background = shade || (opacity === 0 ? '' : '<div class="POSITIONABSOLUTE OPACITY' + opacity +
       '" style="top:0;left:0;width:100%;height:100%;background-color:' + color + '">&nbsp;</div>');
-    const shadow = transparency > 0 && !foregroundStyle.includes('text-shadow:') ? ';text-shadow:0 1px 2px ' + color : '';
+    const shadow = automaticShadow && transparency > 0 && !foregroundStyle.includes('text-shadow:') ? ';text-shadow:0 1px 2px ' + color : '';
     const foreground = '<div class="POSITIONRELATIVE" style="' + foregroundStyle + shadow + '">' + content + '</div>';
     return '<div class="POSITIONRELATIVE"' + (stroke ? ' style="border:' + stroke + '"' : '') + '>' + background + foreground + '</div>';
   }
 
-  function sectionSurface(content, color, transparency, format, stroke) {
+  function sectionSurface(content, color, transparency, format, stroke, automaticShadow) {
     const checkedTransparency = paneTransparency(transparency);
     const widthStyle = format.widthCSS;
     const border = stroke ? ';border:' + stroke : '';
@@ -551,8 +551,8 @@ const Welcome = (() => {
     const opacity = 10 - checkedTransparency / 10;
     const background = opacity === 0 ? '' : '<div class="POSITIONABSOLUTE OPACITY' + opacity +
       '" style="top:0;left:0;width:100%;height:100%;background-color:' + color + '">&nbsp;</div>';
-    const foreground = '<div class="POSITIONRELATIVE" style="padding:' + (format.padding ?? 10) + 'px;text-shadow:0 1px 2px ' +
-      color + '">' + content + '</div>';
+    const shadow = automaticShadow ? ';text-shadow:0 1px 2px ' + color : '';
+    const foreground = '<div class="POSITIONRELATIVE" style="padding:' + (format.padding ?? 10) + 'px' + shadow + '">' + content + '</div>';
     return '<div class="POSITIONRELATIVE" style="margin-top:' + (format.gap ?? 16) + 'px;' + widthStyle + border + '">' + background + foreground + '</div>';
   }
 
@@ -13084,7 +13084,7 @@ const Welcome = (() => {
     // Filetopia can insert a long, unbreakable name after RICH cleaning.
     // Confine scrolling to its field in themes without word wrapping.
     // JavaFX draws its horizontal scrollbar over the last 15px of content.
-    const preserveJoining = (landscape && template.id === 'garden') || ['bbq','screenprint','butterfly','mandala2','stained','cafe','lantern','clockwork','enchanted','postcard'].includes(template.id);
+    const preserveJoining = cinema || (landscape && template.id === 'garden') || ['bbq','screenprint','butterfly','mandala2','stained','cafe','lantern','clockwork','enchanted','postcard'].includes(template.id);
     const nameField = (text,value) => {
       // Leave space for Arabic vowel marks and the WebView scrollbar.
       if (preserveJoining && joiningScript.test(value))
@@ -13119,14 +13119,24 @@ const Welcome = (() => {
         bbq || mandala2 || stained ? .64 : postcard ? (postcardSettings(draft.postcard).hand === 'script' ? .46 : .60) : premiere && area === titleArea ? .52 : landscape && area === titleArea ? .7 : .8,preserveJoining,bbq || mandala2 || stained);
       const flourish = postcard && area === foot && illustration === 'postcard' && value.trim() &&
         postcardSettings(draft.postcard).hand !== 'type' ? postcardFlourish(area.text) : '';
+      // RICH keeps explicit font sizes. Limit small capitals to the known
+      // factory lettering, preserving wrap opportunities and user text.
+      if (clockwork && area === titleArea && value === template.title) {
+        const px = Math.round(area.size * .78);
+        return text.replace(/[a-z]+/g, letters =>
+          '<span style="font-size:' + px + 'px">' + letters.toUpperCase() + '</span>');
+      }
       return nameField(text+flourish,value);
     };
     const outline = (area,enabled) => enabled ? area.stroke(area.border) : '';
+    // A translucent panel must not mask a deliberate Light, Dark or Off
+    // selection. Explicit per-field choices still take precedence.
+    const automaticShadow = !roomShadowScenes.has(template.id) || textShadow(template,draft) === 'auto';
     function surface(content, area, style, bordered) {
-      return colorSurface(content,area.background,area.transparency,style,outline(area,bordered),area.shade);
+      return colorSurface(content,area.background,area.transparency,style,outline(area,bordered),area.shade,automaticShadow);
     }
     const labelStyle = (premiere ? 'font-weight:bold;' : 'font-family:monospace;') +
-      'font-size:' + head.size + 'px;letter-spacing:2px;color:' + head.text + head.textStyle(head.text);
+      'font-size:' + head.size + 'px;' + (cinema ? '' : 'letter-spacing:2px;') + 'color:' + head.text + head.textStyle(head.text);
     const prefix = airwaves ? '● &nbsp; ' : style === 'console' ? '&gt; ' : '';
     const caption = head.visible && draft.label ? div(labelStyle + (airwaves ? ';font-weight:bold' : ''),
       (head.showText ? prefix : '') + copy(head,draft.label)) : '';
@@ -13136,7 +13146,7 @@ const Welcome = (() => {
       // The tight Premiere leading lets Firefox and WebView draw the serif
       // descenders in the scrollbar gutter after a long name is substituted.
       const premiereTitle = /\$(nick|channel)/i.test(draft.title) ? 'line-height:1.4;' : 'line-height:1.12;';
-      const titleStyle = (bbq ? lanternFont+';line-height:1.18;font-style:italic;' : '') + (stained ? lanternFont+';line-height:1.22;font-style:italic;' : '') + (lantern ? lanternFont + ';font-style:italic;line-height:1.08;' : '') + (clockwork ? 'line-height:1.23;font-variant:small-caps;' : '') + (enchanted ? premiereTitle + 'font-style:italic;' + (titleArea.align === 'center' && draft.title === template.title ? 'max-width:6.6em;margin-left:auto;margin-right:auto;' : '') : '') + (cafe ? 'font-style:italic;line-height:1.25;' : airwaves ? 'line-height:1.18;' : '') + (enchanted ? lanternFont + ';' : serif ? 'font-family:serif;' : '') + (premiere ? premiereTitle + 'letter-spacing:1px;' : '') +
+      const titleStyle = (bbq ? lanternFont+';line-height:1.18;font-style:italic;' : '') + (stained ? lanternFont+';line-height:1.22;font-style:italic;' : '') + (lantern ? lanternFont + ';font-style:italic;line-height:1.08;' : '') + (clockwork ? 'line-height:1.23;' : '') + (enchanted ? premiereTitle + 'font-style:italic;' + (titleArea.align === 'center' && draft.title === template.title ? 'max-width:6.6em;margin-left:auto;margin-right:auto;' : '') : '') + (cafe ? 'font-style:italic;line-height:1.25;' : airwaves ? 'line-height:1.18;' : '') + (enchanted ? lanternFont + ';' : serif ? 'font-family:serif;' : '') + (premiere ? premiereTitle : '') +
         (postcard ? 'font-weight:normal;font-size:' : 'font-weight:bold;font-size:') + titleArea.size + 'px;color:' + titleArea.text + titleArea.textStyle(titleArea.text);
       const titleGap = 'margin-top:' + (titleArea.gap ?? 8) + 'px';
       const content = cafe && !forChat && cafeLettering(draft) ? cafeSign(titleArea,cafeStack(draft)) :
@@ -13202,6 +13212,7 @@ const Welcome = (() => {
       const budget = cinema ? Math.max(6 * rows.size, rowWidth - 56 - numberGutter * rows.size)
         : posterCopy ? rowWidth - 28 : rowWidth;
       const entryText = value => wrapCopy ? wrappableText(value,rows.size,budget,cinema ? .58 : .8,preserveJoining) : escapeText(value);
+      let shrinkNotes = cinema || (ticket && rows.align === 'left');
       let notes = entries.map((entry, index) => {
         if (style === 'timetable') {
           const featured = /^\*\s+\S/.test(entry.trim());
@@ -13225,7 +13236,11 @@ const Welcome = (() => {
           const number = String(index + 1).padStart(2,'0');
           const badge = div('float:left;font-family:monospace;font-weight:bold;color:' + marker,
             number);
-          const line = rows.showText ? badge + div('margin-left:' + numberGutter + 'em',nameField(text,entry)) : '&nbsp;';
+          const field = rows.showText ? nameField(text,entry) : text;
+          // A scrolling field has zero intrinsic width. Give its list the
+          // available width, even when the other notes are very short.
+          if (field !== text) shrinkNotes = false;
+          const line = rows.showText ? badge + div('margin-left:' + numberGutter + 'em',field) : '&nbsp;';
           return div((index ? 'margin-top:7px;' : '') + 'overflow:hidden' + noteColor +
             accentBorder(draft.borderNotes,rows.stroke(rows.border),'5px'),line);
         }
@@ -13250,7 +13265,7 @@ const Welcome = (() => {
       }).join('');
       // Centre the copy inside the selected width. Shrink-wrapping the surface
       // itself leaves a small patch of colour in the middle of a shaded section.
-      if ((cinema || (ticket && rows.align === 'left')) && notes && rows.width === 100 && rows.position === 'center') {
+      if (shrinkNotes && notes && rows.width === 100 && rows.position === 'center') {
         notes = div('display:table;max-width:100%;margin-left:auto;margin-right:auto',notes);
       }
       if (wrapCopy && !cinema && rows.showText && notes) notes = nameField(notes,draft.notes);
@@ -13264,8 +13279,11 @@ const Welcome = (() => {
       const listGap = rows.gap ?? (cinema && group.visible && draft.heading ? 12 : 0);
       if (notes && listGap) notes = div('margin-top:' + listGap + 'px',notes);
       notes = rows.wrap(notes);
-      const headingStyle = ticket ? 'font-family:monospace;' : airwaves ? 'font-family:monospace;letter-spacing:2px;' : cinema ? 'text-transform:uppercase;letter-spacing:2px;' : ocean ? 'font-family:serif;' : '';
-      const heading = group.visible && draft.heading ? div(headingStyle + 'font-weight:bold;color:' + group.text + group.textStyle(group.text),copy(group,draft.heading)) : '';
+      const headingStyle = ticket ? 'font-family:monospace;' : airwaves ? 'font-family:monospace;letter-spacing:2px;' : ocean ? 'font-family:serif;' : '';
+      // Filetopia strips text-transform. Keep the printed ticket heading,
+      // but never change the case of custom wording or room placeholders.
+      const headingText = cinema && draft.heading === template.defaults?.heading ? template.heading : draft.heading;
+      const heading = group.visible && draft.heading ? div(headingStyle + 'font-weight:bold;color:' + group.text + group.textStyle(group.text),copy(group,headingText)) : '';
       const groupGap = 'margin-top:' + (group.gap ?? (style === 'ledger' || inverse ? 14 : 16)) + 'px';
       let sectionStyle = groupGap + ';padding-top:10px;border-top:1px solid ' + panel;
       if (style === 'ledger' || inverse) sectionStyle = groupGap;
@@ -13287,7 +13305,7 @@ const Welcome = (() => {
           section = div(groupGap + ';' + group.widthCSS,
             surface(section,group,'padding:' + (group.padding ?? 10) + 'px',draft.borderSection));
         } else if (panelSection) {
-          section = sectionSurface(section,group.background,group.transparency,group,outline(group,draft.borderSection));
+          section = sectionSurface(section,group.background,group.transparency,group,outline(group,draft.borderSection),automaticShadow);
         } else section = group.wrap(div(sectionStyle,section));
       }
       return section;
@@ -13471,7 +13489,7 @@ const Welcome = (() => {
         const edge = copy => copy ? '<tr><td style="height:1px;padding:0;color:' + ink +
           ';text-align:center;font-family:arial;font-size:14px;line-height:1.5">' + withShadow(copy) + '</td></tr>' : '';
         const hasCopy = intro || sections.some(Boolean);
-        const space = '<div style="min-height:' + (hasCopy ? 220 : 160) + 'px;font-size:0;line-height:0">' +
+        const space = '<div style="min-height:' + (hasCopy ? 220 : 160) + 'px;font-size:1px;line-height:0">' +
           (hasCopy ? div('padding-bottom:50%','&nbsp;') : '&nbsp;') + '</div>';
         const rows = '<table class="POSITIONRELATIVE" cellspacing="0" cellpadding="0" style="' + spanningTableStyle + '"><tbody>' +
           edge(top) + '<tr><td style="height:100%;padding:0">' + space + '</td></tr>' + edge(bottom) +
@@ -13550,6 +13568,38 @@ const Welcome = (() => {
     return 3*Math.floor((htmlLimit-Math.max(cost(room),cost(chat)))/4);
   }
 
+  // The room cleaner removes inline shadows. Use the two classes from
+  // Filetopia's global stylesheet, which the portable preview also loads.
+  const roomShadowScenes = new Set(['signal','ocean','express','cinema','clockwork']);
+  function roomShadows(html) {
+    if (!html.includes('text-shadow:')) return html;
+    // The renderer emits shadow declarations only on divs. Match generated
+    // tags, never escaped copy, image sources or user-supplied CSS.
+    const tagged = html.replace(/<div [^>]*;text-shadow:(none|0 1px 2px (#[\da-f]{6}))[^>]*>/gi,
+      (tag, value, colour) => {
+        const mode = !colour ? 'OFF' : contrastShadow(colour) === 'dark' ? 'LIGHT' : 'DARK';
+        const clean = tag.replace(';text-shadow:' + value, '');
+        const name = 'TEXTSHADOW' + mode;
+        return clean.includes('class="') ? clean.replace('class="','class="' + name + ' ')
+          : clean.replace('<div ', '<div class="' + name + '" ');
+      });
+    if (!tagged.includes('<div class="TEXTSHADOWOFF')) return tagged;
+    // There is no Filetopia class for "none". When a child opts out,
+    // put inherited shadows on text runs instead of their containers.
+    const stack = [];
+    return tagged.replace(/<[^>]*>|[^<]+/g, part => {
+      if (part === '</div>') stack.pop();
+      if (part === '<div>' || part.startsWith('<div ')) {
+        const own = part.match(/class="TEXTSHADOW(DARK|LIGHT|OFF)\b/);
+        stack.push(own ? own[1] : stack[stack.length-1]);
+        if (own) return part.replace(/ class="TEXTSHADOW\w+"/,'').replace(/class="TEXTSHADOW\w+ /,'class="');
+      }
+      const mode = stack[stack.length-1];
+      if (part.startsWith('<') || part === '&nbsp;' || !mode || mode === 'OFF') return part;
+      return '<span class="TEXTSHADOW' + mode + '">' + part + '</span>';
+    });
+  }
+
   function composeWelcome(template,draft,forChat=false) {
     // A freeform copy keeps short lettering in the picture. Direct CHAT
     // drops that picture's source, and an alt on an empty positioned image
@@ -13565,7 +13615,10 @@ const Welcome = (() => {
       const host=welcomeMarkup(template,{...draft,welcomeWidth:100,screenprint:{...s,name:''}},true);
       return {html:div('background-color:'+bg,name+host)};
     }
-    const render=chat=>welcomeMarkup(template,chat?{...draft,welcomeWidth:100}:draft,chat);
+    const render = chat => {
+      const result = welcomeMarkup(template,chat ? {...draft,welcomeWidth:100} : draft,chat);
+      return roomShadowScenes.has(template.id) ? roomShadows(result) : result;
+    };
     const html=render(forChat);
     const slot='<img src="'+valePrefix+'"';
     if (selectedArtwork(template,draft)!=='wings-vale' || !html.includes(slot)) return {html};
@@ -13662,7 +13715,7 @@ const Welcome = (() => {
     if (size.html > htmlLimit) return 'The welcome exceeds 60,000 units. Reduce the artwork or shorten the message.';
     if (size.bytes > htmlLimit) return 'The welcome exceeds 60,000 UTF-8 bytes. Reduce the artwork or shorten the message.';
     if (size.text > textLimit) return 'Shorten the welcome text to fit the 10,000-unit text limit.';
-    if (['garden-spring','wings-vale','foxfire-woods','screenprint','bbq','stained','cafe','lantern','clockwork','enchanted','postcard','mandala2'].includes(draft.backgroundArtwork) &&
+    if (['cinema-premiere-902','garden-spring','wings-vale','foxfire-woods','screenprint','bbq','stained','cafe','lantern','clockwork','enchanted','postcard','mandala2'].includes(draft.backgroundArtwork) &&
         size.bytes + (size.cleaningReserve || 0) > htmlLimit) {
       return 'Filetopia formatting could push this welcome over 60,000 UTF-8 bytes. Shorten the message or simplify its formatting.';
     }

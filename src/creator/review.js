@@ -102,6 +102,9 @@ const WelcomeReview = (() => {
         if(name==='src'&&el.localName==='img'){
           if(/^data:image\/(png|gif|jpe?g|webp|svg\+xml);base64,/i.test(value))continue;
           external=true;
+          // Filetopia emoticons are file: images. Keep their text in the comparison.
+          el.replaceWith(el.getAttribute('alt')||el.getAttribute('title')||'');
+          break;
         }
         el.removeAttribute(name);
       }
@@ -132,12 +135,15 @@ const WelcomeReview = (() => {
       if(index<0)missing++;
       else remaining.splice(index,1);
     }
-    const blocked=a.external||b.external;
+    // The current room can link pictures or use emoticons. That must not stop
+    // its owner from replacing it. Only the proposed welcome can be blocked.
+    const blocked=b.external;
     const note=$('review-note');
     note.textContent=[warning,missing?missing+' original image(s) changed or missing. Check the artwork and placement.':'',
+      a.external?'Linked images in the current room are hidden.':'',
       blocked?'Linked images are hidden. Keep the original and use a private file.':'',issue].filter(Boolean).join(' ');
     accept.textContent=action;
-    const images=new Set([...a.images,...b.images]);
+    const images=new Set(b.images);
     accept.disabled=!!issue||blocked||images.size>0;
     if(!issue&&!blocked&&images.size){
       // Only embedded data survived pane(). Never fetch an external source,

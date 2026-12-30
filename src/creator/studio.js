@@ -637,12 +637,13 @@
     if (selected.posterName) $('premiere-settings').textContent = 'Apply ' + selected.posterName + ' settings';
     persistState();
   }
-  function persistState() {
+  function persistState(acceptedId) {
     try {
-      const state = {selected:(savedSelection||selected).id,customPalettes,recentGlass,pickerMemory,
+      const state = {selected:acceptedId || (savedSelection||selected).id,customPalettes,recentGlass,pickerMemory,
         drafts:{...archivedDrafts,...drafts},defaults:{...archivedDefaults,...templateDefaults},
         roomTheme,personalPreset,showPanePreview:$('show-pane-preview').checked};
       for(const [id,prior] of untouched){
+        if(id===acceptedId)continue;
         if(prior)state.drafts[id]=prior;else delete state.drafts[id];
       }
       workspace.write(state,window.app,localStorage);
@@ -2277,7 +2278,11 @@
     $(key).setAttribute('aria-valuetext', label);
   }
 
+  let applyingCard = false;
   $('textShadow').onchange = event => {
+    // The 906 host dispatches a synthetic change during its Apply callback.
+    // Wait for the return value before committing an untouched card.
+    if (applyingCard) return;
     drafts[selected.id].textShadow = event.target.value;
     renderOutput(); save();
   };
@@ -4070,30 +4075,84 @@
     button.textContent='Apply to #'+roomName;
     button.disabled=$('copy').disabled;
   }
+  function roomStillCurrent(review) {
+    try {
+      const host = window.app;
+      if (review.host !== host || review.room !== roomName ||
+          review.version !== WelcomeReview.version() ||
+          review.original !== WelcomeReview.original.source?.() ||
+          WelcomeReview.original.stale?.()) return false;
+      // Older bridges only supply the opening welcome. Never downgrade a
+      // live review to that mode if the reader disappears or fails.
+      if (!review.live && typeof host.currentWelcome !== 'function') return true;
+      return typeof review.original === 'string' && host.currentWelcome() === review.original;
+    } catch {
+      return false;
+    }
+  }
+  function stopRoomApply() {
+    $('feedback').textContent = 'The room changed or its welcome could not be verified. Nothing was applied. Reopen the room and review it again.';
+    $('feedback').hidden = false;
+  }
   $('apply-room').onclick=()=>{
     if(gallery?.starting()||$('copy').disabled||$('apply-room').hidden)return;
-    // Choosing a card is deliberate even when its factory HTML happens to
-    // match the editor's initial sample. Compare against the supplied room.
+    // A resumed draft may already contain edits when the editor opens.
+    // Only fall back to that opening draft if no room HTML was supplied.
     const original=WelcomeReview.original.source?.();
-    if(roomCards && original!=null ? html===original : WelcomeReview.unchanged(html)){
+    if(typeof original === 'string' ? html===original : WelcomeReview.unchanged(html)){
       $('feedback').textContent='No changes to apply. The current room is unchanged.';
       $('feedback').hidden=false;return;
     }
-    if(saveState==='Session only'||WelcomeReview.original.stale?.()){
+    if(saveState==='Session only'){
       $('feedback').textContent='Use Save welcome or Copy HTML. Reopen the current room before replacing its welcome.';
       $('feedback').hidden=false;
       return;
     }
+    const review = {original, room:roomName, version:WelcomeReview.version(), host:window.app,
+      live:typeof window.app.currentWelcome === 'function' || !!WelcomeReview.original.stale};
+    if (!roomStillCurrent(review)) return stopRoomApply();
     const proposed=html;
     WelcomeReview.compare({before:original,after:proposed,action:$('apply-room').textContent,
       warning:'This replaces the entire welcome. If the room has changed, cancel and reopen it first. Save in Room Properties to publish.',
-      commit:()=>{if(html===proposed&&!$('copy').disabled&&!$('apply-room').hidden)applyToRoom();}});
+      commit:()=>{if(html===proposed&&!$('copy').disabled&&!$('apply-room').hidden)applyToRoom(review);}});
   };
-  function applyToRoom(){
+  function applyToRoom(review){
+    if (!roomStillCurrent(review)) return stopRoomApply();
+    const id = selected.id, fresh = untouched.has(id), proposed = html;
     let error;
-    try{error=String(window.app.applyWelcome(html)||'');}catch{error='Could not load this welcome into Room Properties.';}
-    if(!error){WelcomeReview.applied(html);gallery?.applied(html);}
-    $('feedback').textContent=error||'Loaded in Room Properties. Save there to publish.';
+    if (fresh) {
+      // Check storage with the previous draft still in place.
+      persistState();
+      if (saveState === 'Session only') {
+        $('feedback').textContent = 'Could not save the draft. Nothing was applied. Use Save welcome to keep this design.';
+        $('feedback').hidden = false;
+        return;
+      }
+    }
+    // Saving calls into the client. Recheck after that call, immediately
+    // before handing the replacement to Room Properties.
+    if (fresh && !roomStillCurrent(review)) return stopRoomApply();
+    applyingCard = fresh;
+    try { error = String(window.app.applyWelcome(proposed) || ''); }
+    catch { error = 'Could not load this welcome into Room Properties.'; }
+    finally { applyingCard = false; }
+    if (!error) {
+      if (fresh && selected.id === id && untouched.has(id) && html === proposed) {
+        const prior = untouched.get(id);
+        persistState(id);
+        if (saveState === 'Session only') {
+          error = 'Loaded in Room Properties, but the new draft could not be saved. Use Save welcome to keep this design.';
+        } else {
+          savedSelection = selected;
+          untouched.delete(id);
+          if (prior) histories.get(id).current = JSON.stringify(prior);
+          rememberEdit();
+        }
+      }
+      WelcomeReview.applied(proposed);
+      gallery?.applied(proposed);
+    }
+    $('feedback').textContent = error || 'Loaded in Room Properties. Save there to publish.';
     $('feedback').hidden=false;
   };
   window.ftBridgeReady=()=>{

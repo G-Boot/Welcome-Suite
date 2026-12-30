@@ -11,7 +11,11 @@ Welcome Scenes is an offline editor for Filetopia FX room welcomes. Choose from 
 3. Try a narrow preview and a longer greeting. Check the message size before copying.
 4. Choose **Copy HTML** and paste it into **Room Properties → Welcome Message → Edit HTML** in Filetopia FX. If you opened Scenes from Room Properties, review the result with **Apply**. Save the room to publish the change.
 
-Use the room welcome for illustrated messages. Direct chat can strip embedded images.
+Use the room welcome for illustrated messages. Direct chat can strip embedded images and text shadows.
+
+When you resume a draft, **Apply** compares it with the welcome supplied by Filetopia. If the client supports live checks and the welcome changes during review, reopen the room and review the changes again. Save unfinished work with **Save welcome…** before reopening.
+
+Choosing a fresh scene and applying it without edits keeps the previous draft until Room Properties accepts the welcome. After a successful Apply, **Undo** restores the previous local draft. It leaves Room Properties unchanged.
 
 ## Scene gallery
 

@@ -25,6 +25,7 @@ async function check(app, sample) {
       byId('body').dispatchEvent(new Event('input', {bubbles:true}));
       byId('apply-room').click();
       requireThat(byId('welcome-review').open && !window.current, 'Room review was skipped');
+      requireThat(byId('review-before').srcdoc.includes(':wave:') && !byId('review-before').srcdoc.includes('file:'), 'Emoticon text is missing');
       const accept = byId('review-accept');
       // Review enables Apply after the embedded artwork has decoded.
       for (let i = 0; accept.disabled && i < 100; i++) await new Promise(resolve => setTimeout(resolve, 25));
@@ -39,6 +40,58 @@ async function check(app, sample) {
     requireThat(window.current?.includes(text), 'Room export lost the greeting');
     requireThat(!window.current.includes('filetopia-welcome'), 'Editable data in the room export');
     requireThat(!window.ftReplacesOther('room', window.current), 'Applied design not recognised');
+    if (app === 'creator') {
+      const stored = () => JSON.parse(window.app.loadState()).workspaces.creator;
+      const id = stored().selected;
+      const previousDraft = JSON.stringify(stored().drafts[id]);
+      window.ftConfigure({room:'second', roomTheme:'fxPro'});
+      await window.ftOpenRoomWelcome('second', '');
+      document.querySelector('#gallery .template').click();
+      const confirmApply = async beforeConfirm => {
+        byId('apply-room').click();
+        const accept = byId('review-accept');
+        for (let i=0; accept.disabled && i<100; i++) await new Promise(resolve => setTimeout(resolve,25));
+        requireThat(byId('welcome-review').open && !accept.disabled, 'Fresh card review unavailable');
+        beforeConfirm?.();
+        accept.click();
+      };
+      let live = '', sent = false;
+      window.app.currentWelcome = () => live;
+      window.app.applyWelcome = () => { sent = true; return ''; };
+      await confirmApply(() => { live = 'Changed while reviewing'; });
+      requireThat(!sent && byId('feedback').textContent.includes('Nothing was applied'), 'Sent stale review');
+      requireThat(JSON.stringify(stored().drafts[id]) === previousDraft, 'Stale review replaced the draft');
+      live = '';
+      window.app.applyWelcome = () => 'Declined';
+      await confirmApply();
+      requireThat(byId('feedback').textContent === 'Declined', 'Refusal was not reported');
+      requireThat(JSON.stringify(stored().drafts[id]) === previousDraft, 'Refused Apply replaced the draft');
+      window.app.applyWelcome = () => '';
+      await confirmApply();
+      requireThat(JSON.stringify(stored().drafts[id]) !== previousDraft, 'Accepted card was not saved');
+      byId('undo-template').click();
+      requireThat(JSON.stringify(stored().drafts[id]) === previousDraft, 'Undo did not restore the draft');
+      // Resume an edited draft without touching another field. Even an
+      // empty string is a supplied room welcome, unlike a missing source.
+      window.ftConfigure({room:'third', roomTheme:'fxPro'});
+      await window.ftOpenRoomWelcome('third', '');
+      byId('resume-draft').click();
+      const resumed = byId('source').value;
+      requireThat(resumed.includes(text), 'Edited draft did not resume');
+      let count = 0;
+      window.app.applyWelcome = html => { count++; live = html; return ''; };
+      await confirmApply();
+      requireThat(count === 1 && live === resumed, 'Resumed edit did not apply');
+      byId('apply-room').click();
+      requireThat(!byId('welcome-review').open && count === 1 &&
+        byId('feedback').textContent.includes('No changes to apply'), 'Unchanged draft offered again');
+      delete window.app.currentWelcome;
+      window.ftConfigure({room:'legacy', roomTheme:'fxPro'});
+      byId('resume-draft').click();
+      byId('apply-room').click();
+      requireThat(!byId('welcome-review').open && count === 1 &&
+        byId('feedback').textContent.includes('No changes to apply'), 'Missing room source lost its fallback');
+    }
     document.body.dataset.check = 'passed';
   } catch (error) {
     document.body.dataset.check = 'failed: ' + error.message;
@@ -49,7 +102,8 @@ for (const [app, file] of Object.entries(outputs)) {
   test(app + ' opens and applies a welcome through the client host', t => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'welcome-browser-'));
     t.after(() => fs.rmSync(dir, {recursive:true, force:true}));
-    const sample = JSON.stringify(read('client/samples/plain.html')).replaceAll('<', '\\u003c');
+    // An emoticon and a linked picture in the current room must not disable Apply.
+    const sample = JSON.stringify(read('client/samples/plain.html') + '<img src="file:/emoticons/wave.gif" title=":wave:"><img src="https://example.invalid/a.png">').replaceAll('<', '\\u003c');
     const scripts = [read('client/try-in-browser.js'), read('client/welcome-host.js'),
       '(' + check.toString() + ')(' + JSON.stringify(app) + ',' + sample + ');'];
     const html = read('dist/' + file).replace(/<\/body>(?=\s*<\/html>\s*$)/i, () =>

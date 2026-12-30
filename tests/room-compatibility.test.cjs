@@ -1,0 +1,69 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const W = require('../src/creator/templates.js');
+const find = id => W.templates.find(t => t.id === id);
+const affected = ['cinema','clockwork','signal','ocean','express'];
+
+test('Room lettering and shadows survive without filtered text styles across all palettes', () => {
+  for (const id of affected) {
+    const t = find(id);
+    for (const key of Object.keys(W.palettes)) {
+      const draft = W.newDraft(t);
+      W.applyPalette(draft,key);
+      const before = JSON.stringify(draft);
+      for (const html of [W.generate(t,draft),W.generateChat(t,draft)]) {
+        const tags = html.match(/<(?:div|span|td|table)\b[^>]*>/g).join(' ');
+        assert.doesNotMatch(tags,/text-shadow:|letter-spacing:|text-transform:|font-variant:|TEXTSHADOWOFF/);
+        if (id === 'cinema') assert.ok(html.includes('SCREENING NOTES'));
+        if (id === 'clockwork') assert.ok(html.includes('>LOCKWORK</span>') && html.includes('>MPORIUM</span>'));
+        if (id !== 'cinema') assert.match(tags,/TEXTSHADOW(?:LIGHT|DARK)/);
+      }
+      assert.equal(JSON.stringify(draft),before);
+    }
+  }
+});
+
+test('Light, Dark and Off apply through translucent panels and preserve field overrides', () => {
+  for (const id of affected.filter(id => id !== 'signal')) {
+    const t = find(id);
+    for (const mode of ['off','light','dark']) {
+      const draft = {...W.newDraft(t),textShadow:mode};
+      const html = W.generate(t,draft);
+      const classes = new Set(html.match(/TEXTSHADOW[A-Z]+/g));
+      assert.deepEqual([...classes],mode === 'off' ? [] : ['TEXTSHADOW'+mode.toUpperCase()]);
+    }
+  }
+  const city=find('signal');
+  const html=W.generate(city,{...W.newDraft(city),headerShadow:'off',leftHeadingShadow:'light',leftShadow:'dark'});
+  assert.ok(!html.includes('TEXTSHADOWOFF') && !html.includes('text-shadow:'));
+  assert.ok(html.includes('<span class="TEXTSHADOWLIGHT">Welcome, $nick</span>'));
+  assert.ok(html.includes('<span class="TEXTSHADOWDARK">You’re tuned to $channel.'));
+});
+
+test('Custom casing, placeholders, escaped copy and joining scripts stay intact', () => {
+  for (const id of ['clockwork','cinema']) {
+    const t=find(id);
+    const draft={...W.newDraft(t),title:'MiXeD $nick',heading:'My $channel',body:'سلام'.repeat(35),footer:'<Hi> & bye'};
+    const html=W.generate(t,draft).replaceAll('\u200b','');
+    assert.ok(html.includes('MiXeD $nick') && html.includes('&lt;Hi&gt; &amp; bye'));
+    if (id==='cinema') assert.ok(html.includes('My $channel'));
+    assert.ok(W.generate(t,draft).includes(draft.body));
+  }
+});
+
+test('Film Society reserves room for CSS formatting during cleaning', () => {
+  const t=find('cinema'), draft=W.newDraft(t);
+  const size=W.measure(W.generate(t,draft));
+  assert.ok(size.cleaningReserve>0);
+  assert.match(W.issues(draft,{...size,bytes:60000-size.cleaningReserve+1},t),/60,000/);
+  assert.equal(W.issues(draft,{...size,bytes:60000-size.cleaningReserve},t),'');
+});
+
+test('Film Society gives scrolling ticket notes space while ordinary lists stay centred', () => {
+  const t=find('cinema'), d=W.newDraft(t);
+  const centred='display:table;max-width:100%;margin-left:auto;margin-right:auto';
+  assert.ok(W.generate(t,{...d,notes:'First reel'}).includes(centred));
+  for (const notes of ['$nick','$channel','I\n$nick\n$channel','مرحبا','N'.repeat(70)]) {
+    assert.ok(!W.generate(t,{...d,notes}).includes(centred),notes);
+  }
+});

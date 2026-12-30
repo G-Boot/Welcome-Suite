@@ -571,6 +571,11 @@ textarea {
   overflow: auto;
 }
 
+/* JavaFX WebView paints the scrollbars of what is behind a dialog over it. */
+body:has(dialog[open]) main :is(.output,#preview-stage,#glass-stage,#stained-stage,.screenprint-grid,#bbq-food) {
+  overflow: hidden !important;
+}
+
 #frame {
   display: block;
   width: 100%;
