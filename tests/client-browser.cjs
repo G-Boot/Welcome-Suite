@@ -166,6 +166,19 @@ async function check(app, sample) {
         const image = preview.contentDocument.querySelector('img');
         requireThat(image?.complete && source.includes(image.src), 'Autumn preview kept an earlier fox');
         requireThat(window.app.loadState() === state && byId('source').value === source, 'Preview recovery changed the draft');
+        // Rounded overflow clipping on the tall editor stalls native menu
+        // repaints in JavaFX. Only the Enchanted Forest panel needs relief.
+        const forest = () => document.querySelector('.template[aria-label^="Enchanted Forest,"]');
+        forest().click();
+        const editor = document.querySelector('.editor');
+        requireThat(getComputedStyle(editor).overflow === 'visible', 'Forest menus still use the slow rounded clip');
+        const caps = byId('enchanted-caps');
+        caps.value = 'iris';
+        caps.dispatchEvent(new Event('change', {bubbles:true}));
+        requireThat(caps.selectedOptions[0].textContent === 'Blue iris' &&
+          stored().drafts.enchanted.enchanted.caps === 'iris', 'Forest menu and draft disagree');
+        woods().click();
+        requireThat(getComputedStyle(editor).overflow === 'hidden', 'Forest clipping override leaked to Autumn Woods');
       }
     }
     document.body.dataset.check = 'passed';

@@ -23151,6 +23151,11 @@ function installScreenprint({draft,own,commit,showRange}) {
     $('lantern-settings').hidden = illustration !== 'lantern';
     if (illustration === 'lantern') lanternShow(draft);
     $('enchanted-settings').hidden = illustration !== 'enchanted';
+    // JavaFX can spend seconds clipping the tall editor to its rounded
+    // corners before painting a changed Forest menu label. Keep the border
+    // and release only this outer clip while those controls are shown.
+    if (navigator.userAgent.includes('JavaFX/'))
+      editor.style.overflow = illustration === 'enchanted' ? 'visible' : '';
     if (illustration === 'enchanted') showEnchanted(draft);
     $('postcard-settings').hidden = illustration !== 'postcard';
     $('postcard-correspondence').hidden = selected.id !== 'postcard';
