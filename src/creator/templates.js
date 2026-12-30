@@ -3971,22 +3971,22 @@ const Welcome = (() => {
       const rings=(colour,r,d)=>s(colour,r,both(d).replace(/M[-\d ]+/g,'$&v0'));
       const pupils=eyes?'M34-19M23 11':moth?'M29-10M23 12':'';
       const flecks={ulysses:'#ff993c',emerald:'#ff9238',peacock:'#ffcc4b',kite:darkEdge,
-        admiral:'#89dfff',orange:'#57604d',zebra:'#ff4b32',luna:'#bf4870'};
+        admiral:'#ffcf65',orange:'#57604d',zebra:'#ff4b32',luna:'#bf4870'};
       const vein=moth?'#447167':kind==='orange'?'#869d89':darkEdge;
       // The distant row needs a clear silhouette and colour bands at
       // thumbnail size. Keep species-defining eyes even on the smallest pair.
       const shell=pair(darkEdge,outline),band=pair(paint||base,field);
       const plate=shell+band+pair(kite?darkEdge:'#fffae1',marks);
-      // Warm velvet between the veins, a crescent of reflected sky
-      // and two blue flecks on the hindwing. Project both sides together.
+      // Deep red shadows and copper scales under the scarlet bands.
+      // The amber crescent and flecks follow the bank of each hindwing.
       const finishes=[];
       if (kind==='admiral' && middle) {
-        const copper=pair('#a56048','M4 0L16-17 35 0Q30 26 7 12');
-        const gold=pair('#d89956','M6-2L15-12 22-5M7 3L32 0 14 8');
-        const blue=pair('#72a2c9','M9 9Q22 14 34 4Q23 21 9 9'+
+        const shadow=pair('#681a18','M4 0L16-17 35 0Q30 26 7 12');
+        const copper=pair('#dc551b','M6-2L15-12 22-5M7 3L32 0 14 8');
+        const amber=pair('#ffb83c','M9 9Q22 14 34 4Q23 21 9 9'+
           (close?'':'M16 20Q18 16 20 20M23 20Q24 16 27 19'));
         const tips=pair('#fffae1',admiralTips+'M45-29Q49-31 48-27');
-        finishes.push(shell+copper+gold+band+blue+tips,shell+copper+band+tips);
+        finishes.push(shell+shadow+copper+band+amber+tips,shell+shadow+band+tips);
       }
       const body=plate+
         (middle?s(vein,kind==='monarch'?1.3:.8,both(veins))+

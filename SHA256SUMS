@@ -31,7 +31,7 @@ e1af5eddca5dc932d0d1a4b0d20d4a16342e88867efe536251693a2fcf730626  ./client/try-i
 cf12554e44a03886e711aae7c34e2f2b58a4ffde2a2eec92de5e2cbba39d66cb  ./client/welcome-host.js
 9ea98b966f8246fe499d956b321453412af62bc3f6077351e26c4db5165fbdca  ./dist/Welcome Creator FX
 fc375dee768c7356ba82a2b87180865100f92994ae49263786a50670610af802  ./dist/Welcome Designer FX
-5c9266db9b6443856684dc6b47cb64e111beb7a86db4f9e543eed9471c232f16  ./dist/index.html
+8b18f3d9738a82cbc70f5f186c1d7022e94dd3c0775556c98681ad56fbb27bfc  ./dist/index.html
 39f612d270491b8af67b5325e06b3ef6cf7fc09efed277b05ba4e75ebc6721e1  ./dist/welcome-designer.html
 5bf9198795db440eb7667f55d5730eb95dbe1b9f632b1733fcd109a6ae3c2b83  ./dist/welcome-fx.jar
 5a384f10fe8fe16b980f58e96f34f1730c443f438961146df31851949dcf0418  ./fx/README.md
@@ -59,7 +59,7 @@ a69a5a37e6a43b65fdea33eccb3ac4273f7cf3818577e499f8b96b1b161ffaa5  ./src/creator/
 16365520eb1bdc04f421ad36475030170ba57e15f8a9c40c23b8c038ec05e8a3  ./src/creator/stained.html
 3cd6787cf2c4321dec142d6b03f66b1b16665a01ad4d1b4ec7735e7f284aec1d  ./src/creator/studio.css
 48c769b2d409a20b372faebf202ba6eda2541820382336838b7d40e2ae41b8aa  ./src/creator/studio.js
-a29a377b184e4b9ded380ba5d710899390afdc9e7c5bf7cbdfbc479eaa02dec7  ./src/creator/templates.js
+4f3052484b7f05175f09c6dc29ea142272f90c3402f74a1ddd6af2889c0f9a2f  ./src/creator/templates.js
 9e882459cd2cc062d6236ad8c84553be987a425c6a371fff1fa457eeec7e32ef  ./src/creator/wallpaper.html
 e6a964ee275876b92563f44e7e4c8b321298ff0d55e0b45a31efa786712519d8  ./src/designer/blocks.html
 22d82f64a4a54e091ea303b69cc6c9135dda526b1e24f31d6f39c71206a5dff6  ./src/designer/canvas.html
