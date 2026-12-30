@@ -31,7 +31,7 @@ e1af5eddca5dc932d0d1a4b0d20d4a16342e88867efe536251693a2fcf730626  ./client/try-i
 cf12554e44a03886e711aae7c34e2f2b58a4ffde2a2eec92de5e2cbba39d66cb  ./client/welcome-host.js
 9ea98b966f8246fe499d956b321453412af62bc3f6077351e26c4db5165fbdca  ./dist/Welcome Creator FX
 fc375dee768c7356ba82a2b87180865100f92994ae49263786a50670610af802  ./dist/Welcome Designer FX
-7e5102c89c58b65a03bf845b1ae31952ae95bfa5783de0b7735b4a35acc51dc9  ./dist/index.html
+92ffad05f8fa2f8b04f7a08103a683f716f5946ed8c6430554d5e6a28e7474a2  ./dist/index.html
 39f612d270491b8af67b5325e06b3ef6cf7fc09efed277b05ba4e75ebc6721e1  ./dist/welcome-designer.html
 5bf9198795db440eb7667f55d5730eb95dbe1b9f632b1733fcd109a6ae3c2b83  ./dist/welcome-fx.jar
 5a384f10fe8fe16b980f58e96f34f1730c443f438961146df31851949dcf0418  ./fx/README.md
@@ -59,7 +59,7 @@ a69a5a37e6a43b65fdea33eccb3ac4273f7cf3818577e499f8b96b1b161ffaa5  ./src/creator/
 16365520eb1bdc04f421ad36475030170ba57e15f8a9c40c23b8c038ec05e8a3  ./src/creator/stained.html
 3cd6787cf2c4321dec142d6b03f66b1b16665a01ad4d1b4ec7735e7f284aec1d  ./src/creator/studio.css
 2074fcc726fae78bd4b186285a072e12603a2eee021e653fab86fbb022ce3ce3  ./src/creator/studio.js
-6371e40831b6298122085f533b8f3a8404da09119fa589f5f89da5c8e05decc3  ./src/creator/templates.js
+9222df25144fd28170963d088428671ce81c0e112edfe91ca415d4ef596d152c  ./src/creator/templates.js
 9e882459cd2cc062d6236ad8c84553be987a425c6a371fff1fa457eeec7e32ef  ./src/creator/wallpaper.html
 e6a964ee275876b92563f44e7e4c8b321298ff0d55e0b45a31efa786712519d8  ./src/designer/blocks.html
 22d82f64a4a54e091ea303b69cc6c9135dda526b1e24f31d6f39c71206a5dff6  ./src/designer/canvas.html
@@ -90,7 +90,7 @@ a23882ce7644602cce125beea5015e956f26de1bee5d0b1b0a271351160f8194  ./src/shared/t
 5d1918a0fa73ef280dce5a842aeb80c3065ed9c4f665162f21d749c12f5ea9f9  ./tests/designer.test.cjs
 9c4ab57e93d964b47fcc90eba115fc78bc8a8cbf9121caf17c0808a7b58ce6fc  ./tests/exchange.test.cjs
 45037c192b042fe7344f64654f1d32edb8006b0e4d318f8ccb7cb1855531d566  ./tests/optional-artwork.test.cjs
-36d2dc755ab8bb6fda6f653b546126362d5fd87962ee19d7a012fc72c0be3247  ./tests/room-compatibility.test.cjs
+b0f5be32edcf188394c14eb1837233bbacc9e740169eb13fcb171a84eb280361  ./tests/room-compatibility.test.cjs
 1f382b33dcaeaab49ce407093f4b7be708cd6501a57d040e29e92a3f04ccd61a  ./tests/workspaces.test.cjs
 efd2c2748bd63d3d7f760c75eb922a3167d5de8e6829406c735dd54bdf760304  ./tools/check-fx.sh
 c230395a0fe945f633989933464a3fd6089d79b1dd0c65d41c67fce7843bc267  ./tools/checksums.cjs

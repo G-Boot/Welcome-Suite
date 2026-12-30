@@ -67,3 +67,18 @@ test('Film Society gives scrolling ticket notes space while ordinary lists stay 
     assert.ok(!W.generate(t,{...d,notes}).includes(centred),notes);
   }
 });
+
+test('City Lights with Stained Glass grows beyond the room ratio when panes wrap', () => {
+  const city = find('signal');
+  for (const key of ['kingfisher','peacock']) {
+    const draft = {...W.newDraft(city),backgroundArtwork:'stained',backgroundTransparency:0,
+      stained:W.stainedPreset(key),wallpaperRatio:'21:9',body:'Welcome, $nick! '.repeat(20)};
+    const room = W.generate(city,draft);
+    // The spacer sets a minimum height. The panes must participate in the same row.
+    const frame = room.slice(0,room.indexOf('Welcome,'));
+    assert.ok(frame.includes('padding-bottom:42.857143%">&nbsp;</td>'));
+    assert.ok(frame.includes('right:100%;width:200%'));
+    assert.ok(!room.includes('padding-bottom:92px'));
+    assert.ok(!W.generateChat(city,draft).includes('right:100%;width:200%'));
+  }
+});

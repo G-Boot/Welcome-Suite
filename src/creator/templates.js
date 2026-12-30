@@ -1358,7 +1358,9 @@ const Welcome = (() => {
     const {css, imageLayer, active, tint} = wallpaper(template, draft);
     // On narrow displays let the picture follow the greeting past the
     // minimum height. Fixed, absolutely positioned copy can overrun it.
-    const city = template.id === 'signal' && draft.backgroundArtwork === 'city' && !imageLayer && !css;
+    const harbour = draft.backgroundArtwork === 'city';
+    const stainedRoom = !forChat && !active && draft.backgroundArtwork === 'stained';
+    const city = template.id === 'signal' && !imageLayer && !css && (harbour || stainedRoom);
     const cityRoom = city && !forChat;
     if (!forChat && !cityRoom) surface += ';padding-bottom:' + ratioPadding + '%';
     surface += css;
@@ -1425,7 +1427,7 @@ const Welcome = (() => {
         const names = (heading && hasName(title)) || (text && hasName(body));
         content = cityField(div('padding:' + padding + 'px',words),names ? Math.max(0,16 - padding) : 0);
         // Keep the scrollbar beside the copy, clear of the harbour below it.
-        if (cityRoom && illustration && (!stacked || draft.rightVisible === false)) {
+        if (cityRoom && harbour && illustration && (!stacked || draft.rightVisible === false)) {
           content = div('padding-bottom:92px',content);
         }
       }
