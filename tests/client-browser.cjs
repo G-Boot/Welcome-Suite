@@ -296,6 +296,36 @@ async function check(app, sample) {
       setControl('screenprint-inks', 'carbon');
       requireThat(!byId('screenprint-copy-hint').offsetWidth && byId('screenprint-cool').offsetWidth &&
         !byId('screenprint-cool').disabled, 'Screenprint left a caption hint or hid the active ink');
+      const print = design => document.querySelector('#screenprint-studies [data-print="' + design + '"]').click();
+      const cool = byId('screenprint-cool');
+      function checkCool(visible) {
+        requireThat(Boolean(cool.offsetWidth) === visible && Boolean(cool.labels[0].offsetWidth) === visible &&
+          cool.disabled === !visible, 'Unexpected Big Talk cool ink visibility');
+      }
+      setControl('screenprint-inks', 'house');
+      setControl('screenprint-cool', '#112266');
+      print('pop');
+      checkCool(false);
+      for (const inks of ['carbon', 'press']) {
+        setControl('screenprint-inks', inks);
+        checkCool(true);
+      }
+      setControl('screenprint-inks', 'house');
+      setControl('screenprint-lettering', 'transfer');
+      checkCool(false);
+      setControl('screenprint-name', 'CLUB');
+      checkCool(true);
+      setControl('screenprint-lettering', 'bloom');
+      checkCool(true);
+      setControl('screenprint-placement', 'inside');
+      checkCool(false);
+      setControl('screenprint-placement', 'below');
+      checkCool(true);
+      setControl('screenprint-ornaments', false);
+      checkCool(false);
+      print('surf');
+      checkCool(true);
+      requireThat(cool.value === '#112266', 'Switching prints lost the custom cool ink');
     }
     document.body.dataset.check = 'passed';
   } catch (error) {

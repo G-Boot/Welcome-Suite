@@ -31,7 +31,7 @@ In **Autumn Woods**, choose **Open clearing** to hide the fox and its Coat and S
 
 **Butterfly Vale** hides wing colour and rotation without a centrepiece, and butterfly type without flying butterflies. **Lantern Festival** hides density when floating lanterns are off. **Aurora Skies** hides the colour menu when the northern lights are off. Each control remembers its value when hidden.
 
-**Postcards** offers the Amalfi Coast, Santorini, Mount Fuji, the Moon and Palm Cove. **Screenprint** hides the caption field when **Show caption** is off and the warm swatch when **One ink** is selected. Your caption and warm colour return when you switch back. **Backyard BBQ** lets you choose a setting and build a plate.
+**Postcards** offers the Amalfi Coast, Santorini, Mount Fuji, the Moon and Palm Cove. **Screenprint** hides the caption field when **Show caption** is off and the warm swatch when **One ink** is selected. Your caption and warm colour return when you switch back. **Big Talk** shows **Cool ink** only when the ink set or drawn lettering uses it. Hiding the swatch keeps your colour. **Backyard BBQ** lets you choose a setting and build a plate.
 
 ## Keep an editable copy
 

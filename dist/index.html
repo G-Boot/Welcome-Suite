@@ -3969,6 +3969,7 @@ dialog::backdrop {
 <p>Start with <b>Last Light</b> in the Paper palette. Move through the seven prints with the arrow keys, Home or End. Scroll down for more cards, or turn off <b>Overlap prints</b> to line them up. The outlined cards stay in the picker. The welcome contains only the print and your wording. The picture and greeting share a 4:3 minimum frame. Extra lines make the welcome taller.</p>
 <p>Leave <b>Channel lettering</b> empty to let Filetopia supply the room name. The preview shows The Lounge. Type a short fixed name such as <b>Ink &amp; Co</b> for drawn capitals. The drawing accepts up to 18 A–Z letters, numbers, single spaces and the punctuation shown under the caption. Longer names, other scripts and $channel or $nick stay in room text. Choose <b>Room text</b> to keep mixed case. <b>Use live name</b> clears the fixed name.</p>
 <p>Set <b>Name position</b> to <b>In the design</b> to fit a short name into the picture. Live and long names have a matching panel above it. You can also position the name above or below the print. Try <b>Rainbow transfer</b> for a blend across a whole word. Choose <b>High Octane</b> and <b>One-ink arch</b> for tall letters around the coupe. Switch on <b>Wild driver</b> to give it a lizard at the wheel. Turn off <b>Show caption</b> to hide the caption and its field without clearing your text. Tiger League and Night Bloom can show a year. Try <b>Two inks</b>, a different keyline or a worn finish. <b>One ink</b> hides the warm swatch and uses <b>Cool ink</b>. Switching back restores your warm colour. <b>Auto inks</b> clears the two custom swatches. <b>Mirror scene</b> keeps the words facing forward.</p>
+<p>In <b>Big Talk</b>, <b>Cool ink</b> appears for <b>One ink</b> and <b>Two inks</b>. With other ink sets, it appears for short names drawn in <b>Rainbow transfer</b> or for the ornaments on <b>Bubble letters</b> above or below the print. Your colour returns with the swatch.</p>
 <p><b>Reset print</b> restores the design controls and keeps your name, caption, year, greeting and layout. Use <b>Save as default</b> to change the gallery card. On another template’s background, only drawn names appear in the illustration. Put a live name in a text field there.</p>
 <p>Room HTML contains the complete welcome. The SVG alone only includes a name when it is drawn. Direct chat can strip embedded images, so the chat sample keeps the name in text.</p>
 <h3>Stained Glass</h3>
@@ -19899,6 +19900,12 @@ function installScreenprint({draft,own,commit,showRange}) {
     const warm=get('hot');
     warm.disabled=warm.hidden=s.inks==='carbon';
     warm.labels[0].hidden=warm.hidden;
+    // Big Talk uses the cool swatch for the key ink or drawn lettering only.
+    const cool=get('cool');
+    const coolLettering=proof.drawn && (proof.lettering==='transfer' ||
+      (proof.lettering==='bloom' && s.ornaments && s.placement!=='inside'));
+    cool.disabled=cool.hidden=s.design==='pop' && s.inks!=='carbon' && s.inks!=='press' && !coolLettering;
+    cool.labels[0].hidden=cool.hidden;
     get('year-field').hidden=!(s.design==='gig'||s.design==='club' && s.scene!=='spot');
     get('caption-field').style.gridColumn=get('year-field').hidden?'1 / -1':'';
     get('caption').placeholder=Welcome.screenprintProof({design:s.design}).caption;

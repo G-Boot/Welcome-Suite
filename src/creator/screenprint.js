@@ -202,6 +202,12 @@ function installScreenprint({draft,own,commit,showRange}) {
     const warm=get('hot');
     warm.disabled=warm.hidden=s.inks==='carbon';
     warm.labels[0].hidden=warm.hidden;
+    // Big Talk uses the cool swatch for the key ink or drawn lettering only.
+    const cool=get('cool');
+    const coolLettering=proof.drawn && (proof.lettering==='transfer' ||
+      (proof.lettering==='bloom' && s.ornaments && s.placement!=='inside'));
+    cool.disabled=cool.hidden=s.design==='pop' && s.inks!=='carbon' && s.inks!=='press' && !coolLettering;
+    cool.labels[0].hidden=cool.hidden;
     get('year-field').hidden=!(s.design==='gig'||s.design==='club' && s.scene!=='spot');
     get('caption-field').style.gridColumn=get('year-field').hidden?'1 / -1':'';
     get('caption').placeholder=Welcome.screenprintProof({design:s.design}).caption;
