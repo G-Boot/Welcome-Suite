@@ -289,6 +289,13 @@ async function check(app, sample) {
       checkDependent('lantern-floats', true, false, 'lantern-density', 'few');
       openScene('Aurora Skies');
       checkDependent('aurora-intensity', 'bright', 'off', 'aurora-colour', 'violet');
+      openScene('Screenprint');
+      checkDependent('screenprint-showCaption', true, false, 'screenprint-caption', 'HELLO');
+      checkDependent('screenprint-inks', 'house', 'carbon', 'screenprint-hot', '#113399');
+      setControl('screenprint-showCaption', false);
+      setControl('screenprint-inks', 'carbon');
+      requireThat(!byId('screenprint-copy-hint').offsetWidth && byId('screenprint-cool').offsetWidth &&
+        !byId('screenprint-cool').disabled, 'Screenprint left a caption hint or hid the active ink');
     }
     document.body.dataset.check = 'passed';
   } catch (error) {

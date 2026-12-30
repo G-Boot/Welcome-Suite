@@ -150,6 +150,7 @@ function installScreenprint({draft,own,commit,showRange}) {
       const value=input.type==='checkbox'?input.checked:input.type==='range'?input.valueAsNumber:input.value;
       if(input.pattern && !(new RegExp('^(?:'+input.pattern+')$')).test(value)){
         input.value=read()[key];
+        help.hidden=false;
         help.textContent=key==='year'?'Use up to four digits.':copyHelp+' Your last caption is unchanged.';
         return;
       }
@@ -198,11 +199,15 @@ function installScreenprint({draft,own,commit,showRange}) {
       if(input.name==='hot'||input.name==='cool')input.style.backgroundColor=value;
     }
     get('driver-field').hidden=s.design!=='motor';
-    get('hot').disabled=s.inks==='carbon';
+    const warm=get('hot');
+    warm.disabled=warm.hidden=s.inks==='carbon';
+    warm.labels[0].hidden=warm.hidden;
     get('year-field').hidden=!(s.design==='gig'||s.design==='club' && s.scene!=='spot');
     get('caption-field').style.gridColumn=get('year-field').hidden?'1 / -1':'';
     get('caption').placeholder=Welcome.screenprintProof({design:s.design}).caption;
-    get('caption').disabled=!s.showCaption;
+    get('caption').disabled=get('caption-field').hidden=!s.showCaption;
+    help.hidden=!s.showCaption;
+    get('year-field').style.gridColumn=s.showCaption?'':'1 / -1';
     get('auto').disabled=!(s.hot||s.cool);
     get('live').hidden=!own();
     get('live').disabled=!s.name;
