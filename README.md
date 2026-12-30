@@ -29,7 +29,11 @@ Choosing a fresh scene and applying it without edits keeps the previous draft un
 
 In **Autumn Woods**, choose **Open clearing** to hide the fox and its Coat and Scarf menus. **Curled up** keeps Coat available. Choose a seated pose to restore both menus with their previous selections.
 
-**Butterfly Vale** hides wing colour and rotation without a centrepiece, and butterfly type without flying butterflies. **Lantern Festival** hides density when floating lanterns are off. **Aurora Skies** hides the colour menu when the northern lights are off. Each control remembers its value when hidden.
+In **Butterfly Vale**, open **Image settings → Flying visitors**. Choose a number of butterflies or **Say Hello to My Little Friends** to show as many as will fit as you edit. **Butterfly size**, **Bee size**, **Hummingbird size** and **Firefly size** start at 100%. Try a single Red admiral at 200% for a close-up. At higher counts or with a centrepiece, visitors can move or stay smaller to leave room for each other.
+
+**Shuffle Visitors** changes the sizes and positions of the visitors you have turned on. It keeps your choice of butterflies, their requested number, the other visitor switches, centrepiece and scenery. **Shuffle Valley** also changes the scenery and visitor selection. Use **Undo** to return to a favourite arrangement. Drafts, saved defaults and editable welcome files remember the sizes and positions. Earlier designs keep their original appearance.
+
+Butterfly Vale hides wing colour and rotation without a centrepiece, and butterfly type and size without flying butterflies. The other sizes appear with their visitors. **Lantern Festival** hides density when floating lanterns are off. **Aurora Skies** hides the colour menu when the northern lights are off. Each control remembers its value when hidden.
 
 **Postcards** offers the Amalfi Coast, Santorini, Mount Fuji, the Moon and Palm Cove. **Screenprint** hides the caption field when **Show caption** is off and the warm swatch when **One ink** is selected. Your caption and warm colour return when you switch back. **Big Talk** shows **Cool ink** only when the ink set or drawn lettering uses it. Hiding the swatch keeps your colour. **Backyard BBQ** lets you choose a setting and build a plate.
 

@@ -585,13 +585,30 @@
                 </div>
               </div>
               <small id="butterfly-count" class="color-hint" aria-live="polite"></small>
+              <div class="pane-range">
+                <label for="butterfly-flight-size">Butterfly size <output for="butterfly-flight-size"></output></label>
+                <input id="butterfly-flight-size" type="range" name="flightSize" min="100" max="200" step="5" data-unit="%">
+              </div>
               <div class="pane-visibility">
                 <label><input type="checkbox" id="butterfly-bees" name="bees"> Bees</label>
                 <label><input type="checkbox" id="butterfly-bird" name="bird"> Hummingbird</label>
                 <label><input type="checkbox" id="butterfly-fireflies" name="fireflies"> Fireflies</label>
               </div>
+              <div class="pane-range">
+                <label for="butterfly-bee-size">Bee size <output for="butterfly-bee-size"></output></label>
+                <input id="butterfly-bee-size" type="range" name="beeSize" min="100" max="200" step="5" data-unit="%">
+              </div>
+              <div class="pane-range">
+                <label for="butterfly-bird-size">Hummingbird size <output for="butterfly-bird-size"></output></label>
+                <input id="butterfly-bird-size" type="range" name="birdSize" min="100" max="200" step="5" data-unit="%">
+              </div>
+              <div class="pane-range">
+                <label for="butterfly-firefly-size">Firefly size <output for="butterfly-firefly-size"></output></label>
+                <input id="butterfly-firefly-size" type="range" name="fireflySize" min="100" max="200" step="5" data-unit="%">
+              </div>
+              <small id="butterfly-size-hint" class="color-hint">Crowded flights use smaller visitors where needed to keep wings clear.</small>
               <div class="palette-actions">
-                <button type="button" id="randomise-butterfly">Randomise positions</button>
+                <button type="button" id="randomise-butterfly">Shuffle Visitors</button>
                 <button type="button" id="quiet-butterfly">Clear visitors</button>
               </div>
             </fieldset>
@@ -599,7 +616,7 @@
               <label><input type="checkbox" id="butterfly-pollen" name="pollen"> Sparkling pollen</label>
             </div>
             <div class="palette-actions">
-              <button type="button" id="shuffle-butterfly">Shuffle valley</button>
+              <button type="button" id="shuffle-butterfly">Shuffle Valley</button>
               <button type="button" id="reset-butterfly">Reset Butterfly Vale</button>
             </div>
           </section>

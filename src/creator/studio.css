@@ -1497,6 +1497,10 @@ dialog::backdrop {
 #butterfly-settings .pane-range label { font-weight: 600; }
 #butterfly-settings .wallpaper-dimensions { align-items: end; }
 #butterfly-visitors .wallpaper-dimensions { margin-top: 0; }
+#butterfly-visitors .field { grid-column: 1 / -1; }
+@media (max-width: 390px) {
+  #butterfly-flight { font-size: .875rem; }
+}
 #butterfly-visitors .pane-visibility { margin: 10px 0 0; }
 #butterfly-visitors .palette-actions { margin-top: 10px; }
 #autumn-visitors .pane-visibility, #garden-visitors .pane-visibility { margin: 0; }

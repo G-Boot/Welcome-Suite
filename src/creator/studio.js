@@ -1975,11 +1975,15 @@
     'butterfly-valley':'Look across waterfalls, a still lake or a meadow.',
     'butterfly-left':'Plant the left bank with wildflowers or leave it green.',
     'butterfly-right':'Plant the right bank independently of the left.',
-    'butterfly-flight':'Choose a number that fits this welcome or use As many as fit to adjust the count as you edit.',
+    'butterfly-flight':'Choose a number or pick Say Hello to My Little Friends to show as many butterflies as your scene and message allow.',
     'butterfly-visitor-type':'Choose one species for all the smaller visitors or try a mixture.',
-    'randomise-butterfly':'Spread the smaller butterflies out in new positions. Keep the same types, count and scenery.',
+    'butterfly-flight-size':'Bring the flying butterflies closer. The centrepiece stays the same size.',
+    'butterfly-bee-size':'Bring both bees closer to the foreground.',
+    'butterfly-bird-size':'Bring the hummingbird closer. A centrepiece leaves less room for its wings.',
+    'butterfly-firefly-size':'Enlarge the fireflies and their golden glow together.',
+    'randomise-butterfly':'Try new positions and sizes for the visitors you have turned on. Keep your butterfly type, number and scenery.',
     'butterfly-bees':'Add two striped bees over the flowers.',
-    'butterfly-bird':'Show a hummingbird above the right bank.',
+    'butterfly-bird':'Show a hummingbird over the flowers.',
     'butterfly-fireflies':'Light up the banks with golden fireflies.',
     'butterfly-pollen':'Scatter light and pollen through the air.',
     'quiet-butterfly':'Keep the centrepiece and remove all the smaller visitors.',
@@ -3107,18 +3111,28 @@
     showSceneField('butterfly-colour', settings.species !== 'none');
     showSceneField('butterfly-rotation', settings.species !== 'none');
     showSceneField('butterfly-visitor-type', settings.flight !== 'solo');
+    showSceneField('butterfly-flight-size', settings.flight !== 'solo');
+    showSceneField('butterfly-bee-size', settings.bees);
+    showSceneField('butterfly-bird-size', settings.bird);
+    showSceneField('butterfly-firefly-size', settings.fireflies);
+    // Older drafts omit the original sizes. Show them without editing the draft.
+    for (const input of $('butterfly-visitors').querySelectorAll('input[type="range"]')) {
+      settings[input.name] ??= 100;
+    }
   });
   function showFlightSize({count,capacity}) {
     const select = $('butterfly-flight');
     const hint = $('butterfly-count');
-    const {flight} = Welcome.butterflySettings(drafts[selected.id].butterfly);
+    const {flight,bees,bird,fireflies} = Welcome.butterflySettings(drafts[selected.id].butterfly);
     const {options,value} = Welcome.butterflyFlightMenu(flight,capacity);
     if (select.options.length !== options.length) {
       select.replaceChildren(...options.map(([key,label]) => new Option(label,key)));
     }
     select.value = value;
     select.disabled = capacity === undefined;
-    $('randomise-butterfly').disabled = !count;
+    const visible = capacity !== undefined && (count || bees || bird || fireflies);
+    $('randomise-butterfly').disabled = !visible;
+    $('butterfly-size-hint').hidden = !visible;
     hint.hidden = capacity === undefined;
     if (hint.hidden) return;
     const wanted = Welcome.flightCounts[flight];

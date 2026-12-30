@@ -3274,7 +3274,7 @@ const Welcome = (() => {
     species:{none:'No centrepiece',...wingTypes},
     colour:{natural:'Natural colours',opal:'Opal',rose:'Rose quartz',gold:'Amber',violet:'Amethyst',jade:'Jade',palette:'Palette accent'},
     visitors:{mixed:'Mixed butterflies',cool:'Blue & green mix',warm:'Sunset mix',moon:'Moonlight mix',...wingTypes},
-    flight:{solo:'None',max:'As many as fit',...Object.fromEntries(Object.entries(flightCounts).slice(1)
+    flight:{solo:'None',max:'Say Hello to My Little Friends',...Object.fromEntries(Object.entries(flightCounts).slice(1)
       .map(([key,n])=>[key,n===1?'1 butterfly':n+' butterflies']))},
     light:{sunrise:'Sunrise',day:'Summer day',sunset:'Sunset',night:'Moonlight',aurora:'Northern lights'},
     valley:{falls:'Twin falls',lake:'Mountain lake',meadow:'Rolling meadow'},
@@ -3290,17 +3290,26 @@ const Welcome = (() => {
     return {options,value};
   }
 
+  const visitorSizes = {flightSize:'flight',beeSize:'bees',birdSize:'bird',fireflySize:'fireflies'};
+  const visitorActive = (scene,key) => key==='flight' ? scene.flight!=='solo' : scene[key];
+
   function butterflySettings(design) {
     function choice(key,fallback,options=key) {
       const value=design?.[key];
       return typeof value==='string' && Object.hasOwn(butterflyOptions[options],value) ? value : fallback;
     }
     const placement=bounded(design?.placement,1,2147483646,0);
+    const sizes={};
+    for (const key of Object.keys(visitorSizes)) {
+      const value=bounded(design?.[key],100,200,100);
+      if (value>100 && value%5===0) sizes[key]=value;
+    }
     return {
       species:choice('species','none'), colour:choice('colour','natural'),
       rotation:bounded(design?.rotation,-180,180,0),
       flight:choice('flight','drift'), visitors:choice('visitors','mixed'),
       ...(placement?{placement}:{}),
+      ...(placement && design?.visitorLayout===2?{visitorLayout:2}:{}), ...sizes,
       light:choice('light','sunrise'), valley:choice('valley','falls'),
       left:choice('left','cosmos','flowers'), right:choice('right','bells','flowers'),
       bees:design?.bees===true, bird:design?.bird===true, fireflies:design?.fireflies===true,
@@ -3308,11 +3317,21 @@ const Welcome = (() => {
     };
   }
 
-  function randomiseButterflies(design) {
+  function randomiseButterflies(design,random=Math.random) {
     const scene=butterflySettings(design);
-    const seed=1+Math.floor(Math.random()*2147483646);
+    const active=Object.keys(visitorSizes).filter(key=>visitorActive(scene,visitorSizes[key]));
+    if (!active.length) return scene;
+    const seed=1+Math.floor(random()*2147483646);
     scene.placement=seed===scene.placement?seed%2147483646+1:seed;
-    return scene;
+    scene.visitorLayout=2;
+    // On a narrow bank 115% and 120% can round to the same hummingbird.
+    // A 15-point jump changes even an eight-unit visitor by a whole unit.
+    const steps=Array.from({length:19},(_,i)=>110+i*5);
+    for (const key of active) {
+      const choices=steps.filter(size=>Math.abs(size-(scene[key]||100))>=15);
+      scene[key]=choices[Math.floor(random()*choices.length)];
+    }
+    return butterflySettings(scene);
   }
 
   // Place the wings on a reference picture 100 units wide. At any aspect ratio
@@ -3397,6 +3416,106 @@ const Welcome = (() => {
       circles.push([left+w/2,top+h/2,w/2]);
       return box;
     };
+  }
+
+  const fireflyAnchors=[[4,61],[25,72],[34,89],[46,78],[62,69],[76,64],[82,39],[94,64]];
+
+  function flyingVisitors(b,positions) {
+    const centre=b.species!=='none', shuffled=!!b.placement;
+    let seed=b.placement||1;
+    const random=()=> (seed=seed*48271%2147483647)/2147483647;
+    const size=(span,key,limit=2*span)=>span+Math.round((limit-span)*((b[key]||100)-100)/100);
+    const boxes=centre?[[18,3,82,79]]:[];
+    const layout={wings:[]};
+    if (b.bird) {
+      // With a centrepiece, tuck the bill below its bottom corner. Only
+      // the raised wing extends above that line, outside the side edge.
+      const w=size(19,'birdSize',centre?29:38);
+      const h=Math.floor(w*114/162/.68);
+      const flip=shuffled && random()<.5;
+      const inset=shuffled && !centre?1+Math.floor(random()*9):1;
+      const x=flip?inset:100-w-inset;
+      const anchor=shuffled?37+random()*32:48.5;
+      const y=centre?99-h:Math.max(flip?34:1,Math.round(anchor-h/2));
+      layout.bird=[x,y,w,h,flip];
+      boxes.push([x,y,x+w,y+h]);
+    }
+
+    // Measure clearance at 100 x 68. When the frame gets taller the
+    // viewports stay width-limited. When it gets shorter they shrink at
+    // least as fast as the vertical separation between their centres.
+    // Keep small, mutually clear landing spots in reserve so that a close
+    // visitor cannot displace any of the requested flight.
+    const sites=[], reserve=[];
+    let remaining=positions.length+(b.bees?2:0)+(b.fireflies?8:0);
+    // The smallest viewport is 3 x 4. Its exact centre falls on a
+    // half-column. At 4 x 6 spacing no two reserved sites can collide.
+    for (let col=3;col<=97;col+=2) for (let y=4;y<=96;y+=2) {
+      const reserved=col%4===3 && y%6===4;
+      const x=reserved?col+.5:col;
+      let free=Math.min(x,100-x,.68*y,.68*(99-y));
+      for (const [l,t,r,a] of boxes) {
+        const dx=Math.max(l-x,x-r,0),dy=.68*Math.max(t-y,y-a,0);
+        free=Math.min(free,Math.sqrt(dx*dx+dy*dy));
+      }
+      free=Math.min(free,Math.sqrt((x-14)**2+(.68*(y-22.5))**2)-6.4);
+      if (free<2.45) continue;
+      const site={x,y,free};
+      sites.push(site);
+      if (reserved) reserve.push(site);
+    }
+
+    function place(span,x,y,aspect=1) {
+      remaining--;
+      // Half-unit rounding of the top-left corner shifts the centre at
+      // most 0.61 units. Allow 0.95 to leave space between silhouettes.
+      for (;;) {
+        let pick,score=-Infinity;
+        for (const site of span===3?reserve:sites) {
+          if (site.free<2.45) continue;
+          const w=Math.min(span,Math.floor(2*(site.free-.95)));
+          const distance=Math.sqrt((site.x-x)**2+(.68*(site.y-y))**2);
+          const merit=w-distance*.16+Math.min(1.5,(site.free-w/2)*.45);
+          if (merit>score) {
+            score=merit;
+            const h=Math.floor(w*aspect/.68);
+            pick=[Math.round(site.x-w/2),Math.round(site.y-h/2),w,h];
+          }
+        }
+        const [left,top,w,h]=pick;
+        const cx=left+w/2,cy=top+h/2,r=w/2;
+        const distance2=site=>(site.x-cx)**2+(.68*(site.y-cy))**2;
+        let spare=0;
+        for (const site of reserve) {
+          if (site.free>=2.45 && distance2(site)>=(r+2.45)**2) spare++;
+        }
+        if (spare<remaining && span>3) {
+          span=Math.max(3,w-2);
+          continue;
+        }
+        for (const site of sites) {
+          site.free=Math.min(site.free,Math.sqrt(distance2(site))-r);
+        }
+        return pick;
+      }
+    }
+    if (b.bees) {
+      const w=size(8,'beeSize');
+      layout.bees=[[13,62],[58,88]].map(([x,y],i)=>place(w,
+        shuffled?(i?51:6)+random()*36:x,shuffled?57+random()*31:y,80/88));
+    }
+    // Give the foreground wings first choice. Let the lights settle in
+    // the gaps before adding distant visitors. Consume no random numbers
+    // while looking for space, so editing a size keeps the same targets.
+    const wing=([x,y,w])=>place(size(w,'flightSize',positions.length===1?2*w:Math.min(2*w,52)),
+      shuffled?8+random()*84:x,shuffled?10+random()*70:y);
+    layout.wings=positions.slice(0,4).map(wing);
+    if (b.fireflies) {
+      layout.fire=fireflyAnchors.map(([x,y])=>place(size(8,'fireflySize'),
+        shuffled?4+random()*92:x,shuffled?33+random()*56:y));
+    }
+    layout.wings.push(...positions.slice(4).map(wing));
+    return layout;
   }
 
   function shuffleButterflies() {
@@ -4003,37 +4122,60 @@ const Welcome = (() => {
             s(darkEdge,.8,'M0 0l-6 6-2 9M2 1l6 5 3 7'):''):
         p(darkEdge,'M0-8Q6-3 0 18Q-6-3 0-8'));
       const h=!hero&&i<7?Math.min(2*w,2*y,200-2*y):Math.floor(w/(hero ? .8 : .68));
-      const wings=pose('rotate('+angle+')',body);
-      const at=(left,top,width,height)=>'<svg x="'+left+'%" y="'+top+'%" width="'+width+'%" height="'+height+
-        '%" viewBox="-72 -72 144 144">'+wings+'</svg>';
-      const image=at(x-w/2,y-h/2,w,h);
+      // The first two banked visitors have little room to grow beside
+      // a centrepiece. Centre their painted outlines in the same circle
+      // and use the spare rim. All ten species fit inside radius 72.
+      const zoom=hero && i<2 && b.flightSize?Number((1+(b.flightSize-100)*.0015).toFixed(3)):1;
+      const focus=zoom>1?'scale('+zoom+') translate('+(i?'3 8':'-3 11')+') ':'';
+      const at=(left,top,width,height,adjust=focus)=>'<svg x="'+left+'%" y="'+top+'%" width="'+width+'%" height="'+height+
+        '%" viewBox="-72 -72 144 144">'+pose(adjust+'rotate('+angle+')',body)+'</svg>';
+      const image=at(x-w/2,y-h/2,w,h,'');
       const fixed=dx||dy?move(dx,dy,image):image;
       return {fixed,at,cost:Math.max(fixed.length,at(99,99,99,99).length),plate,finishes};
     }
 
     // The hummingbird and bees are independently anchored. Turn the body,
     // markings, bill and both wings as a single animal.
-    const bird=b.bird?layer(80,35,19,27,'-81 -66 162 132',-3,
+    const positions=(hero?borderFlight:openFlight).filter(([x,y])=>
+      !(b.bird && x>=79 && y>=34 && y<=62) &&
+      !(b.bees && ((Math.abs(x-13)<6 && Math.abs(y-62)<7) ||
+        (Math.abs(x-58)<6 && Math.abs(y-88)<6))));
+    const requested=b.flight==='max'?positions.length:flightCounts[b.flight];
+    // Keep the fixed and seeded plates of earlier drafts until the
+    // author enlarges an active visitor or shuffles the whole flight.
+    const rearrange=b.visitorLayout || Object.entries(visitorSizes).some(([size,key])=>
+      b[size] && visitorActive(b,key));
+    const hummingbird=b.bird?
       p(ink,'M-80-4l41-6q11-19 30-1Q11-50 19-62q8 27-4 54 26-27 63-25Q63-2 27 4l-3 5 46 26-25-3 10 13-50-20Q-26 23-37-6Z')+
       p(leaf,'M-37-9q13-18 28 1l8 12L-23-6ZM-6-6L17-55 6-15l15-18L10-3ZM4 1q40-31 69-31L36-13l21-5-34 16Z')+
       p('#20d5bf','M-34-10q9-11 21-2l-12-1ZM0 3l56-26-29 18L52-9 19 5l-9 7 35 24L4 18Z')+
       p(white,'M-26 6l16-7 14 19Q-13 22-26 6')+p('#ff3668','M-34-6q14 4 22-1L-23 9Z')+
-      s('#fff',3,'M-26-11v0M54-21l9-4')):'';
-    const bees=b.bees?[[9,56,-18],[54,82,26]].map(([x,y,a],i)=>layer(x,y,8,12,'-44 -40 88 80',i?4:-3,pose('rotate('+a+')',
-      p(foam,'M-5 1Q-42-9-35-23T-5 1Q-6-36 8-26Q21-17-5 1',.9)+
-      p(ink,'M-31 4Q-12-12 4-3Q21-9 20 6Q19 16 6 11Q-13 23-31 4')+
-      s('#ffc23c',6,'M-17 2l1 8M-6-2l2 14')+s(white,3,'M14 1v0')))).join(''):'';
-    const fire=b.fireflies?[[4,61],[25,72],[34,89],[46,78],[62,69],[76,64],[82,39],[94,64]].map(([x,y],i)=>
-      '<svg x="'+(x-4)+'%" y="'+(y-6)+'%" width="8%" height="12%" viewBox="-100 -100 200 200">'+
-      '<circle r="100" fill="url(#fly)"/><circle r="'+(i%2?9:14)+'" fill="#fffed8"/></svg>').join(''):'';
+      s('#fff',3,'M-26-11v0M54-21l9-4'):'';
+    function wildlife(layout) {
+      const [bx,by,bw,bh,flip]=layout?.bird||[80,35,19,27];
+      const bird=b.bird?layer(bx,by,bw,bh,layout?'-81 -65 162 114':'-81 -66 162 132',layout?0:-3,
+        flip?pose('scale(-1 1)',hummingbird):hummingbird):'';
+      const bees=b.bees?[[9,56,8,12],[54,82,8,12]].map((original,i)=>layer(...(layout?layout.bees[i]:original),
+        '-44 -40 88 80',layout?0:i?4:-3,pose('rotate('+(i?26:-18)+')',
+        p(foam,'M-5 1Q-42-9-35-23T-5 1Q-6-36 8-26Q21-17-5 1',.9)+
+        p(ink,'M-31 4Q-12-12 4-3Q21-9 20 6Q19 16 6 11Q-13 23-31 4')+
+        s('#ffc23c',6,'M-17 2l1 8M-6-2l2 14')+s(white,3,'M14 1v0')))).join(''):'';
+      const fire=b.fireflies?fireflyAnchors.map(([x,y],i)=>{
+        const [left,top,w,h]=layout?layout.fire[i]:[x-4,y-6,8,12];
+        return '<svg x="'+left+'%" y="'+top+'%" width="'+w+'%" height="'+h+'%" viewBox="-100 -100 200 200">'+
+          '<circle r="100" fill="url(#fly)"/><circle r="'+(i%2?9:14)+'"'+(layout?'':' fill="#fffed8"')+'/></svg>';
+      }).join(''):'';
+      return bird+bees+(layout && fire?'<g fill="#fffed8">'+fire+'</g>':fire);
+    }
     const motes=b.pollen?wide(
       p(white,'M51 112l2 9 7 2-7 1-2 8-1-8-7-1 7-2ZM279 53l1 6 6 1-6 1-1 6-1-6-5-1 5-1ZM551 221l2 7 6 1-6 1-2 8-1-8-6-1 6-1ZM277 332l1 8 6 1-6 1-1 7-1-7-6-1 6-1Z')+
       s(white,2.3,'M135 172v0M42 183v0M270 75v0M361 89v0M423 190v0M533 232v0M654 153v0M679 195v0M173 224v0M18 243v0M153 279v0M262 316v0M418 302v0M541 255v0M458 354v0M241 382v0'))+
       '<g fill="'+white+'" opacity=".32">'+[[9,39],[4,57],[28,61],[78,48],[86,34],[71,71],[37,79]].map(([x,y],i)=>
         '<circle cx="'+x+'%" cy="'+y+'%" r="'+(i%3 ? .38 : .78)+'%"/>').join('')+'</g>':'';
     const back=heavens+clouds+sun, shoreLine=woods+planting+motes;
-    const front=bird+bees+fire+hero+wide(p('url(#edge)','M0 397H720V432H0Z'));
-    const scene=(dyes,company,detail='',detailed=false)=>{
+    const original=wildlife();
+    const front=hero+wide(p('url(#edge)','M0 397H720V432H0Z'));
+    const scene=(dyes,company,detail='',detailed=false,animals=original)=>{
       let land=back+distance(detail)+shoreLine;
       // Adjacent stretches of the same landscape share one coordinate system.
       // Only compact the scenery. Keep all gradient endpoints and flight boxes.
@@ -4042,7 +4184,7 @@ const Welcome = (() => {
         .replace('translate(0 0) scale(1.42 1.42)','scale(1.42)')
         .replace(' y="0%"','').replace(' x="0%"','');
       const svg=responsiveSvg('<defs>'+paints+dyes+
-        '</defs><g fill="none" stroke-linecap="round" stroke-linejoin="round">'+land+company+front+'</g>');
+        '</defs><g fill="none" stroke-linecap="round" stroke-linejoin="round">'+land+company+animals+front+'</g>');
       return falls?svg.replace(' xmlns:xlink="http://www.w3.org/1999/xlink"',''):svg;
     };
 
@@ -4051,18 +4193,16 @@ const Welcome = (() => {
     // Only the visible flight is emitted. A longer message never changes the
     // stored request, so shortening the greeting brings its visitors back.
     const types=visitorMixes[b.visitors] || [b.visitors];
-    const positions=hero?borderFlight:openFlight;
-    const requested=b.flight==='max'?positions.length:flightCounts[b.flight];
-    const nextBox=b.placement?butterflyPlacement(b):null;
+    const nextBox=!rearrange && b.placement?butterflyPlacement(b):null;
     const used=new Set();
     const visitors=[];
+    // Size and placement alone never cost a visitor. Use the original
+    // byte allowance, even when shared firefly paint and fewer translations
+    // save a few bytes in the new arrangement.
     const allowance=budget-scene('','').length;
-    let space=allowance, capacity=0, dyes='', occupied=0;
+    let space=allowance, capacity=0, dyes='';
     for (const position of positions) {
-      const [x,y,w]=position;
-      if (b.bird && x>=79 && y>=34 && y<=62) continue;
-      if (b.bees && ((Math.abs(x-13)<6 && Math.abs(y-62)<7) ||
-          (Math.abs(x-58)<6 && Math.abs(y-88)<6))) continue;
+      const w=position[2];
       const kind=types[capacity%types.length], id='v'+kind;
       const [hi,shine,base,low,tip]=colours[kind];
       const lit=w>=15;
@@ -4076,15 +4216,20 @@ const Welcome = (() => {
       if (lit) used.add(kind);
       if (capacity<requested) {
         dyes+=extra;
-        const image=box?guest.at(...box):guest.fixed;
-        visitors.push({image,plate:guest.plate,finishes:guest.finishes});
-        occupied+=image.length;
+        visitors.push({...guest,box});
       }
       capacity++;
     }
     // Fit the original flight and water first. Spend only unused bytes on
     // wing detail, starting with the closest visitor. Keep paint order.
-    let spare=allowance-occupied-dyes.length;
+    const layout=rearrange?flyingVisitors(b,positions.slice(0,visitors.length)):null;
+    const animals=layout?wildlife(layout):original;
+    let spare=allowance-dyes.length-Math.max(0,animals.length-original.length);
+    visitors.forEach((guest,i)=>{
+      const box=layout?layout.wings[i]:guest.box;
+      guest.image=box?guest.at(...box):guest.fixed;
+      spare-=guest.image.length;
+    });
     const fallsDetail=spindrift.length<=spare?spindrift:'';
     spare-=fallsDetail.length;
     let detailed=false;
@@ -4095,7 +4240,7 @@ const Welcome = (() => {
       detailed=true;
       return image.replace(plate,finish);
     }).reverse().join('');
-    const svg=scene(dyes,company,fallsDetail,detailed);
+    const svg=scene(dyes,company,fallsDetail,detailed,animals);
     return {svg,capacity,count:Math.min(requested,capacity)};
   }
 
