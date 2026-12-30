@@ -3937,7 +3937,7 @@ dialog::backdrop {
 <p>Earlier replacement images stay in this browser. On templates that allow other backgrounds, choose <b>Butterfly Vale — Jewel Wings</b> for the same tools. Filetopia 904 removes the image in direct CHAT.</p>
 <h3>Autumn Woods</h3>
 <p>Try <b>9:16</b> to follow the trail up to the light. Then try <b>16:9</b> and widen the preview at that same ratio. Watch the leafy boughs part faster than the trunks against the pale trees on the ridge. This <b>parallax</b> is part of the exported picture. The woods stay still when you stop resizing.</p>
-<p>Autumn Woods starts with an <b>Open clearing</b> and no visitors. Look for a sapling on the mossy rocks beside the path. To add a fox, choose a pose under <b>Image settings → Centrepiece</b>. Try a silver coat with a cranberry scarf under golden birches. Choose <b>Curled up</b> to tuck its nose into its tail and hide the scarf until the fox sits up again. Choose <b>Open clearing</b> to leave the fox out.</p>
+<p>Autumn Woods starts with an <b>Open clearing</b> and no visitors. Look for a sapling on the mossy rocks beside the path. To add a fox, choose a pose under <b>Image settings → Centrepiece</b>. Try a silver coat with a cranberry scarf under golden birches. Choose <b>Curled up</b> to tuck its nose into its tail and hide the scarf until the fox sits up again. Choose <b>Open clearing</b> to hide the fox and its Coat and Scarf menus. Your choices return when you choose a seated pose.</p>
 <p>Switch from golden birches in the morning mist to evergreens in moonlight. Turn the mist and light beams on or off. Follow the winding trail, turn it into a brook or grow a mossy glade. Plant each bank separately. Choose how many leaves are falling, then add an owl, a hare or fireflies.</p>
 <p><b>Clear visitors</b> keeps the fox. <b>Shuffle woods</b> tries a new combination. <b>Reset → Reset illustration</b> restores the sunlit trail without a fox or visitors. All three keep your words, palette and layout.</p>
 <p>The greeting sits below the scene. Add a title above it, or trail notes and a sign-off below. The frame grows with your text. Scroll sideways to read an especially long name.</p>
@@ -23067,8 +23067,11 @@ function installScreenprint({draft,own,commit,showRange}) {
   }
   const showAutumn = sceneControls('autumn',Welcome.autumnSettings,settings => {
     const hasFox = settings.fox !== 'none';
-    $('autumn-coat').disabled = !hasFox;
-    $('autumn-scarf').disabled = !hasFox || settings.fox === 'curl';
+    const coat = $('autumn-coat'), scarf = $('autumn-scarf');
+    coat.disabled = !hasFox;
+    scarf.disabled = !hasFox || settings.fox === 'curl';
+    coat.closest('.field').hidden = coat.disabled;
+    scarf.closest('.field').hidden = scarf.disabled;
   });
   function changeWoods(quiet) {
     const draft = drafts[selected.id];

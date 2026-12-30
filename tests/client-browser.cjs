@@ -174,6 +174,26 @@ async function check(app, sample) {
         while (!woods() && !byId('next').disabled) byId('next').click();
         woods().click();
         const preview = byId('frame'), fox = byId('autumn-fox');
+        const coat = byId('autumn-coat'), scarf = byId('autumn-scarf');
+        const setWoods = (input, value) => {
+          input.value = value;
+          input.dispatchEvent(new Event('change', {bubbles:true}));
+        };
+        setWoods(fox, 'watch');
+        setWoods(coat, 'silver');
+        setWoods(scarf, 'red');
+        setWoods(fox, 'none');
+        requireThat(coat.closest('.field').hidden && scarf.closest('.field').hidden &&
+          coat.disabled && scarf.disabled, 'Open clearing still shows fox controls');
+        const clearing = byId('source').value;
+        setWoods(byId('autumn-fall'), 'many');
+        requireThat(byId('source').value !== clearing, 'Falling leaves unavailable in open clearing');
+        setWoods(fox, 'curl');
+        requireThat(!coat.closest('.field').hidden && !coat.disabled && scarf.closest('.field').hidden &&
+          scarf.disabled, 'Curled fox should show only the coat');
+        setWoods(fox, 'watch');
+        requireThat(!scarf.closest('.field').hidden && !scarf.disabled &&
+          coat.value === 'silver' && scarf.value === 'red', 'Fox choices lost after open clearing');
         const earlier = preview.srcdoc;
         for (const index of [1, 2]) {
           fox.selectedIndex = index;

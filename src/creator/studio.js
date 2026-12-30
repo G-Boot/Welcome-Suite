@@ -3144,8 +3144,11 @@
   }
   const showAutumn = sceneControls('autumn',Welcome.autumnSettings,settings => {
     const hasFox = settings.fox !== 'none';
-    $('autumn-coat').disabled = !hasFox;
-    $('autumn-scarf').disabled = !hasFox || settings.fox === 'curl';
+    const coat = $('autumn-coat'), scarf = $('autumn-scarf');
+    coat.disabled = !hasFox;
+    scarf.disabled = !hasFox || settings.fox === 'curl';
+    coat.closest('.field').hidden = coat.disabled;
+    scarf.closest('.field').hidden = scarf.disabled;
   });
   function changeWoods(quiet) {
     const draft = drafts[selected.id];

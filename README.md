@@ -27,6 +27,8 @@ Choosing a fresh scene and applying it without edits keeps the previous draft un
 | 4 | Film Society · Clockwork Emporium · Stained Glass · Screenprint |
 | 5 | Mandala |
 
+In **Autumn Woods**, choose **Open clearing** to hide the fox and its Coat and Scarf menus. **Curled up** keeps Coat available. Choose a seated pose to restore both menus with their previous selections.
+
 **Postcards** offers the Amalfi Coast, Santorini, Mount Fuji, the Moon and Palm Cove. **Screenprint** pairs print designs with custom lettering and inks. **Backyard BBQ** lets you choose a setting and build a plate.
 
 ## Keep an editable copy

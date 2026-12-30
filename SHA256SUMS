@@ -5,7 +5,7 @@ b6a7571447b89e49f9751e4dd0e5d007d20a6970e26eca35e6146a1a523cdf9b  ./.gitignore
 4c68052c4bcbb0376e89e052d3255fccafb34b6ac7d0dc76c2acd740d119f65a  ./AGENTS.md
 8582298902da72445177447ec479b0c82130710f0bfdc833cd7c41662868d2ea  ./CONTRIBUTING.md
 565d508aeff6e1fe514faa6c6cc86ee1e1f06a1759ac06722c45b8e6cfc61d12  ./LICENSE
-ab0d9bcc5b88feac05f24a10d0ed6189c252b51d01d83883fd82453ae9c44446  ./README.md
+1d829c93d9aef3735e661b8f1bb9392d25f597040f1b721ad4058da8963dc2ca  ./README.md
 a4c3317ea257ad6288450294aa3df3168bee4da9a29e0bdccedd571a2147a1e1  ./archive/creator-artwork/README.md
 d8b510e199dc1316ba05e752f694704d8f8198e6684d8620805e31985069f4fa  ./archive/creator-artwork/library.sh
 3765422df4a4a3dc1dea03d0de963f62f035f7ff20b91ca5db2eaa720fe35483  ./archive/creator-artwork/restore.patch
@@ -31,7 +31,7 @@ e1af5eddca5dc932d0d1a4b0d20d4a16342e88867efe536251693a2fcf730626  ./client/try-i
 cf12554e44a03886e711aae7c34e2f2b58a4ffde2a2eec92de5e2cbba39d66cb  ./client/welcome-host.js
 9ea98b966f8246fe499d956b321453412af62bc3f6077351e26c4db5165fbdca  ./dist/Welcome Creator FX
 fc375dee768c7356ba82a2b87180865100f92994ae49263786a50670610af802  ./dist/Welcome Designer FX
-804849131d6b18cdcb217df2053eb2a0f2ecf2772b214605156fe963bdad1a73  ./dist/index.html
+90496f82a8be5fa6071ab48255e18bedbd52c5046d3123c4948e6493e55941ec  ./dist/index.html
 39f612d270491b8af67b5325e06b3ef6cf7fc09efed277b05ba4e75ebc6721e1  ./dist/welcome-designer.html
 5bf9198795db440eb7667f55d5730eb95dbe1b9f632b1733fcd109a6ae3c2b83  ./dist/welcome-fx.jar
 5a384f10fe8fe16b980f58e96f34f1730c443f438961146df31851949dcf0418  ./fx/README.md
@@ -49,7 +49,7 @@ c873c970861ef04f192386f62bd10184361d04f552f0b68dc59030eb357185d5  ./src/creator/
 e7d3ef775de77a459bd76910f127dd9c9a9d0a5e55dc5332ffe6b90243318228  ./src/creator/exchange-ui.js
 2109879115c12ce08e0462b72d371e3be372d7ada18aad13fa5d98a3dc7a2182  ./src/creator/exchange.js
 e38660cd22bc4f555cf896bd4618efe80c483eb291ae59b24c5b155a5d299ba0  ./src/creator/gallery.js
-b8afc5981b9022149d0e9508d7f5092aae3eb0e3019cf2838e5429c19a20a721  ./src/creator/guide.html
+19021459435e9dfe30387299dc373903c85f3fe998f5bf148f8fb4b347f7486b  ./src/creator/guide.html
 62c183c13699876a70637dbf869e36cd182a8d2ec3f47ed802591b49d8c1e4b3  ./src/creator/index.html
 a69a5a37e6a43b65fdea33eccb3ac4273f7cf3818577e499f8b96b1b161ffaa5  ./src/creator/mandala2.html
 48beefa0a000e9a2735161ee1f6add05d79d7d7f8cd08b7443ef7309c2799ef3  ./src/creator/mandala2.js
@@ -58,7 +58,7 @@ a69a5a37e6a43b65fdea33eccb3ac4273f7cf3818577e499f8b96b1b161ffaa5  ./src/creator/
 67f5492eb61e0f9662f58f4c5b1c2ad86f47b9b13df7284a30089048c2f0217e  ./src/creator/screenprint.js
 16365520eb1bdc04f421ad36475030170ba57e15f8a9c40c23b8c038ec05e8a3  ./src/creator/stained.html
 3cd6787cf2c4321dec142d6b03f66b1b16665a01ad4d1b4ec7735e7f284aec1d  ./src/creator/studio.css
-83ae23252ac279fe16cbd635ce3899fd717d73b614204c504cb042e396f1780c  ./src/creator/studio.js
+0cad00260d7d5b9b68395b325e8a43267f5bccea86007e878905594c6e85611f  ./src/creator/studio.js
 a29a377b184e4b9ded380ba5d710899390afdc9e7c5bf7cbdfbc479eaa02dec7  ./src/creator/templates.js
 9e882459cd2cc062d6236ad8c84553be987a425c6a371fff1fa457eeec7e32ef  ./src/creator/wallpaper.html
 e6a964ee275876b92563f44e7e4c8b321298ff0d55e0b45a31efa786712519d8  ./src/designer/blocks.html
@@ -85,7 +85,7 @@ a091ff485463f336b833079ed0276dfd424e012f93a4558e73fe6527f3c739e2  ./src/shared/s
 187f72832b82957c7f126265ee34b3ef78442de7af228bd19222889d5e23571b  ./src/shared/templates.js
 a23882ce7644602cce125beea5015e956f26de1bee5d0b1b0a271351160f8194  ./src/shared/themes.js
 03ed9e8321fa3d45362a37f2133e22fe25ba95d67cda3bcdfb90f562a2de4ec2  ./src/shared/workspace-state.js
-202dba1750704f781d16c510aa4cb4306b555848cbcb712fb7d53874267ba8bc  ./tests/client-browser.cjs
+85daacace3e68f5ff1b1be3e9121583a8626bb36c8083930c0ecca9d293e8aa3  ./tests/client-browser.cjs
 6843fe09244df245e68aac2e5a071ab67a3bee22d71e45d47b1356d9c03f4df5  ./tests/creator-archive.test.cjs
 5d1918a0fa73ef280dce5a842aeb80c3065ed9c4f665162f21d749c12f5ea9f9  ./tests/designer.test.cjs
 9c4ab57e93d964b47fcc90eba115fc78bc8a8cbf9121caf17c0808a7b58ce6fc  ./tests/exchange.test.cjs
