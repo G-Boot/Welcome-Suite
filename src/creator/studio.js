@@ -3218,10 +3218,10 @@
     if (illustration === 'lantern') lanternShow(draft);
     $('enchanted-settings').hidden = illustration !== 'enchanted';
     // JavaFX can spend seconds clipping the tall editor to its rounded
-    // corners before painting a changed Forest menu label. Keep the border
-    // and release only this outer clip while those controls are shown.
+    // corners on each keystroke. Keep the rounded border and release the
+    // outer clip only where rapid edits have delayed repaints.
     if (navigator.userAgent.includes('JavaFX/'))
-      editor.style.overflow = illustration === 'enchanted' ? 'visible' : '';
+      editor.style.overflow = illustration === 'enchanted' || ['signal','autumn','screenprint'].includes(selected.id) ? 'visible' : '';
     if (illustration === 'enchanted') showEnchanted(draft);
     $('postcard-settings').hidden = illustration !== 'postcard';
     $('postcard-correspondence').hidden = selected.id !== 'postcard';

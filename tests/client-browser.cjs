@@ -199,7 +199,7 @@ async function check(app, sample) {
         requireThat(window.app.loadState() === typedState && byId('source').value === typedSource,
           'Typing recovery changed the draft or source');
         // Rounded overflow clipping on the tall editor stalls native menu
-        // repaints in JavaFX. Only the Enchanted Forest panel needs relief.
+        // repaints and typing in JavaFX. Check the override stays scoped.
         const forest = () => document.querySelector('.template[aria-label^="Enchanted Forest,"]');
         forest().click();
         const editor = document.querySelector('.editor');
@@ -218,8 +218,14 @@ async function check(app, sample) {
           !byId('copy-rendered').disabled, 'Forest preview kept the earlier cap colour');
         requireThat(window.app.loadState() === forestState && byId('source').value === forestSource,
           'Forest preview recovery changed the draft or source');
-        woods().click();
-        requireThat(getComputedStyle(editor).overflow === 'hidden', 'Forest clipping override leaked to Autumn Woods');
+        for (const name of ['Autumn Woods', 'City Lights', 'Screenprint', 'Aurora Skies']) {
+          while (!byId('prev').disabled) byId('prev').click();
+          const card = () => document.querySelector('.template[aria-label^="' + name + ',"]');
+          while (!card() && !byId('next').disabled) byId('next').click();
+          card().click();
+          const expected = name === 'Aurora Skies' ? 'hidden' : 'visible';
+          requireThat(getComputedStyle(editor).overflow === expected, 'Unexpected editor clipping for ' + name);
+        }
       }
     }
     document.body.dataset.check = 'passed';
