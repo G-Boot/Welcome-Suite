@@ -17211,8 +17211,11 @@ const Welcome = (() => {
       // factory lettering, preserving wrap opportunities and user text.
       if (clockwork && area === titleArea && value === template.title) {
         const px = Math.round(area.size * .78);
-        return text.replace(/[a-z]+/g, letters =>
+        // The small capitals can outgrow the side plaque in narrow rooms.
+        // Let the browser split the compound only when it cannot fit.
+        const lettering = text.replace(/[a-z]+/g, letters =>
           '<span style="font-size:' + px + 'px">' + letters.toUpperCase() + '</span>');
+        return width === 95 && !clockworkLayout(draft).span ? lettering.replace('LOCKWORK','LOCK\u200bWORK') : lettering;
       }
       return nameField(text+flourish,value);
     };

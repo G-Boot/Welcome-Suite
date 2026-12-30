@@ -99,3 +99,18 @@ test('High Octane keeps short inside lettering and its shadow above the driverâ€
     assert.ok(Math.max(...ys) + Number(dy) + stroke/2 - 164 < -136, inks+' '+view);
   }
 });
+
+test('Clockwork can wrap its factory small capitals inside the side plaque', () => {
+  const t = find('clockwork');
+  const draft = {...W.newDraft(t),welcomeWidth:95,frameRatio:'custom',customFrameWidth:720,customFrameHeight:405,
+    body:'Welcome, $nick. Come in and join us for an evening of games. '.repeat(3),footer:'Good luck in $channel!'};
+  const title = 'C<span style="font-size:22px">LOCK\u200bWORK</span> E<span style="font-size:22px">MPORIUM</span>';
+  for (const face of ['original','roman','railway','celestial']) {
+    const variant = {...draft,clockwork:{face,hour:'11',minute:'59',finish:'copper'}};
+    assert.ok(W.generate(t,variant).includes(title),face);
+  }
+  for (const patch of [{welcomeWidth:90},{welcomeWidth:100},{frameRatio:'9:16'}]) {
+    assert.ok(W.generate(t,{...draft,...patch}).includes(title.replace('\u200b','')));
+  }
+  assert.ok(W.generate(t,{...draft,title:'Clockwork Club'}).includes('Clockwork Club'));
+});
