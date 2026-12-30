@@ -91,6 +91,27 @@ async function check(app, sample) {
       byId('apply-room').click();
       requireThat(!byId('welcome-review').open && count === 1 &&
         byId('feedback').textContent.includes('No changes to apply'), 'Missing room source lost its fallback');
+      // The sandbox prevents inspecting the image inside the frame. Ensure
+      // the next room cannot inherit the previous hidden browsing context.
+      const stained = Welcome.templates.find(t => t.id === 'stained');
+      const saved = window.app.loadState();
+      let lastWindow;
+      for (const preset of ['peacock', 'kingfisher', 'peacock']) {
+        const draft = {...Welcome.newDraft(stained), stained:Welcome.stainedPreset(preset)};
+        const html = Welcome.generate(stained, draft);
+        window.ftConfigure({room:preset, roomTheme:'fxPro'});
+        await window.ftOpenRoomWelcome(preset, html);
+        const frame = byId('review-room');
+        requireThat(frame.getAttribute('sandbox') === '' && frame.referrerPolicy === 'no-referrer',
+          'Room preview lost isolation');
+        requireThat(frame.contentWindow && frame.contentWindow !== lastWindow && frame.offsetHeight,
+          'Room preview reused a hidden browsing context');
+        requireThat(WelcomeReview.original.source() === html && frame.srcdoc.includes(html.match(/data:image[^"]+/)[0]),
+          'Room preview lost the supplied artwork');
+        lastWindow = frame.contentWindow;
+        byId('resume-draft').click();
+        requireThat(window.app.loadState() === saved && count === 1, 'Room switch changed the draft or applied a welcome');
+      }
     }
     document.body.dataset.check = 'passed';
   } catch (error) {

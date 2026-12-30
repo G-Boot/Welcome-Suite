@@ -101,10 +101,18 @@ function installCreatorGallery({current,select,defaultDraft,previewDocumentHead,
   const starting=()=>!start.hidden;
   let roomSource;
   WelcomeReview.original.source=()=>roomSource;
+  function clearRoom(){
+    if(!frame.srcdoc)return;
+    // Navigating a hidden frame to blank can leave the next room with
+    // zero layout in Chromium, even after its image has decoded.
+    frame.remove();
+    frame.removeAttribute('srcdoc');
+    start.append(frame);
+  }
   function leave(){
     start.hidden=true;
     document.body.classList.remove('room-starting');
-    if(frame.srcdoc)frame.srcdoc='';
+    clearRoom();
     $('room-notice').hidden=true;
   }
   $('resume-draft').onclick=()=>{leave();showCurrent();};
@@ -130,7 +138,7 @@ function installCreatorGallery({current,select,defaultDraft,previewDocumentHead,
         const empty=!tree.content.textContent.replace(/[\s\u200b]+/g,'')&&!/<img\b|background-image/i.test(html);
         frame.hidden=empty;
         if(empty){
-          if(frame.srcdoc)frame.srcdoc='';
+          clearRoom();
           $('room-guidance').textContent='This room has no welcome yet. Choose a template above or open a welcome file.';
         }else{
           const result=WelcomeReview.pane('room','Current welcome',html);
