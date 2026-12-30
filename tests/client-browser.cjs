@@ -121,6 +121,30 @@ async function check(app, sample) {
         byId('resume-draft').click();
         requireThat(window.app.loadState() === saved && count === 1, 'Room switch changed the draft or applied a welcome');
       }
+
+      const vale = () => document.querySelector('.template[aria-label^="Butterfly Vale,"]');
+      while (!byId('prev').disabled) byId('prev').click();
+      while (!vale() && !byId('next').disabled) byId('next').click();
+      vale().click();
+      byId('body').value = 'Keep this field note';
+      byId('body').dispatchEvent(new Event('input', {bubbles:true}));
+      const draft = () => stored().drafts.butterfly;
+      const original = JSON.stringify(draft());
+      const bees = byId('butterfly-bees');
+      const initial = bees.checked;
+      bees.click();
+      const edited = JSON.stringify(draft());
+      requireThat(draft().butterfly.bees !== initial, 'Bees change was not saved');
+      byId('reset-options').click();
+      const reset = byId('reset-illustration');
+      requireThat(reset.offsetWidth && !reset.disabled, 'Butterfly illustration reset unavailable');
+      reset.click();
+      requireThat(bees.checked === initial && JSON.stringify(draft()) === original,
+        'Butterfly reset failed to restore only the illustration');
+      byId('undo-template').click();
+      requireThat(bees.checked !== initial && JSON.stringify(draft()) === edited, 'Butterfly reset undo failed');
+      byId('redo-template').click();
+      requireThat(JSON.stringify(draft()) === original, 'Butterfly reset redo failed');
     }
     document.body.dataset.check = 'passed';
   } catch (error) {
