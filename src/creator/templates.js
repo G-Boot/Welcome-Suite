@@ -12950,8 +12950,10 @@ const Welcome = (() => {
     const em = Math.max(1, width / size);
     return lines(value.replace(/[^ \t\r\n\u200b-]+/gu, word => {
       if (word.length * 1.25 <= em) return word;
+      // A joiner can continue a cursive run, but starting a run at one
+      // would split joined emoji and Indic clusters elsewhere in the word.
       const parts = preserveJoining && joiningScript.test(word)
-        ? word.split(/(\$(?:nick|channel)|\/emoticons\/|[\p{Script_Extensions=Arabic}\p{Script_Extensions=Syriac}\u200c\u200d]+)/iu)
+        ? word.split(/(\$(?:nick|channel)|\/emoticons\/|(?:[\p{Script_Extensions=Arabic}\p{Script_Extensions=Syriac}][\u200c\u200d]*)+)/iu)
         : word.split(/(\$(?:nick|channel)|\/emoticons\/)/i);
       if (parts.length === 3 && parts[0].length + parts[2].length <= 1) return word;
       return parts.map((part,i) => {
