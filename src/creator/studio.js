@@ -3515,14 +3515,16 @@
     const previewHead = previewDocumentHead(draft,activeStyle);
     const miniPreview = $('pane-preview');
     miniPreview.hidden = selected.layout !== 'split' || !$('show-pane-preview').checked;
+    let miniPage;
     if (!miniPreview.hidden) {
       // Use the exported markup and the same sandbox, fitted to a compact preview.
-      miniPreview.srcdoc = previewHead +
+      miniPage = previewHead +
         'body{margin:0;padding:0}body>div{padding-bottom:0!important}' +
         'body>div>div.POSITIONABSOLUTE:last-child{position:relative;padding:0!important}' +
         'body>div>div:last-child>div>table{height:100vh!important}' +
         'body>div>div:last-child>div>table>tbody>tr[style]{display:none}' +
-        '</style></head><body>' + sample + '</body></html>';
+        '</style></head><body data-revision="' + revision + '">' + sample + '</body></html>';
+      miniPreview.srcdoc = miniPage;
     } else miniPreview.removeAttribute('srcdoc');
     const page = previewHead + previewHeightStyles +
       '</style></head><body id="content"><div id="preview-content" data-revision="' + revision + '" style="display:flow-root"><div class="notify">' + sample + '</div><div id="preview-room-space" aria-hidden="true"></div></div></body></html>';
@@ -3537,6 +3539,9 @@
         const frame = $('frame'), doc = frame.contentDocument;
         if (doc?.readyState === 'complete' && doc.getElementById('preview-content')?.dataset.revision !== String(expected))
           frame.srcdoc = page + '\n';
+        const miniDoc = miniPage && miniPreview.contentDocument;
+        if (miniDoc?.readyState === 'complete' && miniDoc.body?.dataset.revision !== String(expected))
+          miniPreview.srcdoc = miniPage + '\n';
       },verifySwitch ? 1500 : 500);
     }
     // Keep source, capacity and storage synchronous. A single slider drag

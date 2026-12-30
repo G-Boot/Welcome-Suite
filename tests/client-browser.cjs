@@ -223,6 +223,15 @@ async function check(app, sample) {
           const card = () => document.querySelector('.template[aria-label^="' + name + ',"]');
           while (!card() && !byId('next').disabled) byId('next').click();
           card().click();
+          if (name === 'City Lights') {
+            const mini = byId('pane-preview'), oldMini = mini.srcdoc;
+            title.value = 'City test';
+            title.dispatchEvent(new Event('input', {bubbles:true}));
+            mini.srcdoc = oldMini;
+            await new Promise(resolve => setTimeout(resolve, 750));
+            requireThat(mini.contentDocument.body.textContent.includes('City test') &&
+              preview.contentDocument.body.textContent.includes('City test'), 'City mini preview kept the earlier title');
+          }
           const expected = name === 'Aurora Skies' ? 'hidden' : 'visible';
           requireThat(getComputedStyle(editor).overflow === expected, 'Unexpected editor clipping for ' + name);
         }
