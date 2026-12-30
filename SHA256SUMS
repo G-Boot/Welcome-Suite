@@ -31,7 +31,7 @@ e1af5eddca5dc932d0d1a4b0d20d4a16342e88867efe536251693a2fcf730626  ./client/try-i
 cf12554e44a03886e711aae7c34e2f2b58a4ffde2a2eec92de5e2cbba39d66cb  ./client/welcome-host.js
 9ea98b966f8246fe499d956b321453412af62bc3f6077351e26c4db5165fbdca  ./dist/Welcome Creator FX
 fc375dee768c7356ba82a2b87180865100f92994ae49263786a50670610af802  ./dist/Welcome Designer FX
-666900adcae726700c8bc7ea764b13b994c336ae5cd240df001e2f07c8ee07dc  ./dist/index.html
+8b50938209c851b6042a2164ce55dd7f71e2ba87f1fdc3edcb644e465dca9a47  ./dist/index.html
 39f612d270491b8af67b5325e06b3ef6cf7fc09efed277b05ba4e75ebc6721e1  ./dist/welcome-designer.html
 5bf9198795db440eb7667f55d5730eb95dbe1b9f632b1733fcd109a6ae3c2b83  ./dist/welcome-fx.jar
 5a384f10fe8fe16b980f58e96f34f1730c443f438961146df31851949dcf0418  ./fx/README.md
@@ -58,7 +58,7 @@ a69a5a37e6a43b65fdea33eccb3ac4273f7cf3818577e499f8b96b1b161ffaa5  ./src/creator/
 67f5492eb61e0f9662f58f4c5b1c2ad86f47b9b13df7284a30089048c2f0217e  ./src/creator/screenprint.js
 16365520eb1bdc04f421ad36475030170ba57e15f8a9c40c23b8c038ec05e8a3  ./src/creator/stained.html
 3cd6787cf2c4321dec142d6b03f66b1b16665a01ad4d1b4ec7735e7f284aec1d  ./src/creator/studio.css
-1d3a4985992898ff47bc1caa08b4236eb9fe180591bf891c142f59e260dd477f  ./src/creator/studio.js
+a793ba8704cf34e6d49b15b3d0ab7c281a38c75bc25dae00ccc5d19638853409  ./src/creator/studio.js
 9222df25144fd28170963d088428671ce81c0e112edfe91ca415d4ef596d152c  ./src/creator/templates.js
 9e882459cd2cc062d6236ad8c84553be987a425c6a371fff1fa457eeec7e32ef  ./src/creator/wallpaper.html
 e6a964ee275876b92563f44e7e4c8b321298ff0d55e0b45a31efa786712519d8  ./src/designer/blocks.html
@@ -85,7 +85,7 @@ a091ff485463f336b833079ed0276dfd424e012f93a4558e73fe6527f3c739e2  ./src/shared/s
 187f72832b82957c7f126265ee34b3ef78442de7af228bd19222889d5e23571b  ./src/shared/templates.js
 a23882ce7644602cce125beea5015e956f26de1bee5d0b1b0a271351160f8194  ./src/shared/themes.js
 03ed9e8321fa3d45362a37f2133e22fe25ba95d67cda3bcdfb90f562a2de4ec2  ./src/shared/workspace-state.js
-5dcc26f370571178b9394c1eef18fb15469aa8c7b461a9fda1be344a89565a2f  ./tests/client-browser.cjs
+c9efcfe0566ad89e4126ecdfde1483b217e1ee4c66e1cc13214886c31823092a  ./tests/client-browser.cjs
 6843fe09244df245e68aac2e5a071ab67a3bee22d71e45d47b1356d9c03f4df5  ./tests/creator-archive.test.cjs
 5d1918a0fa73ef280dce5a842aeb80c3065ed9c4f665162f21d749c12f5ea9f9  ./tests/designer.test.cjs
 9c4ab57e93d964b47fcc90eba115fc78bc8a8cbf9121caf17c0808a7b58ce6fc  ./tests/exchange.test.cjs

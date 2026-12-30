@@ -2486,18 +2486,7 @@
       const change=()=>{
         const value=input.type==='checkbox'?input.checked:input.type==='range'?input.valueAsNumber:input.value;
         apply({...current(),[input.name]:value});
-        // WebKit can miss the final srcdoc navigation when arrow keys
-        // change several glass options in succession. Only retry a settled
-        // preview that is still showing an earlier edit.
-        if(input.type==='select-one'&&navigator.userAgent.includes('JavaFX/')){
-          const requested=revision;
-          setTimeout(()=>{
-            if(requested!==revision)return;
-            const doc=$('frame').contentDocument,shown=doc?.getElementById('preview-content');
-            if(doc?.readyState==='complete'&&shown&&shown.dataset.revision!==String(requested))
-              renderPreview(previewDraft,html);
-          },500);
-        }
+        retryScenePreview(input);
       };
       if(input.type==='range'||input.type==='color')input.oninput=change;
       else input.onchange=change;
@@ -2981,6 +2970,19 @@
     }
   };
 
+  // JavaFX WebKit can finish an earlier srcdoc navigation after rapid
+  // menu changes. Retry only a settled, stale preview, never a newer edit.
+  function retryScenePreview(input) {
+    if (input?.type !== 'select-one' || !navigator.userAgent.includes('JavaFX/')) return;
+    const requested = revision;
+    setTimeout(() => {
+      if (requested !== revision) return;
+      const doc = $('frame').contentDocument, shown = doc?.getElementById('preview-content');
+      if (doc?.readyState === 'complete' && shown && shown.dataset.revision !== String(requested))
+        renderPreview(previewDraft,html);
+    },500);
+  }
+
   function sceneControls(key,normalise,update) {
     const inputs = document.querySelectorAll('#' + key + '-settings [name]');
     function show(draft) {
@@ -3009,6 +3011,7 @@
         showPaneColorControls(draft);
       }
       renderOutput();
+      if (key === 'autumn') retryScenePreview(input);
       save();
     }
     for (const input of inputs) {

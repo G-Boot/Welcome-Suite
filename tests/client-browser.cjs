@@ -145,6 +145,28 @@ async function check(app, sample) {
       requireThat(bees.checked !== initial && JSON.stringify(draft()) === edited, 'Butterfly reset undo failed');
       byId('redo-template').click();
       requireThat(JSON.stringify(draft()) === original, 'Butterfly reset redo failed');
+
+      {
+        // Simulate WebView completing an older navigation after rapid menu edits.
+        Object.defineProperty(navigator, 'userAgent', {value:'JavaFX/27', configurable:true});
+        while (!byId('prev').disabled) byId('prev').click();
+        const woods = () => document.querySelector('.template[aria-label^="Autumn Woods,"]');
+        while (!woods() && !byId('next').disabled) byId('next').click();
+        woods().click();
+        const preview = byId('frame'), fox = byId('autumn-fox');
+        const earlier = preview.srcdoc;
+        for (const index of [1, 2]) {
+          fox.selectedIndex = index;
+          fox.dispatchEvent(new Event('change', {bubbles:true}));
+        }
+        const source = byId('source').value, state = window.app.loadState();
+        requireThat(stored().drafts.autumn.autumn.fox === fox.value, 'Fox choice was not saved immediately');
+        preview.srcdoc = earlier;
+        await new Promise(resolve => setTimeout(resolve, 800));
+        const image = preview.contentDocument.querySelector('img');
+        requireThat(image?.complete && source.includes(image.src), 'Autumn preview kept an earlier fox');
+        requireThat(window.app.loadState() === state && byId('source').value === source, 'Preview recovery changed the draft');
+      }
     }
     document.body.dataset.check = 'passed';
   } catch (error) {
