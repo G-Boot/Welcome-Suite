@@ -11020,7 +11020,7 @@ const Welcome = (() => {
     U:'M0 0L28 0 28 13 23 13 23 64 27 68 36 68 40 64 40 13 35 13 35 0 63 0 63 13 58 13 58 71 45 84 18 84 5 71 5 13 0 13Z',
     Y:'M0 0L27 0 27 13 22 13 31 34 41 13 36 13 36 0 63 0 63 13 59 13 41 51 41 71 48 71 48 84 15 84 15 71 22 71 22 51 4 13 0 13Z'
   };
-  function printType(text,x,y,width,height,style='level',spacing=7,metrics={}) {
+  function printType(text,x,y,width,height,style='level',spacing=7,metrics={},fixedArch=false) {
     const glyphs=Array.from(text.toUpperCase());
     const brush=style==='brush'||style==='bloom';
     const advances={I:36,M:76,W:88,' ':29,'!':25,'.':22,"'":23,'-':44,'/':53,'+':56,'&':70,L:57,F:58,'#':67};
@@ -11034,8 +11034,11 @@ const Welcome = (() => {
       const font=brush?printBrush[g]:style==='arch'&&printVarsity[g]||printAlphabet[g];
       const path=(font||'').replace(/(\d)-/g,'$1 -').replace(/(-?\d+) (-?\d+)/g,(_,u,v)=>{
         const t=(offset+Number(u))/total, h=v/84;
+        // With the driver present, only letters out at the sides of the
+        // plate can dip down. Short names sit on the crown of the same arc.
+        const arc=fixedArch && length<width ? .5+(t-.5)*length/width : t;
         const arch=style==='arch' ? (4*t*(1-t)-.5)*height*(.54-.17*h) :
-          style==='piston' ? (4*t*(1-t)-.5)*height*(.30+.42*h) :
+          style==='piston' ? (4*arc*(1-arc)-.5)*height*(.30+.42*h) :
           style==='transfer' ? (4*t*(1-t)-.5)*height*(.48-.09*h) :
           style==='lean' ? (t-.5)*height*.54 : style==='wave' ? Math.sin(2*Math.PI*t)*height*(.15+.10*h) :
           style==='brush' ? (t-.5)*height*.39+Math.sin(2*Math.PI*t)*height*.075 :
@@ -11224,7 +11227,7 @@ const Welcome = (() => {
     const drop=pennant&&style==='arch'?Math.max(0,Math.round((height-76)*.68)):0;
     const width=racing?862:pennant?760:inside?792:836;
     const label=proof.drawn ? printType(proof.name,500,opticalCentre+drop-height/2,width,height,style,
-      style==='cut'?12:style==='bloom'?13:style==='arch'?10:8,metrics) : '';
+      style==='cut'?12:style==='bloom'?13:style==='arch'?10:8,metrics,racing && s.driver) : '';
     let headline='';
     if(label){
       const tinted=['club','pop','motor'].includes(s.design)||style==='bloom';

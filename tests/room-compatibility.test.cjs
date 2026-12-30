@@ -82,3 +82,20 @@ test('City Lights with Stained Glass grows beyond the room ratio when panes wrap
     assert.ok(!W.generateChat(city,draft).includes('right:100%;width:200%'));
   }
 });
+
+test('High Octane keeps short inside lettering and its shadow above the driver’s eyes', () => {
+  const scene = find('screenprint');
+  for (const inks of ['carbon','house']) for (const view of ['full','reverse']) {
+    const draft = W.newDraft(scene);
+    draft.screenprint = W.screenprintSettings({design:'motor',driver:true,scene:view,inks,
+      name:'I',nameSize:56,placement:'inside',lettering:'auto',keyline:'double'});
+    const room = W.generate(scene,draft);
+    const svg = Buffer.from(room.match(/data:image\/svg\+xml;base64,([^"]+)/)[1],'base64').toString();
+    const headline = svg.split('id="print-name"')[1];
+    const [,dy,stroke,path] = headline.match(/translate\(-7 (\d+)\)"><path [^>]*stroke-width="(\d+)"[^>]* d="([^"]+)"/);
+    const ys = path.match(/-?\d+/g).filter((_,i) => i%2);
+    // The headline is lifted 164 units. The higher eye starts at
+    // driver origin -139 + centre 58 - radius 51 - outline 4.
+    assert.ok(Math.max(...ys) + Number(dy) + stroke/2 - 164 < -136, inks+' '+view);
+  }
+});
