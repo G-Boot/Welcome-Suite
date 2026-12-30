@@ -19577,7 +19577,7 @@ function installBBQ({draft,commit,host=()=>''}) {
           get('food').querySelector('[aria-pressed=true]') || foods[0];
         for(const b of foods)b.tabIndex=b===target?0:-1;
         target.focus();
-        target.scrollIntoView({block:'nearest'});
+        target.scrollIntoView({block:'center'});
       }else opener.focus();
     }
   }
@@ -19591,6 +19591,16 @@ function installBBQ({draft,commit,host=()=>''}) {
     return b;
   });
   keys(get('food'),foods);
+  // The mobile breakpoint reflows both the page and the scrollable grid.
+  window.addEventListener('resize',()=>{
+    const target=document.activeElement;
+    const grid=get('food');
+    if(grid.hidden || !foods.includes(target))return;
+    const item=target.getBoundingClientRect(),bounds=grid.getBoundingClientRect();
+    // Leave room for WebView to finish laying out the preview above the menu.
+    if(item.top<Math.max(0,bounds.top) || item.bottom>Math.min(innerHeight,bounds.bottom))
+      target.scrollIntoView({block:'center'});
+  });
   get('food').addEventListener('keydown',e=>{
     if(e.key==='Escape'||e.keyCode===27){e.preventDefault();menu(false,true);}
   });

@@ -152,6 +152,15 @@ async function check(app, sample) {
   }
 }
 
+function checkPage(dir, entry) {
+  const dom = execFileSync(process.env.CHROME_BIN || 'google-chrome', [
+    '--headless', '--disable-background-networking', '--no-first-run',
+    '--user-data-dir=' + path.join(dir, 'profile'), '--host-resolver-rules=MAP * ~NOTFOUND',
+    '--virtual-time-budget=4000', '--dump-dom', pathToFileURL(entry).href
+  ], {encoding:'utf8', timeout:30000, maxBuffer:16 * 1024 * 1024});
+  assert.equal(dom.match(/<body\b[^>]*\bdata-check="([^"]+)"/i)?.[1], 'passed');
+}
+
 for (const [app, file] of Object.entries(outputs)) {
   test(app + ' opens and applies a welcome through the client host', t => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'welcome-browser-'));
@@ -164,11 +173,42 @@ for (const [app, file] of Object.entries(outputs)) {
       scripts.map(js => '<script>' + js + '</script>').join('\n') + '</body>');
     const entry = path.join(dir, file);
     fs.writeFileSync(entry, html);
-    const dom = execFileSync(process.env.CHROME_BIN || 'google-chrome', [
-      '--headless', '--disable-background-networking', '--no-first-run',
-      '--user-data-dir=' + path.join(dir, 'profile'), '--host-resolver-rules=MAP * ~NOTFOUND',
-      '--virtual-time-budget=4000', '--dump-dom', pathToFileURL(entry).href
-    ], {encoding:'utf8', timeout:30000, maxBuffer:16 * 1024 * 1024});
-    assert.equal(dom.match(/<body\b[^>]*\bdata-check="([^"]+)"/i)?.[1], 'passed');
+    checkPage(dir, entry);
   });
 }
+
+test('Backyard BBQ keeps the focused food visible across the mobile breakpoint', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'welcome-grill-'));
+  t.after(() => fs.rmSync(dir, {recursive:true, force:true}));
+  const entry = path.join(dir, 'grill.html');
+  const page = JSON.stringify(read('dist/index.html')).replaceAll('<', '\\u003c');
+  fs.writeFileSync(entry, `<!doctype html><body><iframe width="720" height="1140"></iframe>
+    <script>
+      const frame = document.querySelector('iframe');
+      frame.onload = () => {
+        const d = frame.contentDocument, byId = id => d.getElementById(id);
+        const card = () => d.querySelector('.template[aria-label^="Backyard BBQ,"]');
+        while (!card() && !byId('next').disabled) byId('next').click();
+        card().click();
+        byId('bbq-views').querySelector('[value=grill]').click();
+        byId('bbq-silly').click();
+        const menu = byId('bbq-food'), item = menu.querySelector('[value=pineapple]');
+        for (const width of [720, 721, 960, 720]) {
+          frame.width = width;
+          // Virtual time can advance before Chrome delivers the native resize.
+          if (frame.contentWindow.innerWidth !== width) throw Error('Unexpected frame width');
+          frame.contentWindow.dispatchEvent(new Event('resize'));
+          const box = item.getBoundingClientRect(), grid = menu.getBoundingClientRect();
+          if (d.activeElement !== item || !box.height ||
+              box.top < Math.max(0, grid.top) - 1 ||
+              box.bottom > Math.min(frame.contentWindow.innerHeight, grid.bottom) + 1) {
+            document.body.dataset.check = 'Lost pineapple at ' + width;
+            return;
+          }
+        }
+        document.body.dataset.check = 'passed';
+      };
+      frame.srcdoc = ${page};
+    </script>`);
+  checkPage(dir, entry);
+});
