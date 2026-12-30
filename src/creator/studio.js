@@ -113,7 +113,7 @@
   let activeField = 'body';
   let view = 'preview';
   let html = '';
-  let revision = 0;
+  let revision = 0, previewRetry;
   let contrastResults = [], colourInput;
   let contrastTimer, previewDraft;
   let feedbackTimer;
@@ -2488,7 +2488,6 @@
       const change=()=>{
         const value=input.type==='checkbox'?input.checked:input.type==='range'?input.valueAsNumber:input.value;
         apply({...current(),[input.name]:value});
-        retryScenePreview(input);
       };
       if(input.type==='range'||input.type==='color')input.oninput=change;
       else input.onchange=change;
@@ -2972,19 +2971,6 @@
     }
   };
 
-  // JavaFX WebKit can finish an earlier srcdoc navigation after rapid
-  // menu changes. Retry only a settled, stale preview, never a newer edit.
-  function retryScenePreview(input) {
-    if (input?.type !== 'select-one' || !navigator.userAgent.includes('JavaFX/')) return;
-    const requested = revision;
-    setTimeout(() => {
-      if (requested !== revision) return;
-      const doc = $('frame').contentDocument, shown = doc?.getElementById('preview-content');
-      if (doc?.readyState === 'complete' && shown && shown.dataset.revision !== String(requested))
-        renderPreview(previewDraft,html);
-    },500);
-  }
-
   function sceneControls(key,normalise,update) {
     const inputs = document.querySelectorAll('#' + key + '-settings [name]');
     function show(draft) {
@@ -3013,7 +2999,6 @@
         showPaneColorControls(draft);
       }
       renderOutput();
-      if (key === 'autumn') retryScenePreview(input);
       save();
     }
     for (const input of inputs) {
@@ -3513,7 +3498,7 @@
     renderPreview(draft,html);
   }
   function renderPreview(draft,markup) {
-    const verifySwitch = previewDraft !== draft && selected.id === 'butterfly' && navigator.userAgent.includes('JavaFX/');
+    const verifySwitch = previewDraft !== draft && selected.id === 'butterfly';
     revision++;
     previewDraft = draft;
     $('contrast-warning').setAttribute('aria-busy','true');
@@ -3541,17 +3526,18 @@
     } else miniPreview.removeAttribute('srcdoc');
     const page = previewHead + previewHeightStyles +
       '</style></head><body id="content"><div id="preview-content" data-revision="' + revision + '" style="display:flow-root"><div class="notify">' + sample + '</div><div id="preview-room-space" aria-hidden="true"></div></div></body></html>';
-    // A rapid return from another template can leave WebView displaying the
-    // previous document even though srcdoc already contains the new welcome.
-    // Retry once after loading settles. A later edit or switch always wins.
-    if (verifySwitch) {
+    // JavaFX WebKit can finish an older navigation after rapid edits.
+    // Retry once with the exact requested page, including tentative colours.
+    // Leave a loading document alone and cancel superseded checks.
+    if (navigator.userAgent.includes('JavaFX/')) {
+      clearTimeout(previewRetry);
       const expected = revision;
-      setTimeout(() => {
+      previewRetry = setTimeout(() => {
         if (revision !== expected) return;
         const frame = $('frame'), doc = frame.contentDocument;
         if (doc?.readyState === 'complete' && doc.getElementById('preview-content')?.dataset.revision !== String(expected))
-          frame.srcdoc += '\n';
-      },1500);
+          frame.srcdoc = page + '\n';
+      },verifySwitch ? 1500 : 500);
     }
     // Keep source, capacity and storage synchronous. A single slider drag
     // can otherwise create multiple superseded print documents per frame.

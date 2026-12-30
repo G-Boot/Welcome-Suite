@@ -186,6 +186,18 @@ async function check(app, sample) {
         const image = preview.contentDocument.querySelector('img');
         requireThat(image?.complete && source.includes(image.src), 'Autumn preview kept an earlier fox');
         requireThat(window.app.loadState() === state && byId('source').value === source, 'Preview recovery changed the draft');
+        const title = byId('title'), beforeTyping = preview.srcdoc;
+        for (const value of ['Quick', 'Quick edit']) {
+          title.value = value;
+          title.dispatchEvent(new Event('input', {bubbles:true}));
+        }
+        const typedState = window.app.loadState(), typedSource = byId('source').value;
+        preview.srcdoc = beforeTyping;
+        await new Promise(resolve => setTimeout(resolve, 800));
+        requireThat(preview.contentDocument.body.textContent.includes('Quick edit') &&
+          !byId('copy-rendered').disabled, 'Typing left an earlier preview');
+        requireThat(window.app.loadState() === typedState && byId('source').value === typedSource,
+          'Typing recovery changed the draft or source');
         // Rounded overflow clipping on the tall editor stalls native menu
         // repaints in JavaFX. Only the Enchanted Forest panel needs relief.
         const forest = () => document.querySelector('.template[aria-label^="Enchanted Forest,"]');
@@ -193,10 +205,19 @@ async function check(app, sample) {
         const editor = document.querySelector('.editor');
         requireThat(getComputedStyle(editor).overflow === 'visible', 'Forest menus still use the slow rounded clip');
         const caps = byId('enchanted-caps');
+        const beforeCaps = preview.srcdoc;
         caps.value = 'iris';
         caps.dispatchEvent(new Event('change', {bubbles:true}));
         requireThat(caps.selectedOptions[0].textContent === 'Blue iris' &&
           stored().drafts.enchanted.enchanted.caps === 'iris', 'Forest menu and draft disagree');
+        const forestSource = byId('source').value, forestState = window.app.loadState();
+        preview.srcdoc = beforeCaps;
+        await new Promise(resolve => setTimeout(resolve, 800));
+        const forestImage = preview.contentDocument.querySelector('img');
+        requireThat(forestImage?.complete && forestSource.includes(forestImage.src) &&
+          !byId('copy-rendered').disabled, 'Forest preview kept the earlier cap colour');
+        requireThat(window.app.loadState() === forestState && byId('source').value === forestSource,
+          'Forest preview recovery changed the draft or source');
         woods().click();
         requireThat(getComputedStyle(editor).overflow === 'hidden', 'Forest clipping override leaked to Autumn Woods');
       }
