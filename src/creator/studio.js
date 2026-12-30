@@ -90,7 +90,7 @@
     BackgroundColor:'Colors the fill and its fade. Lower pane transparency to reveal the color.',
     BorderColor:'Choosing a color turns on this pane’s border.'
   };
-  const isArtworkTool = template => ['mandala','mandala2','glass','stained'].includes(template.id);
+  const isArtworkTool = template => ['mandala','mandala2','glass','stained','screenprint','bbq'].includes(template.id);
   const fixedArtwork = template => isArtworkTool(template) || ['cafe','lantern','clockwork','enchanted','postcard','signal','express','garden','butterfly','autumn','aurora','cinema'].includes(template.id)
     ? template.backgroundArtwork : null;
   const customPalettes = {};
@@ -99,10 +99,10 @@
   const savedColours = list => Array.isArray(list)
     ? [...new Set(list.filter(c => Welcome.textColor(c,null)).map(c => c.toLowerCase()))].slice(0,8) : [];
   let drafts = {}, templateDefaults = {}, selected = templates[0];
-  // Keep inactive Templates records out of the editor and its migration logic.
+  // Keep inactive scene records out of the editor and its migration logic.
   // Restored templates return to normal draft and default handling.
   const archivedIds = [
-    'orbit','horizons','sunset','alpine','meetup','radio','arcade','quiet','archive','help','terminal'
+    'mandala','glass','orbit','horizons','sunset','alpine','meetup','radio','arcade','quiet','archive','help','terminal'
   ].filter(id => !templates.some(t => t.id === id));
   const archivedRecords = records => Object.fromEntries(archivedIds
     .filter(id => Object.hasOwn(records ?? {}, id)).map(id => [id, records[id]]));
@@ -368,6 +368,8 @@
         const item = stored.drafts?.[t.id];
         if (savedDefault && fields.every(key => typeof savedDefault[key] === 'string') && Object.hasOwn(palettes,savedDefault.palette)) {
           if (t.layout === 'split') restorePaneSettings(savedDefault);
+          if (savedDefault.screenprint) savedDefault.screenprint = Welcome.screenprintSettings(savedDefault.screenprint);
+          if (savedDefault.bbq) savedDefault.bbq = Welcome.bbqSettings(savedDefault.bbq);
           // Explicitly saved defaults from the original glass template
           // can predate the shape picker and have no design object at all.
           if (!savedDefault.glass && Welcome.selectedArtwork(t,savedDefault) === 'glass-902') {
@@ -394,6 +396,8 @@
             if (savedDefault?.glass?.shape === 'rose' || t.id !== 'glass') item.glass = {shape:'rose'};
             else if (item.title === 'The Rose Window') item.title = t.title;
           }
+          if (item.screenprint) item.screenprint = Welcome.screenprintSettings(item.screenprint);
+          if (item.bbq) item.bbq = Welcome.bbqSettings(item.bbq);
           drafts[t.id] = item;
           item.artworkBackground = t.layout !== 'split' && item.artworkBackground !== false;
           const knownArtwork = artworkGroups.some(group => group.options.some(option => option.id === item.backgroundArtwork));
@@ -769,6 +773,7 @@
     $('welcome-color-reset').disabled = !draft.welcomeBackground;
     if (!mandalaPanel.hidden) showRingControls();
     if (!maker2.panel.hidden) maker2.show();
+    if (!printStudio.panel.hidden) printStudio.show();
     if (!glassPanel.hidden) drawGlass();
     if (!stainedPanel.hidden) stainedStudio.draw(draft);
   }
@@ -1340,7 +1345,7 @@
     $(key + '-value').value = value + '%';
     $(key).setAttribute('aria-valuetext', value + '% transparent');
     if (key === 'backgroundTransparency') {
-      for (const id of ['stained-hidden-hint','cafe-hidden-hint','lantern-hidden-hint','clockwork-hidden-hint','mandala-hidden-hint','mandala2-hidden-hint','glass-hidden-hint','enchanted-hidden-hint','postcard-hidden-hint','garden-hidden-hint','aurora-hidden-hint','butterfly-hidden-hint','autumn-hidden-hint','city-hidden-hint','express-hidden-hint']) $(id).hidden = value !== 100;
+      for (const id of ['screenprint-hidden-hint','bbq-hidden-hint','stained-hidden-hint','cafe-hidden-hint','lantern-hidden-hint','clockwork-hidden-hint','mandala-hidden-hint','mandala2-hidden-hint','glass-hidden-hint','enchanted-hidden-hint','postcard-hidden-hint','garden-hidden-hint','aurora-hidden-hint','butterfly-hidden-hint','autumn-hidden-hint','city-hidden-hint','express-hidden-hint']) $(id).hidden = value !== 100;
     }
   }
   function showPaneLock(draft, lock) {
@@ -1886,16 +1891,21 @@
     'reset-city':'Restore the blue hour sky, full moon, train and ferry. Keep your colours and text.',
     'cafe-rain':'Set the number and brightness of raindrops on the glass. At zero the rain has stopped and the street is still wet.',
     'cafe-glow':'Dim the two brass lamps and the light they cast on the counter. At zero they are off.',
+    'cafe-view':'Choose a midnight view. Set the rain on the glass separately.',
+    'cafe-counter':'Choose a place setting. A brass stand makes room for the cup when the cat is asleep.',
     'cafe-mug':'Choose a cup and matching saucer for the counter.',
     'cafe-steam':'Show curls of steam above the coffee.',
     'cafe-cat':'Make room for a sleeping ginger tabby beside the cup.',
-    'reset-cafe':'Restore the rain, lights, jade cup, steam and sleeping cat. Keep your greeting, palette and layout.',
+    'reset-cafe':'Restore the street, plant and candle, rain, lamps, jade cup, steam and sleeping cat. Keep your greeting, palette and layout.',
     'lantern-shape':'Choose round, tall or diamond-shaped paper lanterns.',
     'lantern-colour':'Change the hanging lanterns and the glow of the floating lanterns.',
     'lantern-moon':'Choose a full, half or crescent moon, or hide the moon and its reflection.',
     'lantern-blossoms':'Dress the branches in cherry blossom and scatter petals over the river.',
     'lantern-floats':'Show floating lanterns and their trails of light on the river.',
-    'reset-lantern':'Restore the red round lanterns, full moon, blossoms and floating lights. Keep your words, palette and layout.',
+    'lantern-texture':'Choose still water, gentle ripples or a breeze that breaks the reflections into shorter glints.',
+    'lantern-reflection':'Adjust the light on the water. At 0% the moon, windows and lanterns stay lit.',
+    'lantern-density':'Choose 3, 10 or 16 floating lanterns. Switching them off keeps your choice.',
+    'reset-lantern':'Restore red round lanterns, a full moon, blossoms and ten floating lights on gentle ripples at 80% reflected light. Keep your words, palette and layout.',
     'enchanted-cottages':'Light the whole village, keep two neighbours or leave one cottage at the top of the path.',
     'enchanted-caps':'Pick a cap colour or let the roofs follow the palette accent.',
     'enchanted-fireflies':'Turn the firefly glow up, soften it or hide the lights. The lanterns stay lit.',
@@ -1903,13 +1913,17 @@
     'enchanted-waterfall':'Show the two cascades and the bright pool below them.',
     'enchanted-rabbit':'Let a rabbit peek out beside the path.',
     'reset-enchanted':'Restore the berry village, bright fireflies, owl, rabbit and waterfall. Keep your text, palette and layout.',
-    'postcard-destination':'Travel to the Amalfi Coast, Santorini or Mount Fuji. The skyline, village and flowers change together.',
+    'postcard-destination':'Travel to the Amalfi Coast, Santorini, Mount Fuji, the Moon or Palm Cove.',
     'postcard-paper':'Write on warm ivory, ruled blue paper or vintage kraft. The palette tints the stock.',
     'postcard-stamp':'Choose a miniature illustration for the perforated stamp, or leave it off.',
     'postcard-postmark':'Cancel the stamp with a coastal seal or a paper plane. Choose No postmark for a fresh stamp.',
     'postcard-hand':'Choose the lettering for the salutation, note and signature. Available fonts vary by device.',
     'postcard-border':'Frame the card with alternating red and blue stripes.',
     'postcard-boat':'Show the sailboat, its wake and the reflection on the water.',
+    'postcard-moonBase':'Show the Space Eggs terminal, launch tower and polished rocket.',
+    'postcard-moonDiner':'Show the WcDonald’s drive-through, its golden W and the astronaut’s hot chips.',
+    'postcard-moonVehicle':'Park a lunar pickup on the Moon, turn it into a wedge of cheese or leave the tracks clear.',
+    'postcard-moonNote':'Choose a note from Sincere to Peak Dad. You can edit every word in Postcard note.',
     'reset-postcard':'Bring back the Amalfi Coast, sailboat, air mail stripes, ivory paper, lighthouse and coastal postmark. Keep your words and layout.',
     'aurora-intensity':'Show bright or soft northern lights, or keep just the night sky.',
     'aurora-colour':'Choose the colour of the curtains of light and their reflection in the fjord.',
@@ -1921,11 +1935,12 @@
     'reset-aurora':'Restore the green aurora, crescent, shooting stars, lit cabins and fishing boat. Keep your text, palette and layout.',
     'clockwork-hour':'Set the short hand on the twelve-hour dial.',
     'clockwork-minute':'Set the long hand. The hour hand advances with the minutes.',
+    'clockwork-face':'Change the dial markings and keep the hands at the same time.',
     'clockwork-finish':'Change the metal on the watch, wheels and fittings.',
     'clockwork-gears':'Arrange the exposed gears around the pocket watch.',
     'clockwork-main':'Light the large amber bulb.',
     'clockwork-pilot':'Light the small bulb beside the pressure gauges.',
-    'reset-clockwork':'Return to 10:10, polished brass, the wheel train and both bulbs lit. Keep your words, palette and layout.',
+    'reset-clockwork':'Return to the original face at 10:10, polished brass, the wheel train and both bulbs lit. Keep your words, palette and layout.',
     'autumn-fox':'Choose a fox pose or leave the clearing open.',
     'autumn-coat':'Choose a natural coat or borrow the accent from your palette.',
     'autumn-scarf':'Add a striped scarf. It tucks out of sight when the fox curls up.',
@@ -1964,6 +1979,7 @@
     'garden-open':'Swing both iron gates open along the path.',
     'garden-lamps':'Light the two gate lanterns and the cottage windows.',
     'garden-arch':'Train roses, wisteria or ivy over the arch, or show the bare ironwork.',
+    'garden-iron':'Choose the ironwork on both leaves of the gate. Try each pattern open and closed.',
     'garden-left':'Plant the bed on the left of the path.',
     'garden-right':'Plant the bed on the right of the path.',
     'garden-butterflies':'Show a blue butterfly above the far hedge.',
@@ -2458,6 +2474,18 @@
       const change=()=>{
         const value=input.type==='checkbox'?input.checked:input.type==='range'?input.valueAsNumber:input.value;
         apply({...current(),[input.name]:value});
+        // WebKit can miss the final srcdoc navigation when arrow keys
+        // change several glass options in succession. Only retry a settled
+        // preview that is still showing an earlier edit.
+        if(input.type==='select-one'&&navigator.userAgent.includes('JavaFX/')){
+          const requested=revision;
+          setTimeout(()=>{
+            if(requested!==revision)return;
+            const doc=$('frame').contentDocument,shown=doc?.getElementById('preview-content');
+            if(doc?.readyState==='complete'&&shown&&shown.dataset.revision!==String(requested))
+              renderPreview(previewDraft,html);
+          },500);
+        }
       };
       if(input.type==='range'||input.type==='color')input.oninput=change;
       else input.onchange=change;
@@ -2540,7 +2568,7 @@
       if(tool==='sample')return [pane];
       if(mode.value==='dye')return panes.filter(p=>p.dataset.tone===tone);
       if(mode.value==='area')return panes.filter(p=>p.dataset.cut.split('-')[0]===cut.split('-')[0]);
-      if(mode.value==='pair'&&/^[lr](reeds|vine|chapel|steps)-/.test(cut))
+      if(mode.value==='pair'&&Welcome.stainedSide(cut.split('-')[0]))
         return panes.filter(p=>p.dataset.cut.slice(1)===cut.slice(1));
       return [pane];
     }
@@ -2953,12 +2981,16 @@
       }
     }
     function change(input) {
-      const draft = drafts[selected.id];
+      const draft = drafts[selected.id], previous = draft[key];
       if (input) {
         const value = input.type === 'checkbox' ? input.checked : input.type === 'range' ? input.valueAsNumber : input.value;
         draft[key] = normalise({...draft[key],[input.name]:value});
       } else if (selected.defaults?.[key]) draft[key] = normalise(selected.defaults[key]);
       else delete draft[key];
+      if (key === 'postcard' && selected.id === 'postcard') {
+        Welcome.updatePostcardNote(selected,draft,previous);
+        if ($('body').value !== draft.body) $('body').value = draft.body;
+      }
       show(draft);
       if (key === 'postcard' && selected.id === 'postcard') {
         refreshFormats(draft);
@@ -3036,7 +3068,9 @@
   for (const input of document.querySelectorAll('#lantern-settings select')) {
     for (const [value,label] of Object.entries(Welcome.lanternOptions[input.name])) input.add(new Option(label,value));
   }
-  const lanternShow = sceneControls('lantern',Welcome.lanternSettings);
+  const lanternShow = sceneControls('lantern',Welcome.lanternSettings,settings=>{
+    $('lantern-density').disabled = !settings.floats;
+  });
   for (const input of document.querySelectorAll('#aurora-settings select')) {
     for (const [value,label] of Object.entries(Welcome.auroraOptions[input.name])) input.add(new Option(label,value));
   }
@@ -3133,12 +3167,37 @@
     $('clockwork-minute').add(new Option(value,value));
   }
   const showClockwork = sceneControls('clockwork',Welcome.clockworkSettings);
-  for (const input of document.querySelectorAll('#postcard-settings select')) {
-    for (const [value,label] of Object.entries(Welcome.postcardOptions[input.name])) input.add(new Option(label,value));
+  const moonNote = $('postcard-moonNote');
+  for (const [id,label] of Object.entries(Welcome.postcardNoteChoices)) moonNote.add(new Option(label,id));
+  moonNote.onchange = () => {
+    const draft = drafts[selected.id];
+    if (!Welcome.selectPostcardNote(selected,draft,moonNote.value)) return;
+    $('body').value = draft.body;
+    renderOutput();
+    save();
+  };
+  for (const input of document.querySelectorAll('#postcard-settings select[name]')) {
+    const choices = input.name === 'moonVehicle' ? Welcome.postcardMoonVehicles : Welcome.postcardOptions[input.name];
+    for (const [value,label] of Object.entries(choices)) input.add(new Option(label,value));
   }
-  const postcardControls = sceneControls('postcard',Welcome.postcardSettings);
+  const postcardControls = sceneControls('postcard',Welcome.postcardSettings,settings=>{
+    $('postcard-sail').hidden = settings.destination === 'moon';
+    $('postcard-moon').hidden = settings.destination !== 'moon';
+    $('postcard-moon-note').hidden = selected.id !== 'postcard' || settings.destination !== 'moon';
+    if (!$('postcard-moon-note').hidden) moonNote.value = Welcome.postcardNoteChoice(drafts[selected.id]);
+  });
   const showCity = sceneControls('city',Welcome.citySettings);
   const showExpress = sceneControls('express',Welcome.expressSettings);
+
+  const printStudio=installScreenprint({
+    draft:()=>drafts[selected.id],own:()=>selected.id==='screenprint',showRange,
+    commit(){renderOutput();save();}
+  });
+
+  const bbqStudio=installBBQ({
+    draft:()=>drafts[selected.id],host:()=>selected.id,
+    commit(){renderOutput();save();}
+  });
 
   function templateArtwork() {
     const original = selected.backgroundArtwork || selected.art;
@@ -3174,6 +3233,30 @@
     if (illustration === 'city') showCity(draft);
     $('express-settings').hidden = illustration !== 'express-moonlight';
     if (illustration === 'express-moonlight') showExpress(draft);
+    printStudio.panel.hidden = illustration !== 'screenprint';
+    if (!printStudio.panel.hidden) {
+      const own=selected.id==='screenprint';
+      const anchor=own ? $('welcome-background') : $('backgroundTransparency-control');
+      if(anchor.nextElementSibling!==printStudio.panel)anchor.after(printStudio.panel);
+      if(own){
+        const action=$('reset-illustration');
+        action.hidden=action.disabled=false;
+        action.onclick=()=>{closeReset(true);printStudio.reset();};
+      }
+      printStudio.show();
+    }
+    bbqStudio.panel.hidden = illustration !== 'bbq';
+    if (!bbqStudio.panel.hidden) {
+      const own=selected.id==='bbq';
+      const anchor=own ? $('welcome-background') : $('backgroundTransparency-control');
+      if (anchor.nextElementSibling!==bbqStudio.panel) anchor.after(bbqStudio.panel);
+      if (own) {
+        const action=$('reset-illustration');
+        action.hidden=action.disabled=false;
+        action.onclick=()=>{closeReset(true);bbqStudio.reset();};
+      }
+      bbqStudio.show();
+    }
     maker2.panel.hidden = illustration !== 'mandala2';
     if (!maker2.panel.hidden) {
       const anchor=selected.art===illustration ? $('welcome-background') : $('backgroundTransparency-control');
@@ -3380,6 +3463,7 @@
   });
   function renderOutput() {
     clearTimeout(feedbackTimer);
+    if (!bbqStudio.panel.hidden) bbqStudio.arrange();
     $('feedback').hidden = true;
     $('copy').querySelector('span').textContent = 'Copy HTML';
     const draft = drafts[selected.id];
@@ -3389,7 +3473,7 @@
     html = output.html;
     if (!$('butterfly-settings').hidden) showFlightSize(output);
     const size = measure(html);
-    const problem = issues(draft,size);
+    const problem = issues(draft,size,selected);
     const format = n => n.toLocaleString('en-US');
     for (const [key,max] of [['html',Welcome.htmlLimit],['bytes',Welcome.htmlLimit],['text',Welcome.textLimit]]) {
       $(key+'-meter').max = max;
@@ -3407,6 +3491,7 @@
     renderPreview(draft,html);
   }
   function renderPreview(draft,markup) {
+    const verifySwitch = previewDraft !== draft && selected.id === 'butterfly' && navigator.userAgent.includes('JavaFX/');
     revision++;
     previewDraft = draft;
     $('contrast-warning').setAttribute('aria-busy','true');
@@ -3416,7 +3501,7 @@
     // The outer preview stage scrolls. A temporary inner scrollbar can narrow
     // a tall scene while the frame still has the previous ratio's height.
     const previewHeightStyles = '#preview-content{display:flow-root}#preview-room-space{height:120px}' +
-      (selected.id === 'stained' || selected.id === 'clockwork' || selected.id === 'enchanted' || selected.id === 'mandala2' ? 'html{overflow-y:hidden}' : '') +
+      (selected.id === 'bbq' || selected.id === 'screenprint' || selected.id === 'stained' || selected.id === 'clockwork' || selected.id === 'enchanted' || selected.id === 'cinema' || selected.id === 'mandala2' ? 'html{overflow-y:hidden}' : '') +
       (selected.layout === 'split'
         ? '#preview-content>.notify{display:flow-root}#preview-content>.notify>div:first-child{height:var(--preview-welcome-height, auto);box-sizing:border-box}#preview-content>.notify>div:first-child>.POSITIONRELATIVE{height:100%}#preview-content.measure-natural-height>.notify>div:first-child{height:auto}#preview-content.measure-natural-height>#preview-room-space{height:0}'
         : '');
@@ -3432,8 +3517,26 @@
         'body>div>div:last-child>div>table>tbody>tr[style]{display:none}' +
         '</style></head><body>' + sample + '</body></html>';
     } else miniPreview.removeAttribute('srcdoc');
-    $('frame').srcdoc = previewHead + previewHeightStyles +
+    const page = previewHead + previewHeightStyles +
       '</style></head><body id="content"><div id="preview-content" data-revision="' + revision + '" style="display:flow-root"><div class="notify">' + sample + '</div><div id="preview-room-space" aria-hidden="true"></div></div></body></html>';
+    // A rapid return from another template can leave WebView displaying the
+    // previous document even though srcdoc already contains the new welcome.
+    // Retry once after loading settles. A later edit or switch always wins.
+    if (verifySwitch) {
+      const expected = revision;
+      setTimeout(() => {
+        if (revision !== expected) return;
+        const frame = $('frame'), doc = frame.contentDocument;
+        if (doc?.readyState === 'complete' && doc.getElementById('preview-content')?.dataset.revision !== String(expected))
+          frame.srcdoc += '\n';
+      },1500);
+    }
+    // Keep source, capacity and storage synchronous. A single slider drag
+    // can otherwise create multiple superseded print documents per frame.
+    if(selected.id==='screenprint'){
+      const version=revision;
+      requestAnimationFrame(()=>{if(version===revision)$('frame').srcdoc=page;});
+    }else $('frame').srcdoc=page;
   }
   function switchView(next) {
     view = next;
@@ -3447,6 +3550,10 @@
     $(key).addEventListener('input',() => {
       const d=drafts[selected.id];
       d[key] = $(key).value;
+      if (key === 'body' && selected.id === 'postcard') {
+        Welcome.editPostcardNote(selected,d);
+        moonNote.value = 'own';
+      }
       if (key === 'heading' && selected.layout !== 'split') {
         const marker = document.querySelector('.notes-marker [aria-expanded=true]');
         const draft = drafts[selected.id];
@@ -3811,7 +3918,7 @@
     const markup = renderedFragment(doc, welcome);
     // Substituting names and inlining preview styles can increase the size.
     // Validate the exact fragment before either clipboard path runs.
-    const problem = issues(drafts[selected.id],measure(markup));
+    const problem = issues(drafts[selected.id],measure(markup),selected);
     if (problem) {
       clearTimeout(feedbackTimer);
       $('feedback').textContent = 'Formatted welcome could not be copied. ' + problem;
@@ -3903,6 +4010,7 @@
     if (!colour) return renderPreview(original,html);
     const draft = {...original};
     if (id === 'welcome-color') draft.welcomeBackground = colour;
+    else if (id.startsWith('screenprint-')) draft.screenprint={...draft.screenprint,[input.name]:colour};
     else if (id === 'mandala2-colour') draft.mandala2=maker2.paint(colour);
     else if (id === 'stained-lead') draft.stained = {...draft.stained,lead:colour};
     else if (id.startsWith('glass-')) draft.glass = {...draft.glass,[input.name]:colour};

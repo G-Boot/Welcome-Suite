@@ -1,13 +1,13 @@
-# Filetopia Welcome Suite development
+# Welcome Scenes development
 
 ## Start here
 
-This snapshot contains two independent offline editors. Read README.md for the user workflow and fx/README.md for the JavaFX bridge. If asked to integrate these editors, expose two distinct entry points and keep the existing client editor available until the developer approves replacement. Work in a development checkout with disposable profiles. Do not overwrite an installed client, apply changes to a live room or publish builds during testing.
+Welcome Scenes replaces Welcome Templates. The standalone deliverable is dist/index.html. Keep the creator build key, saved workspace and client bridge compatible. The existing client references Designer separately. Preserve that integration until its maintainer has migrated it. Use disposable profiles and keep installed copies, live rooms and real drafts untouched.
 
 | App | Entry source | Browser and WebView page | Standalone Linux launcher |
 |---|---|---|---|
-| Creator | src/creator/index.html | dist/index.html | dist/Welcome Creator FX |
-| Designer | src/designer/index.html | dist/welcome-designer.html | dist/Welcome Designer FX |
+| Welcome Scenes | src/creator/index.html | dist/index.html | dist/Welcome Creator FX |
+| Legacy Designer | src/designer/index.html | dist/welcome-designer.html | dist/Welcome Designer FX |
 
 ## Shared repository
 
@@ -29,9 +29,9 @@ node --test tests/client-browser.cjs
 
 Edit src, never the generated pages. For an isolated editor change use node build.cjs creator or node build.cjs designer. Rebuild both after shared changes. Rebuild the JAR and both launcher scripts after editing fx. Set JAVAC and JAR if needed. Keep the two HTML pages self-contained. The JavaFX runtime and Filetopia libraries come from the host.
 
-- Creator has ten active cards. Its gallery lives in src/creator/gallery.js. The archive directory preserves optional artwork and older cards. Leave these shelved unless requested.
+- Welcome Scenes has 17 active cards. Its renderer and editor live in src/creator/templates.js and src/creator/studio.js. Its gallery lives in src/creator/gallery.js. The archive directory preserves optional artwork and older cards. Leave these shelved unless requested.
 - Designer uses src/designer/canvas.html, designer.js and designer.css for direct editing, picture.js for photos and project.js for editable projects. Preserve the stable picture ID, old Picture Studio files and the shared draft between canvas and Form view.
-- Shared editor controls and bridge hooks live in src/shared/editor.html and studio.js. The model, validation, artwork and export are in templates.js. Storage routing is in workspace-state.js.
+- Legacy editor controls and bridge hooks live in src/shared/editor.html and studio.js. The model, validation, artwork and export are in templates.js. Storage routing is in workspace-state.js.
 
 ## Client compatibility
 
@@ -53,9 +53,6 @@ Read [Support’s integration notes](client/README.md) before changing exported 
 - Preserve both limits of 60,000 UTF-16 units and 60,000 UTF-8 bytes. Keep SVG sanitisation and host validation intact. Check StaticSvg, RICH and CHAT separately against the target build. Direct CHAT can strip SVGs or separate images from captions.
 - Report versions, tests, compatibility differences and remaining gaps. The included tests are focused regressions. Client integration, full policy validation and catalogue-wide layout verification remain separate. Earlier long-text testing found wrapping failures, so recheck narrow layouts before release.
 
-## Two-way .ftwelcome exchange
+## Editable project files
 
-1. Replace both bundled HTML resources together and review fx/README.md for the new saveWelcome hook. For the standalone pair keep the new welcome-fx.jar next to the pages. Use the native save dialog and a standard file input for Open. The two apps must retain separate user profiles.
-2. In Creator, Save welcome exports the selected design. Open it from Designer’s three-dot menu, edit the message or palette, save a second file and open it back in Creator. Check Open in editor and Undo. Repeat starting with a layered Designer project. Verify both unchanged exports byte for byte. Never send the editable file to Room Properties.
-3. The shared exchange editor renders the source model. Designer’s separate Make canvas copy action reflows template copy into layers. It is a conversion, so preserve the template file for exact recovery. No direct window-to-window API is required. Deny unsupported formats and missing libraries. Confirm external images before loading and preserve both HTML limits.
-4. See src/shared/exchange.js, exchange-ui.js, studio.js and tests/exchange.test.cjs. The included tests exercise both native renderers, rich text, scene data, hidden layers, palette conflicts and invalid inputs. Test host file dialogs inside your client before release.
+Use the version 1 scene format in src/creator/exchange.js. Test Save welcome, Open welcome, Open in editor and Undo with scene-specific controls, a custom palette and an explicit message. Check the room export after reopening. Scenes rejects freeform projects. Keep saved files separate from room HTML. Test host file dialogs in the client harness before release.

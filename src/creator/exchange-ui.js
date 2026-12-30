@@ -76,7 +76,7 @@ function installWelcomeExchange(api){
     revision++;
     markup=Welcome.generate(template,draft);
     const size=Welcome.measure(markup);
-    const issue=Welcome.issues(draft,size);
+    const issue=Welcome.issues(draft,size,template);
     status.textContent=issue||size.bytes.toLocaleString('en-US')+' / 60,000 bytes'+(dirty?' · Unsaved changes':'');
     const warning=positionWarning(draft),compatibility=$('exchange-compatibility');
     compatibility.hidden=!warning;
@@ -150,7 +150,7 @@ function installWelcomeExchange(api){
     saved=current=JSON.stringify(draft);
     history();
     $('exchange-title').textContent=template.name+' · Templates';
-    $('exchange-hint').textContent='Edit a separate copy here. Save welcome keeps the original Templates layout, including hidden content. Open in editor replaces the current '+template.name+' draft. You can undo it.';
+    $('exchange-hint').textContent='Edit a separate copy here. Save welcome keeps the original scene layout, including hidden content. Open in editor replaces the current '+template.name+' draft. You can undo it.';
     use.onclick=()=>{
       if(project!==result||!dialog.open)return;
       if(version!==WelcomeReview.version()||!unchanged()){
@@ -162,6 +162,8 @@ function installWelcomeExchange(api){
         project.palette=null;
       }
       dialog.close();
+      // Imported wording belongs to the author even if it matches the coastal example.
+      Welcome.editPostcardNote(template,project.draft);
       api.apply(template,project.draft);
     };
     controls();

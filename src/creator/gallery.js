@@ -1,29 +1,15 @@
 'use strict';
 
-// Only Templates has a paged library. The shared form owns the selected draft.
+// Welcome Scenes has a paged library. The shared form owns the selected draft.
 function installCreatorGallery({current,select,defaultDraft,previewDocumentHead,icon}) {
   const {templates,generate} = Welcome;
   const $ = id => document.getElementById(id);
   $('template-count').textContent = templates.length;
-  $('prev').dataset.tip = 'Show the previous group of templates without changing your draft.';
-  $('next').dataset.tip = 'Show the next group of templates without changing your draft.';
+  $('prev').dataset.tip = 'Show the previous group of scenes without changing your draft.';
+  $('next').dataset.tip = 'Show the next group of scenes without changing your draft.';
 
   // Move gallery cards independently of the artwork picker and saved template IDs.
   const galleryTemplates = templates.slice();
-  function moveGalleryCard(id,position) {
-    const from = galleryTemplates.findIndex(t => t.id === id);
-    if (from < 0) return;
-    const [card] = galleryTemplates.splice(from,1);
-    galleryTemplates.splice(position-1,0,card);
-  }
-  // Keep both generations together on the second page, independent of
-  // the optional archive and the order in the shared artwork picker.
-  moveGalleryCard('stained',5);
-  moveGalleryCard('glass',6);
-  moveGalleryCard('mandala',7);
-  moveGalleryCard('mandala2',8);
-  moveGalleryCard('cinema',9);
-  moveGalleryCard('ocean',10);
   let page = 0;
 
   function fitThumbnail(cover) {
@@ -35,6 +21,13 @@ function installCreatorGallery({current,select,defaultDraft,previewDocumentHead,
     const bounds = cover.getBoundingClientRect();
     // A saved welcome can be narrower than the room and centred within it.
     const width = welcome.firstElementChild?.getBoundingClientRect().width || frame.offsetWidth;
+    if (cover.dataset.print) {
+      // Keep both the channel name and the lower greeting on a tall print.
+      const fit=Math.min(bounds.width/width,bounds.height/Math.max(1,frame.offsetHeight));
+      const left=(bounds.width-width*fit)/2,top=(bounds.height-frame.offsetHeight*fit)/2;
+      frame.style.transform='translate('+left+'px,'+top+'px) scale('+fit+')';
+      return;
+    }
     const scale = bounds.width / width;
     const offset = Math.max(0, (frame.offsetHeight * scale - bounds.height) / 2);
     frame.style.transform = 'translateY(' + offset + 'px) scale(' + scale + ')';
@@ -46,6 +39,7 @@ function installCreatorGallery({current,select,defaultDraft,previewDocumentHead,
 
   function showThumbnail(cover, template) {
     const draft = defaultDraft(template);
+    if(template.id==='screenprint')cover.dataset.print='true';
     cover.style.backgroundColor = Welcome.welcomePalette(draft)[1];
     const frame = document.createElement('iframe');
     frame.sandbox = 'allow-same-origin';
@@ -79,7 +73,7 @@ function installCreatorGallery({current,select,defaultDraft,previewDocumentHead,
       const card = document.createElement('button');
       const active = !starting() && t.id === current().id;
       card.className = 'template';
-      card.dataset.tip = 'Open ' + t.name + '. Each template keeps its own draft when you switch.';
+      card.dataset.tip = 'Open ' + t.name + '. Each scene keeps its own draft when you switch.';
       card.setAttribute('aria-pressed',String(active));
       card.setAttribute('aria-label',t.name + ', ' + t.type);
       card.innerHTML = '<span class="thumbnail" aria-hidden="true"></span><span class="card-caption"><b>' + t.name + '</b><small>' + t.type + '</small></span>' +

@@ -54,12 +54,24 @@ test('the two portable files expose only their own application, with shared artw
   assert.deepEqual(Array.from(b.studio.templates,t=>t.id), ['picture']);
   assert.equal(b.studio.templates[0].name,'Welcome Designer');
   assert.doesNotMatch(a.html, /Open in Canvas|Welcome Canvas|designer-backup|open-designer|canvas-view|installCanvasView|canvasCopy|part-panel/);
-  assert.match(a.html, /<title>Welcome Templates · Filetopia FX<\/title>/);
+  assert.match(a.html, /<title>Welcome Scenes · Filetopia FX<\/title>/);
   const artwork = model => model.artworkGroups.flatMap(group => group.options.map(o => o.id));
   for (const id of artwork(b.studio)) assert.ok(artwork(a.studio).includes(id), id);
 });
 
-test('Templates reopens each scene with its own renderer and rejects freeform projects', () => {
+test('Welcome Scenes gallery order and saved scene IDs', () => {
+  const model = require('../src/creator/templates.js');
+  const order = ['signal','garden','ocean','postcard','express','butterfly','cafe','lantern',
+    'autumn','bbq','aurora','enchanted','cinema','clockwork','stained','screenprint','mandala2'];
+  const archived = require('../archive/creator-templates/selection.json');
+  assert.deepEqual(model.templates.filter(t => !Object.hasOwn(archived,t.id)).map(t => t.id),order);
+  for (const [id,name] of Object.entries({postcard:'Postcards',mandala2:'Mandala',screenprint:'Screenprint'})) {
+    assert.equal(model.exchangeTemplate(id).name,name);
+  }
+  assert.equal(model.postcardOptions.destination.beach,'Palm Cove');
+});
+
+test('Scenes reopens each scene with its own renderer and rejects freeform projects', () => {
   const model = require('../src/creator/templates.js');
   const script = fs.readFileSync(path.resolve(__dirname, '../src/creator/exchange.js'), 'utf8');
   const files = vm.runInNewContext(script + ';WelcomeExchange', {Welcome:model, TextEncoder});

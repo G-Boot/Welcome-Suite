@@ -1,17 +1,17 @@
-# Welcome Creator and Welcome Designer in Filetopia FX
+# Welcome Scenes in Filetopia FX
 
 ## Run locally
 
-From the project directory on this Linux desktop, choose one launcher.
+Run Welcome Scenes with the existing Creator launcher. Its filename and profile directory stay the same so previous drafts remain available. The legacy Designer launcher is listed for existing client installations.
 
 | Launcher | Page | Use |
 |---|---|---|
-| `"./dist/Welcome Creator FX"` | [index.html](../dist/index.html) | Choose a template and customise the welcome |
+| `"./dist/Welcome Creator FX"` | [index.html](../dist/index.html) | Choose a scene and customise the welcome |
 | `"./dist/Welcome Designer FX"` | [welcome-designer.html](../dist/welcome-designer.html) | Create a layered welcome on the canvas |
 
 Keep each launcher with its own HTML file and `welcome-fx.jar`. Each application can be copied separately with those two dependencies. The launchers read the installed Java runtime and Filetopia 904 libraries. They do not replace installed files or open a live room. Set `FXJAVA` to the runtime's Java executable and `FLIB` to the directory of Filetopia JavaFX jars if installed elsewhere.
 
-Creator uses `~/.local/share/filetopia-welcome-creator/webview`. Designer retains `~/.local/share/filetopia-welcome-studio/webview` so it can recover the earlier FX canvas draft, saved blocks and defaults. Close the previous Picture Studio FX window before launching Designer. Creator and Designer can run together.
+Welcome Scenes uses `~/.local/share/filetopia-welcome-creator/webview`. Designer retains `~/.local/share/filetopia-welcome-studio/webview` so it can recover the earlier FX canvas draft, saved blocks and defaults. Close the previous Picture Studio FX window before launching Designer. Creator and Designer can run together.
 
 In **Welcome Designer**, press Ctrl+V in **Design** to insert an image layer. To replace the background, select **Backdrop** before pasting. **Layer → Copy image** puts a layer on the system clipboard. Ctrl+S saves an editable project. Both applications support **Copy HTML** for **Room Properties → Welcome Message → Edit HTML**. Save the room there.
 

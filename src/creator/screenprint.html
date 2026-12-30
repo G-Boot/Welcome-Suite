@@ -1,0 +1,62 @@
+<section id="screenprint-settings" aria-labelledby="screenprint-heading" hidden>
+  <div class="control-group-heading"><span id="screenprint-heading">Screenprint</span></div>
+  <small id="screenprint-hidden-hint" class="color-hint" hidden>Lower artwork transparency to see your print.</small>
+  <div class="field">
+    <label for="screenprint-name">Channel lettering</label>
+    <div class="print-name-row">
+      <input type="text" id="screenprint-name" name="name" placeholder="$channel" spellcheck="false" aria-describedby="screenprint-status" data-tip="Leave empty for the live channel. Type a short name to draw it in the illustration.">
+      <button type="button" id="screenprint-live" data-tip="Clear the fixed name. Filetopia supplies the room name when people arrive.">Use live name</button>
+    </div>
+    <small class="color-hint" id="screenprint-status" role="status"></small>
+  </div>
+  <div class="screenprint-grid-note">
+    <output id="screenprint-choice"></output>
+    <label><input type="checkbox" id="screenprint-overlap" aria-controls="screenprint-studies" data-tip="Layer the print cards or line them up in a straight grid. The welcome stays the same." checked> Overlap prints</label>
+  </div>
+  <div class="aspect-ratio-options screenprint-grid" id="screenprint-studies" role="group" aria-label="Print designs. Use arrow keys, Home or End."></div>
+  <div class="print-pair">
+    <label>Lettering<select id="screenprint-lettering" class="editor-select" name="lettering" data-tip="Curve a short fixed name around the design, or keep the exact case in room text."></select></label>
+    <label>Inks<select id="screenprint-inks" class="editor-select" name="inks" data-tip="Select a set of printing colours. Custom ink swatches take priority."></select></label>
+    <label>Keyline<select id="screenprint-keyline" class="editor-select" name="keyline" data-tip="Change the weight of the printed contours."></select></label>
+    <label>Surface<select id="screenprint-finish" class="editor-select" name="finish" data-tip="Try a solid colour, printed dots or worn patches."></select></label>
+  </div>
+  <div class="pane-visibility" id="screenprint-driver-field" hidden>
+    <button type="button" id="screenprint-arch" data-tip="Set one ink and arch the name around the hot rod. Your caption, name and greeting stay.">One-ink arch</button>
+    <label><input type="checkbox" id="screenprint-driver" name="driver" data-tip="Give the hot rod a frill-neck lizard at the wheel."> Wild driver</label>
+  </div>
+  <div class="print-pair">
+    <div id="screenprint-caption-field" class="field">
+      <label for="screenprint-caption">Short caption</label>
+      <input id="screenprint-caption" type="text" name="caption" spellcheck="false" pattern="[A-Za-z0-9 &amp;!+.'#\x2F\x2D]{0,18}" aria-describedby="screenprint-copy-hint" data-tip="Replace the small printed words. A blank field restores this design’s caption.">
+    </div>
+    <div class="field" id="screenprint-year-field">
+      <label for="screenprint-year">Year</label>
+      <input type="text" id="screenprint-year" name="year" inputmode="numeric" pattern="[0-9]{0,4}" aria-describedby="screenprint-copy-hint" data-tip="Enter up to four digits or leave the year blank.">
+    </div>
+    <label>Name position<select id="screenprint-placement" name="placement" class="editor-select" data-tip="Fit the channel name into the illustration, above it or just above the greeting."></select></label>
+    <label>Illustration<select id="screenprint-scene" name="scene" class="editor-select" data-tip="Strip back the surroundings or mirror just the picture. Your words stay readable."></select></label>
+  </div>
+  <small id="screenprint-copy-hint" class="color-hint">Captions take up to 18 letters A–Z, digits, spaces or &amp; ! + . ' # / -</small>
+  <div class="pane-visibility">
+    <label><input type="checkbox" id="screenprint-showCaption" name="showCaption" data-tip="Hide the short slogan without clearing it."> Show caption</label>
+    <label><input type="checkbox" id="screenprint-ornaments" name="ornaments" data-tip="Add details along the edges of the print."> Ornaments</label>
+  </div>
+  <div class="print-pair">
+    <div class="pane-range">
+      <label for="screenprint-nameSize">Name size <output for="screenprint-nameSize"></output></label>
+      <input id="screenprint-nameSize" type="range" min="22" max="56" step="1" name="nameSize" data-tip="Adjust the size of live names or the height of drawn capitals.">
+    </div>
+    <div class="pane-range">
+      <label for="screenprint-scale">Print size <output for="screenprint-scale"></output></label>
+      <input id="screenprint-scale" type="range" min="75" max="100" step="1" name="scale" data-unit="%" data-tip="Leave more paper around the centrepiece.">
+    </div>
+  </div>
+  <div class="palette-actions print-swatches">
+    <label for="screenprint-hot">Warm ink</label>
+    <input type="color" id="screenprint-hot" name="hot" data-tip="Choose a custom warm spot colour.">
+    <label for="screenprint-cool">Cool ink</label>
+    <input type="color" id="screenprint-cool" name="cool" data-tip="Pick the cool colour, or the main ink for a one- or two-ink print.">
+    <button id="screenprint-auto" type="button" data-tip="Follow the selected ink set again.">Auto inks</button>
+    <button type="button" id="reset-screenprint" data-tip="Restore Last Light and its inks. Keep your name, caption, year, greeting and layout.">Reset print</button>
+  </div>
+</section>

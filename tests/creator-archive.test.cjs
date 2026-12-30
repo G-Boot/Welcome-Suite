@@ -38,7 +38,7 @@ test('Creator cards and optional artwork can be restored independently of Design
     const model = load();
     const creator = load('creator');
     assert.equal(creator.templates.length,large ? 28 : 17);
-    assert.equal(creator.artworkGroups[0].options.length,library === 'creator-artwork' ? 18 : fullArt ? 68 : 26);
+    assert.equal(creator.artworkGroups[0].options.length,library === 'creator-artwork' ? 20 : fullArt ? 70 : 28);
     assert.ok(!creator.templates.some(t => t.id === 'picture'));
     assert.equal(model.templates.length,large ? 22 : 11);
     assert.equal(model.artworkGroups[0].options.length,library === 'creator-artwork' ? 11 : fullArt ? 61 : 19);

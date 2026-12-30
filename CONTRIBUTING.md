@@ -1,6 +1,8 @@
 # Working together on Welcome Suite
 
-Use [main](https://github.com/G-Boot/Welcome-Suite/tree/main) for the agreed version of both editors and the client integration. Use [development](https://github.com/G-Boot/Welcome-Suite/tree/development) for work in progress.
+Use [main](https://github.com/G-Boot/Welcome-Suite/tree/main) for the agreed version of Welcome Scenes and its client integration. Use [development](https://github.com/G-Boot/Welcome-Suite/tree/development) for work in progress.
+
+For Welcome Scenes, edit `src/creator/` and build with `node build.cjs creator`. The public name changed from Welcome Templates. Keep the existing build target and stored scene IDs. Treat client integration and legacy Designer changes as separate work.
 
 ## Start a change
 

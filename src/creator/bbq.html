@@ -1,0 +1,35 @@
+<section id="bbq-settings" aria-labelledby="bbq-heading" hidden>
+  <div class="control-group-heading"><span id="bbq-heading">Backyard BBQ</span></div>
+  <small id="bbq-hidden-hint" class="color-hint" hidden>Lower the artwork transparency from 100% to see the barbecue.</small>
+  <label for="bbq-setting">Setting</label>
+  <select id="bbq-setting" name="setting" data-tip="Try another setting. Your own plate comes with you."></select>
+  <div id="bbq-views" class="bbq-strip" role="group" aria-label="View"></div>
+  <div class="pane-visibility" id="bbq-yard" role="group" aria-label="Around the yard">
+    <label><input type="checkbox" id="bbq-cricket" name="cricket" data-tip="Bring out the stumps for a game of backyard cricket."> Cricket</label>
+    <label><input type="checkbox" id="bbq-roos" name="roos" data-tip="Invite a kangaroo and her joey to watch from the lawn."> Kangaroos</label>
+    <label><input type="checkbox" id="bbq-hoist" name="hoist" data-tip="Hang a tea towel and the washing on the rotary clothesline."> Rotary line</label>
+    <label><input type="checkbox" id="bbq-cornhole" name="cornhole" data-tip="Set up a cornhole board and beanbags on the lawn."> Cornhole</label>
+  </div>
+  <div class="bbq-label"><b id="bbq-spread">Local spread</b>
+    <button type="button" id="bbq-local" data-tip="Switch between your own plate and the local spread without losing a dish." hidden></button>
+  </div>
+  <small id="bbq-help">Choose a place, then pick the food and how well it’s cooked.</small>
+  <div id="bbq-places" class="bbq-grid" role="group" aria-label="Six places on the grill" aria-describedby="bbq-help"></div>
+  <div class="bbq-label"><b id="bbq-selected" aria-live="polite" aria-atomic="true"></b>
+    <button type="button" id="bbq-clear" data-tip="Leave just this place empty.">Clear place</button>
+  </div>
+  <div id="bbq-heat" class="bbq-strip" role="group" aria-label="How well cooked"></div>
+  <div class="bbq-strip" id="bbq-actions">
+    <button type="button" id="bbq-choose" aria-expanded="false" aria-controls="bbq-food" data-tip="See all 18 foods. Use the arrow keys to browse, Enter to choose or Escape to go back.">Choose food</button>
+    <button type="button" id="bbq-silly" aria-expanded="false" aria-controls="bbq-food" data-tip="Jump to the pineapple, holiday spud, marshmallow and flying doughnut.">For a laugh</button>
+  </div>
+  <small id="bbq-menu-help" hidden>Use the arrow keys to browse. Press Enter to choose or Escape to close.</small>
+  <div id="bbq-food" class="bbq-grid" role="group" aria-label="Choose food for the selected place" aria-describedby="bbq-menu-help" hidden></div>
+  <div id="bbq-protect" hidden>
+    <small>Your own plate is tucked away. Show it to keep editing, or start again with this spread.</small>
+    <button type="button" id="bbq-replace" data-tip="Start over with this local spread. Undo brings your previous plate back.">Replace my plate with this spread</button>
+  </div>
+  <div class="palette-actions">
+    <button id="bbq-reset" type="button" data-tip="Restore the Australian backyard and its spread. Keep your text, layout and colours.">Reset BBQ</button>
+  </div>
+</section>

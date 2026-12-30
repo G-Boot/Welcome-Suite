@@ -14,8 +14,8 @@ const WelcomeExchange = (() => {
     return moved.length?'Older editors reset the '+moved.join(' and ')+(moved.length===1?' position.':' positions.'):'';
   }
   function serialize(template,draft){
-    // A displaced background is a local recovery record, not part of the design.
-    const {previousBackground,...design}=draft;
+    // Keep recovery records local. Only the chosen message travels in the file.
+    const {previousBackground,moonNote,...design}=draft;
     // Restoring the local pane controls may initialise an empty measurement
     // cache. It is useful in a file only for the matching linked image.
     if(!design.backgroundUrl||design.backgroundImageSource!==design.backgroundUrl)delete design.backgroundImageSource;

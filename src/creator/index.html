@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" data-app="creator"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#151917"><title>Welcome Templates · Filetopia FX</title>
+<meta name="theme-color" content="#151917"><title>Welcome Scenes · Filetopia FX</title>
 <link rel="stylesheet" href="studio.css">
 <link rel="stylesheet" href="creator.css">
 <script src="../shared/workspace-state.js" defer></script>
@@ -15,21 +15,23 @@
 <script src="contrast.js" defer></script>
 <script src="gallery.js" defer></script>
 <script src="mandala2.js" defer></script>
+<script src="bbq.js" defer></script>
+<script src="screenprint.js" defer></script>
 <script src="studio.js" defer></script>
 </head><body>
 <!-- include shared/formatting.html -->
 <main class="shell">
-  <div class="intro"><div><h1>Welcome Templates<span class="cursor" aria-hidden="true"></span></h1>
-    <p>Choose a template and personalise the artwork, colours and message.</p></div>
+  <div class="intro"><div><h1>Welcome Scenes<span class="cursor" aria-hidden="true"></span></h1>
+    <p>Choose a scene and personalise the artwork, colours and greeting.</p></div>
     <div class="welcome-files">
       <button data-welcome="open">Open welcome…</button><button data-welcome="save">Save welcome…</button>
     </div>
     <span class="offline" title="The editor works offline. Saved wallpaper links need a connection."><i data-icon="chip"></i>Offline editor</span>
   </div>
   <section class="library" aria-labelledby="library-title"><div class="section-row">
-    <div class="section-title"><i data-icon="grid"></i><h2 id="library-title">Template library</h2><span class="count" id="template-count"></span></div>
-    <div class="pager"><span id="range"></span><button id="prev" aria-label="Previous templates"><i data-icon="left"></i></button><button id="next" aria-label="Next templates"><i data-icon="right"></i></button></div>
-  </div><div id="gallery" aria-label="Template choices"></div></section>
+    <div class="section-title"><i data-icon="grid"></i><h2 id="library-title">Scene gallery</h2><span class="count" id="template-count"></span></div>
+    <div class="pager"><span id="range"></span><button id="prev" aria-label="Previous scenes"><i data-icon="left"></i></button><button id="next" aria-label="Next scenes"><i data-icon="right"></i></button></div>
+  </div><div id="gallery" aria-label="Scene choices"></div></section>
   <section id="room-start" hidden aria-labelledby="room-heading">
     <div class="section-row"><h2 id="room-heading"></h2>
       <button id="resume-draft">Resume local draft</button>

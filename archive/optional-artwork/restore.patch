@@ -1697,9 +1697,9 @@
    function artworkSource(kind, background, accent, panel, legacy = false, panorama = false, design) {
 --- src/creator/templates.js
 +++ src/creator/templates.js
-@@ -145,45 +145,83 @@
-         leftTransparency:10,rightTransparency:10,leftAlign:'center',rightAlign:'center'} };
-   const templates = creatorTemplates;
+@@ -160,47 +160,85 @@
+   const templates = creatorTemplates.filter(t => !retired.has(t.id))
+     .sort((a,b) => (order.indexOf(a.id)+1 || Infinity) - (order.indexOf(b.id)+1 || Infinity));
 
 -  // Only IDs are needed to recognise archived backgrounds in saved work.
 -  const archivedArtwork = new Set([
@@ -1718,7 +1718,7 @@
      {id:'lantern', label:'Lantern Festival — River of Wishes'},
      {id:'clockwork', label:'Clockwork Emporium — Pocket watch'},
      {id:'enchanted', label:'Enchanted Forest — Firefly Hollow'},
-     {id:'postcard', label:'Postcard Creator — Air mail'},
+     {id:'postcard', label:'Postcards — Air mail'},
 +    {id:'garden', label:'Garden Gate — Scene'},
 +    {id:'classic-garden', label:'Garden Gate — Backdrop'},
      {id:'garden-spring', label:'Garden Gate — Spring Bloom'},
@@ -1769,7 +1769,7 @@
 +    {id:'classic-terminal', label:'Terminal — Backdrop'},
      {id:'into-blue-902', label:'Ocean Depths — Into the Blue (902)'},
 +    {id:'ocean', label:'Ocean Depths — Backdrop'},
-     {id:'mandala2', label:'Mandala Maker 2 — Peacock'},
+     {id:'mandala2', label:'Mandala — Peacock'},
      {id:'mandala-902', label:'Mandala Creator — Lotus (902)'},
      {id:'stained', label:'Stained Glass — Kingfisher'},
      {id:'glass-902', label:'Stained Glass Studio — Iris Arch (902)'},
@@ -1777,6 +1777,8 @@
 +    {id:'botanical', label:'Botanical Garden — Backdrop'},
 +    {id:'sakura', label:'Sakura Garden — Backdrop'},
      {id:'city', label:'City Lights — Backdrop'},
+     {id:'screenprint', label:'Screenprint — Last Light'},
+     {id:'bbq', label:'Backyard BBQ — The cookout'},
 +    {id:'tropical', label:'Tropical Leaves — Backdrop'},
 +    {id:'winter', label:'Winter Peaks — Backdrop'},
 +    {id:'reef', label:'Coral Reef — Backdrop'},
@@ -1792,7 +1794,7 @@
    const artworkIds = new Set(artworkGroups.flatMap(group => group.options.map(option => option.id)));
 
    const htmlLimit = 60000;
-@@ -621,7 +659,6 @@
+@@ -607,7 +645,6 @@
 
    function selectedArtwork(template, draft) {
      if (artworkIds.has(draft.backgroundArtwork)) return draft.backgroundArtwork;
@@ -1800,7 +1802,7 @@
      return template.layout !== 'split' && draft.artworkBackground === true ? template.art : 'none';
    }
 
-@@ -660,7 +697,7 @@
+@@ -646,7 +683,7 @@
      if (kind === 'cinema-premiere-902') return template.id === 'cinema' ? 0 : 60;
      if (kind === template.art && kind === template.backgroundArtwork) return 0;
      if (vividBackdrops.has(kind)) return 60;
@@ -1809,7 +1811,7 @@
      if (template.layout === 'split') return 50;
      return templateArt.has(kind) ? 10 : 70;
    }
-@@ -1445,7 +1482,7 @@
+@@ -1475,7 +1512,7 @@
    }
 
    // Scenes share the greeting. Posters have their own space for the artwork.
@@ -1818,7 +1820,7 @@
 
    // Filetopia's JavaFX SVG renderer needs explicit user-space gradient coordinates.
    function templateScene(kind, bg, a, panel, panorama) {
-@@ -1472,6 +1509,8 @@
+@@ -1502,6 +1539,8 @@
      }
      const stars = () => line(repeat(62,i => `M${i*79%207} ${(i*i*13+7*i)%41+3}h.6`),ivory,.55,.85) +
        line('M32 15v4m-2-2h4m95-9v4m-2-2h4m50 13v4m-2-2h4M75 7 58 15',ivory,.45);
@@ -1827,7 +1829,7 @@
      const skyline = () => {
        const tower = symbol('tower', rect(0,-29,11,29,ink)+rect(2,-32,7,4,ink)+
          line('M6-31v-6',ink,.6)+dot(6,-37,.7,coral)+
-@@ -1505,6 +1544,16 @@
+@@ -1535,6 +1574,16 @@
      const sky = gradient('sky',0,60,bg,panel,a);
      scene = rect(0,0,208,84,sky);
      switch(kind) {
@@ -1844,7 +1846,7 @@
        case 'alpine':
          scene += stars()+glow('sun',139,21,21,gold)+dot(139,21,10,ivory)+mountains()+
            path('M0 52q57-14 106 3t102-5v34H0',a)+path('M0 64q40-16 90-2t118-6v28H0',ivory,.8)+
-@@ -1519,7 +1568,32 @@
+@@ -1549,7 +1598,32 @@
            repeat(3,i=>rect(107+12*i,51,8,8,gold)+line(`M${111+12*i} 51v8m-4-4h8`,ink,.75))+
            pines()+line(repeat(46,i=>`M${i*47%208} ${i*19%75}h1`),'white',1);
          break;
@@ -1877,7 +1879,7 @@
        case 'help': {
          scene += stars()+skyline()+desk()+rect(92,48,22,15,ink)+rect(76,60,56,4,ink,2);
          if (kind === 'terminal') {
-@@ -1529,6 +1603,11 @@
+@@ -1559,6 +1633,11 @@
              line('M96 24h14m3 0h15M99 29h20m3 0h16M99 34h8m3 0h18M96 39h28M64 48h31',a,1.6)+
              line('M113 24h8m-21 10h6m-4 14h7',gold,1.6))+
              rect(151,24,22,39,ink,3)+rect(154,28,16,4,panel)+dot(162,49,8,teal)+dot(162,49,6,ink)+dot(162,49,2,a);
@@ -1889,7 +1891,7 @@
          } else {
            scene += screen(63,16,82,39, path('M71 22h41v17H88l-8 6v-6h-9z',teal)+
              path('M101 33h36v14h-7v5l-8-5h-21z',gold)+line('M77 27h27M77 32h17m13 8h23',ink,1.5))+
-@@ -1565,6 +1644,77 @@
+@@ -1595,6 +1674,77 @@
          }
          break;
        }
@@ -1967,12 +1969,10 @@
      }
      defs += `<linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="84">
        <stop offset="0%" stop-color="${bg}"/><stop offset="13%" stop-color="${bg}" stop-opacity="0"/>
-@@ -1572,6 +1722,128 @@
-     const frame = panorama ? 'height="208" viewBox="0 -124 208 208" preserveAspectRatio="xMidYMax slice"'
-       : 'height="84" viewBox="0 0 208 84" preserveAspectRatio="xMidYMid slice"';
+@@ -1604,6 +1754,128 @@
      return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="208" ${frame}><defs>${defs}</defs>${scene}${rect(0,0,208,84,'url(#fade)')}</svg>`.replace(/>\s+</g,'><');
-+  }
-+
+   }
+
 +  function expressArtwork(bg, a, p, format) {
 +    const gold = '#ffbf69', light = '#fff2c6';
 +    const repeat = (count, draw) => Array.from({length:count}, (_,i) => draw(i)).join('');
@@ -2093,10 +2093,12 @@
 +      viewport(50, 45, 47, 52, '0 0 68 38', 'xMaxYMax meet', `
 +        <path d="M3 26h60v9H3zM7 16h51v9H7zM1 5h55v10H1z" fill="${panel}" stroke="${accent}" stroke-width="2"/>
 +        <path d="M8 8h43M8 11h21m-18 9h40m-43 10h49" stroke="${accent}" opacity=".6"/>`);
-   }
-
++  }
++
    function equalizerSettings(value) {
-@@ -1755,6 +2027,60 @@
+     const v = value || {};
+     return {
+@@ -1785,6 +2057,60 @@
        viewport(28,0,44,100,'-160 -160 320 320','xMidYMid meet',disc+ear(false)+ear(true)+mic+sparkles));
    }
 
@@ -2157,7 +2159,7 @@
    // Percentage viewports are resolved against the image's actual painted area.
    // Terrain fills its bounds. Objects use their own aspect ratio and anchor.
    function viewport(x, y, width, height, box, fit, body) {
-@@ -1771,7 +2097,15 @@
+@@ -1801,7 +2127,15 @@
 
    function softArtwork(kind, background, accent, panel, upgrade) {
      // Each motif gets a secondary hue. Leave the middle quieter behind text.
@@ -2174,7 +2176,7 @@
      const wash = `<defs>
        <linearGradient id="softInk" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="208" y2="84">
          <stop offset="0%" stop-color="${accent}"/>
-@@ -1786,12 +2120,166 @@
+@@ -1816,12 +2150,166 @@
        </linearGradient>
      </defs>`;
      const paint = 'url(#softInk)';
@@ -2342,11 +2344,10 @@
        case 'arcade':
          return viewport(6, 3, 88, 47, '0 0 170 40', 'xMidYMin meet', `
              <path d="M3 6h3m-1-2v4m31 10h2m35-9h1m35 7h2m48-9h6m-3-3v6M20 32h5m-3-2v4m113-4h2" stroke="${paint}"/>`) +
-@@ -1820,7 +2308,303 @@
+@@ -1850,9 +2338,305 @@
              <ellipse cx="169" cy="55" rx="9" ry="3.2" fill="${panel}"/>
              <path d="m165 54 1-9-2-18q-.5-4 3-4h2q2 0 2 3l1 19 2 9q-4 3-9 0z" fill="${panel}" stroke="${paint}" stroke-opacity=".7"/>
              <ellipse cx="152" cy="54" rx="4" ry="2.5" fill="${paint}"/></g>`);
--    }
 +      case 'terminal':
 +        return field(`
 +            ${upgrade ? `<path d="${Array.from({length:8},(_,i)=>'M0 '+(8*i+.5)+'h208').join('')}" stroke="${paint}" stroke-dasharray="1 8" stroke-opacity=".2"/>` : `<defs><pattern id="board" width="9" height="8" patternUnits="userSpaceOnUse">
@@ -2463,9 +2464,9 @@
 +        return bookshelfArtwork(paint, panel);
 +      case 'radio':
 +        return waveformArtwork(paint, panel, false, upgrade);
-+    }
-+  }
-+
+     }
+   }
+
 +  // Build 902 rejects <use>. Batch petals by colour and round the relative
 +  // coordinates in each flower bed to fit the welcome's HTML limit.
 +  function bloomFlowers(buds) {
@@ -2644,15 +2645,15 @@
 +        <path d="M30 26Q28 14 23 13M30 26Q32 14 37 13" fill="none" stroke="#302037"/>
 +      </g>`);
 +    return responsiveSvg(defs + sky + sun + hills + meadow + trees + gate + bed + border + butterfly);
-   }
-
-   // Orbital Station. Keep the ring plane, globe and its atmosphere in one
-@@ -2159,6 +2943,48 @@
-       viewport(78,77,22,23,'0 0 110 80','xMaxYMax meet',`
-       <path d="${leaves}" transform="translate(110 0) scale(-1 1)" fill="${midnight}"/>`);
-     return responsiveSvg(defs + sky + aura + disc + islands + water + boat + birds + glints + palms + shore + plants);
 +  }
 +
+   // Orbital Station. Keep the ring plane, globe and its atmosphere in one
+   // coordinate system. Other objects have their own anchors in the sky.
+   function ringedGiant(background, accent, panel) {
+@@ -2191,6 +2975,48 @@
+     return responsiveSvg(defs + sky + aura + disc + islands + water + boat + birds + glints + palms + shore + plants);
+   }
+
 +  function neonSunset(background, accent, panel, upgrade) {
 +    const gradient = (id, start, end, colors) =>
 +      `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${start}" x2="0" y2="${end}">` +
@@ -2693,10 +2694,12 @@
 +        <use xlink:href="#palm" transform="translate(182 80) scale(-.76 .76)"/>`) +
 +      viewport(0, 83, 100, 17, '0 70 208 14', 'none', `
 +        <path d="M0 72q33-5 69 12H0m208-13q-28 0-60 13h60" fill="#161334"/>`);
-   }
-
++  }
++
    // Only Studio-generated symbols enter this pass. Imported SVGs use the
-@@ -3620,6 +4446,141 @@
+   // separate import validator. Preserve the nested viewports and gradients.
+   function expandArtworkSymbols(svg) {
+@@ -3762,6 +4588,141 @@
        base+curtain()+stars+moon+peaks+bank+sea+field('ripples',ripples)+coast+village+boat+shore+flurry+'</svg>';
    }
 
@@ -2838,8 +2841,8 @@
    function wingColours(background, accent) {
      const tint = accentTints(accent);
      const paper = contrastShadow(background) === 'dark';
-@@ -4328,6 +5289,115 @@
-     return {svg:scene(dyes,company),capacity,count:Math.min(requested,capacity)};
+@@ -4651,6 +5612,115 @@
+     return {svg,capacity,count:Math.min(requested,capacity)};
    }
 
 +  function jewelWings(background, accent, panel) {
@@ -2954,12 +2957,10 @@
    function woodColours(background, accent) {
      const tint = accentTints(accent);
      const paper = contrastShadow(background) === 'dark';
-@@ -4768,6 +5838,165 @@
-     // limit. The nested SVGs already default to origin (0,0) and centred meet.
-     return responsiveSvg('<defs>'+paints+'</defs>'+grove.woods+owl+hare+subject+border+grove.drifting+sparks)
-       .replaceAll(' preserveAspectRatio="xMidYMid meet"','').replace(/ [xy]="0%"/g,'');
-+  }
-+
+@@ -5171,6 +6241,165 @@
+       .replace(/ (?:x1|y1)="0"/g,'').replaceAll('offset="100%"','offset="1"');
+   }
+
 +  // Archived Foxfire Trail (902) background and fox.
 +  function foxfireTrail(background, accent, panel) {
 +    const {bark,plum,wine,red,flame,rust,amber,gold,honey,cream} = woodColours(background,accent);
@@ -3117,10 +3118,12 @@
 +    const edges = layer('<path fill="url(#dusk)" d="M0 0H1000V500H0Z"/>');
 +    return responsiveSvg(defs + distance + sun + trunks + canopy + edges + sprays + litter + sparks +
 +      fox + undergrowth(false) + undergrowth(true) + mushrooms + drifting);
-   }
-
++  }
++
    function oceanColours(background, accent) {
-@@ -8178,17 +9407,276 @@
+     const tint = accentTints(accent);
+     const light = contrastShadow(background) === 'dark';
+@@ -13398,17 +14627,276 @@
      if (kind === 'glass-902') return glassWindow(background, accent, design);
      if (kind === 'into-blue-902') return intoTheBlue(background, accent, panel, design);
      if (kind === 'foxfire-woods') return autumnWoods(background,accent,panel,design);

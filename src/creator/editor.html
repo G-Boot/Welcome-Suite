@@ -44,6 +44,8 @@
           <small class="color-hint" id="welcome-image-hint">Fade the image in Image settings to show more of the colour.</small>
           <div id="welcome-contrast" class="contrast-note" hidden></div>
         </fieldset>
+<!-- include creator/screenprint.html -->
+<!-- include creator/bbq.html -->
 <!-- include creator/stained.html -->
         <section id="glass-settings" aria-labelledby="glass-heading" hidden>
           <div class="control-group-heading"><span id="glass-heading">Window shape</span><span id="glass-count"></span></div>
@@ -285,13 +287,36 @@
                 <input id="cafe-glow" name="glow" type="range" min="0" max="100" data-unit="%">
               </div>
             </div>
-            <div class="field">
-              <label for="cafe-mug">Mug and saucer</label>
-              <select id="cafe-mug" name="mug" class="editor-select">
-                <option value="jade">Jade and gold</option>
-                <option value="rose">Rose porcelain</option>
-                <option value="cobalt">Starry cobalt</option>
-              </select>
+            <div class="wallpaper-dimensions">
+              <div class="field">
+                <label for="cafe-view">Outside the window</label>
+                <select id="cafe-view" name="view" class="editor-select">
+                  <option value="street">Rainy street</option>
+                  <option value="harbour">Moonlit harbour</option>
+                  <option value="alpine">Alpine village</option>
+                  <option value="canal">Lantern canal</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="cafe-counter">On the counter</label>
+                <select id="cafe-counter" name="counter" class="editor-select">
+                  <option value="candle">Plant and candle</option>
+                  <option value="book">Book and glasses</option>
+                  <option value="pastry">Croissant and jam</option>
+                  <option value="cake">Cherry cake</option>
+                  <option value="letter">Letter and roses</option>
+                </select>
+              </div>
+            </div>
+            <div class="wallpaper-dimensions">
+              <div class="field">
+                <label for="cafe-mug">Mug and saucer</label>
+                <select id="cafe-mug" name="mug" class="editor-select">
+                  <option value="jade">Jade and gold</option>
+                  <option value="rose">Rose porcelain</option>
+                  <option value="cobalt">Starry cobalt</option>
+                </select>
+              </div>
             </div>
             <div class="pane-visibility">
               <label><input type="checkbox" id="cafe-steam" name="steam"> Steam</label>
@@ -302,7 +327,7 @@
             </div>
           </section>
           <section id="postcard-settings" aria-labelledby="postcard-heading" hidden>
-            <div class="control-group-heading"><span id="postcard-heading">Postcard Creator</span></div>
+            <div class="control-group-heading"><span id="postcard-heading">Postcards</span></div>
             <small id="postcard-hidden-hint" class="color-hint" hidden>Lower the transparency from 100% to see the postcard.</small>
             <div class="wallpaper-dimensions">
               <div class="field">
@@ -331,7 +356,22 @@
             </div>
             <div class="pane-visibility">
               <label><input type="checkbox" id="postcard-border" name="border"> Air mail border</label>
-              <label><input type="checkbox" id="postcard-boat" name="boat"> Sailboat</label>
+              <label id="postcard-sail"><input type="checkbox" id="postcard-boat" name="boat"> Sailboat</label>
+            </div>
+            <div id="postcard-moon" hidden>
+              <div class="pane-visibility">
+                <label><input type="checkbox" id="postcard-moonBase" name="moonBase"> Space Eggs base</label>
+                <label><input type="checkbox" id="postcard-moonDiner" name="moonDiner"> WcDonald’s</label>
+              </div>
+              <div class="field">
+                <label for="postcard-moonVehicle">Lunar vehicle</label>
+                <select id="postcard-moonVehicle" class="editor-select" name="moonVehicle"></select>
+              </div>
+              <div id="postcard-moon-note" class="field" hidden>
+                <label for="postcard-moonNote">Moon note</label>
+                <select id="postcard-moonNote" class="editor-select" aria-describedby="postcard-moon-note-hint"></select>
+                <small id="postcard-moon-note-hint" class="color-hint">Automatic follows Space Eggs. Choose My own note to return to your words.</small>
+              </div>
             </div>
             <div class="palette-actions"><button type="button" id="reset-postcard">Reset postcard</button></div>
           </section>
@@ -352,9 +392,15 @@
               <label><input type="checkbox" id="garden-open" name="open"> Open gate</label>
               <label><input type="checkbox" id="garden-lamps" name="lamps"> Light the lanterns</label>
             </div>
-            <div class="field">
-              <label for="garden-arch">Over the arch</label>
-              <select id="garden-arch" class="editor-select" name="arch"></select>
+            <div class="wallpaper-dimensions">
+              <div class="field">
+                <label for="garden-arch">Over the arch</label>
+                <select id="garden-arch" class="editor-select" name="arch"></select>
+              </div>
+              <div class="field">
+                <label for="garden-iron">Gate pattern</label>
+                <select id="garden-iron" class="editor-select" name="iron"></select>
+              </div>
             </div>
             <div class="wallpaper-dimensions">
               <div class="field">
@@ -395,13 +441,27 @@
                 <select id="lantern-colour" class="editor-select" name="colour"></select>
               </div>
             </div>
-            <div class="field">
-              <label for="lantern-moon">Moon phase</label>
-              <select id="lantern-moon" class="editor-select" name="moon"></select>
+            <div class="wallpaper-dimensions">
+              <div class="field">
+                <label for="lantern-moon">Moon phase</label>
+                <select id="lantern-moon" class="editor-select" name="moon"></select>
+              </div>
+              <div class="field">
+                <label for="lantern-texture">Water texture</label>
+                <select id="lantern-texture" class="editor-select" name="texture"></select>
+              </div>
+            </div>
+            <div class="pane-range">
+              <label for="lantern-reflection">Reflected light <output for="lantern-reflection"></output></label>
+              <input id="lantern-reflection" name="reflection" type="range" min="0" max="100" step="5" data-unit="%">
             </div>
             <div class="pane-visibility">
               <label><input type="checkbox" id="lantern-blossoms" name="blossoms"> Cherry blossoms</label>
               <label><input type="checkbox" id="lantern-floats" name="floats"> Floating lanterns</label>
+            </div>
+            <div class="field">
+              <label for="lantern-density">Floating lantern density</label>
+              <select id="lantern-density" class="editor-select" name="density"></select>
             </div>
             <div class="palette-actions">
               <button type="button" id="reset-lantern">Reset Lantern Festival</button>
@@ -623,6 +683,15 @@
               </div>
             </div>
             <small id="clockwork-time-hint" class="color-hint">The hands stay put. Include am or pm and the time zone in your message.</small>
+            <div class="field">
+              <label for="clockwork-face">Clock face</label>
+              <select id="clockwork-face" class="editor-select" name="face">
+                <option value="original">Original</option>
+                <option value="roman">Roman numerals</option>
+                <option value="railway">Railway dial</option>
+                <option value="celestial">Celestial dial</option>
+              </select>
+            </div>
             <div class="wallpaper-dimensions">
               <div class="field">
                 <label for="clockwork-finish">Finish</label>
