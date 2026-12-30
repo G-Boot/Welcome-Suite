@@ -72,9 +72,11 @@ async function check(app, sample) {
       byId('undo-template').click();
       requireThat(JSON.stringify(stored().drafts[id]) === previousDraft, 'Undo did not restore the draft');
       // JavaFX WebView can send only a legacy key code for Ctrl+Z and Ctrl+Y.
-      const shortcut = (target, keyCode, key = '') => byId(target).dispatchEvent(
-        new KeyboardEvent('keydown', {bubbles:true, cancelable:true, ctrlKey:true, keyCode, key}));
-      requireThat(shortcut('body', 89) && shortcut('title', 90), 'Native text history intercepted');
+      const shortcut = (target, keyCode, key = '', options = {}) => byId(target).dispatchEvent(
+        new KeyboardEvent('keydown', {bubbles:true, cancelable:true, ctrlKey:true, keyCode, key, ...options}));
+      requireThat(shortcut('title', 90, '', {isComposing:true}) && shortcut('body', 89, '', {altKey:true}) &&
+        shortcut('source', 89) && shortcut('preview-width', 90) && shortcut('welcome-hex', 90),
+        'WebView shortcut intercepted composition or a non-message field');
       requireThat(shortcut('theme', 89, 'x'), 'Key code overrode a named key');
       requireThat(!shortcut('theme', 89) && JSON.stringify(stored().drafts[id]) !== previousDraft,
         'WebView Ctrl+Y did not redo');
@@ -145,6 +147,24 @@ async function check(app, sample) {
       requireThat(bees.checked !== initial && JSON.stringify(draft()) === edited, 'Butterfly reset undo failed');
       byId('redo-template').click();
       requireThat(JSON.stringify(draft()) === original, 'Butterfly reset redo failed');
+
+      for (const field of ['title', 'body']) {
+        const input = byId(field), before = input.value;
+        input.focus();
+        for (const letter of 'xy') {
+          input.value += letter;
+          input.dispatchEvent(new InputEvent('input', {bubbles:true, inputType:'insertText', data:letter}));
+        }
+        const after = byId('source').value;
+        for (const shiftKey of [false, true]) {
+          requireThat(!shortcut(field, 90) && input.value === before && draft()[field] === before &&
+            !byId('redo-template').disabled, field + ' typing did not undo as one edit');
+          requireThat(!shortcut(field, shiftKey ? 90 : 89, 'Unidentified', {shiftKey}) &&
+            document.activeElement === input && input.value === before + 'xy' && draft()[field] === input.value &&
+            input.selectionStart === input.value.length && byId('source').value === after &&
+            byId('redo-template').disabled, field + ' WebView redo failed');
+        }
+      }
 
       {
         // Simulate WebView completing an older navigation after rapid menu edits.

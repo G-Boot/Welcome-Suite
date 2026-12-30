@@ -592,8 +592,10 @@
         event.target.closest('.marker-input,#stained-hex,#glass-hex,#preview-width,#source')) return;
     let key = event.key;
     if (!key || key === 'Unidentified') {
-      // JavaFX WebView can omit key names. Keep native undo in text fields.
-      if (typeof event.target.selectionStart === 'number' || event.target.matches('input[type=number]')) return;
+      // JavaFX can omit key names and lose native redo after a message edit.
+      // Use the same draft history as named shortcuts for the message fields.
+      if (event.target.matches('input[type=number]') ||
+          (typeof event.target.selectionStart === 'number' && !fields.includes(event.target.id))) return;
       key = {89:'y',90:'z'}[event.keyCode];
       if (!key) return;
     }
