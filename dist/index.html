@@ -20494,7 +20494,14 @@ function installScreenprint({draft,own,commit,showRange}) {
     if (!(event.target instanceof Element) || event.defaultPrevented || event.isComposing || event.altKey || !(event.ctrlKey || event.metaKey) ||
         document.querySelector('dialog[open]') || event.target.isContentEditable ||
         event.target.closest('.marker-input,#stained-hex,#glass-hex,#preview-width,#source')) return;
-    const key = event.key.toLowerCase();
+    let key = event.key;
+    if (!key || key === 'Unidentified') {
+      // JavaFX WebView can omit key names. Keep native undo in text fields.
+      if (typeof event.target.selectionStart === 'number' || event.target.matches('input[type=number]')) return;
+      key = {89:'y',90:'z'}[event.keyCode];
+      if (!key) return;
+    }
+    key = key.toLowerCase();
     if (key !== 'z' && (key !== 'y' || event.shiftKey)) return;
     event.preventDefault();
     closeReset(true);

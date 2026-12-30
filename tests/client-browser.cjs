@@ -71,6 +71,15 @@ async function check(app, sample) {
       requireThat(JSON.stringify(stored().drafts[id]) !== previousDraft, 'Accepted card was not saved');
       byId('undo-template').click();
       requireThat(JSON.stringify(stored().drafts[id]) === previousDraft, 'Undo did not restore the draft');
+      // JavaFX WebView can send only a legacy key code for Ctrl+Z and Ctrl+Y.
+      const shortcut = (target, keyCode, key = '') => byId(target).dispatchEvent(
+        new KeyboardEvent('keydown', {bubbles:true, cancelable:true, ctrlKey:true, keyCode, key}));
+      requireThat(shortcut('body', 89) && shortcut('title', 90), 'Native text history intercepted');
+      requireThat(shortcut('theme', 89, 'x'), 'Key code overrode a named key');
+      requireThat(!shortcut('theme', 89) && JSON.stringify(stored().drafts[id]) !== previousDraft,
+        'WebView Ctrl+Y did not redo');
+      requireThat(!shortcut('theme', 90, 'Unidentified') && JSON.stringify(stored().drafts[id]) === previousDraft,
+        'WebView Ctrl+Z did not undo');
       // Resume an edited draft without touching another field. Even an
       // empty string is a supplied room welcome, unlike a missing source.
       window.ftConfigure({room:'third', roomTheme:'fxPro'});
