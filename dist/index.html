@@ -2353,14 +2353,28 @@ dialog::backdrop {
 #scene-code .property { color:#d7aaff }
 #scene-code .variable { color:#ffb673 }
 #scene-code .encoded { color:#9da99f }
-#scene-code { counter-reset:line }
 #scene-code > span {
-  display:block; position:relative; margin-left:6ch; counter-increment:line;
+  display:block; position:relative; margin-left:8ch;
 }
 #scene-code > span::before {
-  content:counter(line); position:absolute; left:-6ch; top:0;
+  content:attr(data-number); position:absolute; left:-8ch; top:0;
   box-sizing:border-box; width:5ch; height:100%; padding-right:1ch; white-space:nowrap; border-right:1px solid #374237;
   text-align:right; color:#94a495; user-select:none; -webkit-user-select:none;
+}
+
+.fold-tools { display:flex; gap:6px; padding:6px 10px }
+.fold-tools button { padding:4px 9px; font-size:.8rem }
+#scene-code > span[hidden] { display:none }
+#scene-code button {
+  position:absolute; left:-3ch; top:0; width:3ch; height:1.6em;
+  font:inherit; padding:0; border:0; color:#a1caff; background:transparent;
+}
+#scene-code button:hover { background:#304238 }
+#scene-code button::before { content:"▾" }
+#scene-code .folded button::before { content:"▸" }
+#scene-code .folded .encoded { font-size:0 }
+#scene-code .folded .encoded::after, #scene-code .folded:not(.image-line)::after {
+  content:" … "; color:#a1caff; font-size:.8rem;
 }
 
 </style>
@@ -3939,7 +3953,7 @@ dialog::backdrop {
 <h3>Room width and long names</h3>
 <p>In Film Society, Ocean Depths, Mandala, Stained Glass and Screenprint, long words can wrap. If Filetopia inserts a name wider than its field, scroll sideways in the field to read it. The minimum aspect ratio follows the room width and the welcome grows to fit longer text.</p>
 <h3>Room size and formatting</h3>
-<p>The <b>HTML</b> tab numbers lines, indents nested tags and colours tags, attributes, values, CSS properties and Filetopia variables. Wrapped lines keep one number. Embedded image data appears in grey. Select any part to copy it, or use <b>Copy HTML</b> for the entire source. Line numbers and added spacing stay in the editor.</p>
+<p>The <b>HTML</b> tab numbers lines, indents nested tags and colours tags, attributes, values, CSS properties and Filetopia variables. Wrapped lines keep one number. Use the triangles to fold nested HTML or embedded image data. Collapse all and Expand all change the whole view. Copy HTML includes hidden lines. Select any part to copy it, or use <b>Copy HTML</b> for the entire source. Line numbers and added spacing stay in the editor.</p>
 <p>Film Society prints its original screening heading in capitals. Clockwork Emporium uses smaller capitals for its original title. Custom wording keeps the case you type. Room shadows use Filetopia’s light and dark styles. Direct chat can remove shadows and artwork.</p>
 <p>The byte counter shows the original HTML. Film Society, Mandala, Stained Glass, Midnight Café, Lantern Festival, Clockwork Emporium, Enchanted Forest and Postcards also allow for spaces that Filetopia adds to styles and for nonbreaking spaces or pasted control characters that expand when saved. Near 60,000 bytes, shorten the message or simplify its formatting if a warning appears. Your draft stays editable.</p>
 <h3>Backyard BBQ</h3>
@@ -24366,11 +24380,39 @@ function installScreenprint({draft,own,commit,showRange}) {
   source.after(code);
   source.tabIndex = -1;
   source.classList.add("copy-fallback");
+  const tools = document.createElement('div');
+  tools.className = 'fold-tools';
+  stage.prepend(tools);
+  let rows = [];
+  function update() {
+    let until = 0;
+    rows.forEach(({line,button,end},i) => {
+      line.hidden = i < until;
+      if (!button) return;
+      const closed = line.classList.contains('folded');
+      button.setAttribute('aria-expanded',String(!closed));
+      button.title = (closed ? 'Expand' : 'Collapse') + ' line ' + (i+1);
+      if (closed && !line.hidden) until = end;
+    });
+  }
+  for (const close of [true,false]) {
+    const action = document.createElement('button');
+    action.type = 'button';
+    action.textContent = close ? 'Collapse all' : 'Expand all';
+    action.onclick = () => {
+      for (const row of rows) if (row.button) row.line.classList.toggle('folded',close);
+      update();
+      code.scrollTop = 0;
+    };
+    tools.append(action);
+  }
 
   function paint() {
     if (stage.hidden || code.textContent === source.value) return;
     const output = document.createDocumentFragment();
-    let line, depth = 0;
+    const stack = [];
+    rows = [];
+    let line;
     function add(text,kind) {
       if (!kind) return line.append(text);
       const span = document.createElement('span');
@@ -24393,12 +24435,15 @@ function installScreenprint({draft,own,commit,showRange}) {
     }
     for (const [part] of source.value.matchAll(/<\/?[a-z][\w:-]*(?:"[^"]*"|'[^']*'|[^"'<>])*>|[^<]+|</gi)) {
       const tag = part.match(/^<(\/?)([\w:-]+)/);
-      if (tag?.[1]) depth = Math.max(0,depth-1);
+      if (tag?.[1] && stack.length) stack.pop().end = rows.length;
       line = document.createElement('span');
-      line.style.paddingLeft = Math.min(depth,10)*2 + 'ch';
+      line.style.paddingLeft = Math.min(stack.length,10)*2 + 'ch';
+      const row = {line,end:0};
+      rows.push(row);
+      line.dataset.number = rows.length;
       output.append(line);
       if (!tag) { value(part); continue; }
-      if (!tag[1] && !/\/>$/.test(part) && !/^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/i.test(tag[2])) depth++;
+      if (!tag[1] && !/\/>$/.test(part) && !/^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/i.test(tag[2])) stack.push(row);
       add(tag[0],'tag');
       let attribute = '';
       for (const [piece] of part.slice(tag[0].length).matchAll(/"[^"]*"|'[^']*'|[\w:-]+|\s+|./gs)) {
@@ -24412,6 +24457,20 @@ function installScreenprint({draft,own,commit,showRange}) {
         } else add(piece,'tag');
       }
     }
+    rows.forEach((row,i) => {
+      if (row.end <= i+1) {
+        if (!row.line.querySelector('.encoded')) return;
+        row.line.className = 'image-line';
+      }
+      const button = row.button = document.createElement('button');
+      button.type = 'button';
+      button.onclick = () => {
+        row.line.classList.toggle('folded');
+        update();
+      };
+      row.line.append(button);
+    });
+    update();
     code.replaceChildren(output);
   }
 

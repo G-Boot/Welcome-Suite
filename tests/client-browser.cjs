@@ -36,6 +36,20 @@ async function check(app, sample) {
       const code = byId('scene-code');
       requireThat(code.querySelector('.tag') && code.textContent === window.current,
         'Formatted HTML differs from the applied source');
+      const [collapse, expand] = document.querySelectorAll('.fold-tools button');
+      const imageLine = code.querySelector('.encoded').parentElement;
+      const imageHeight = imageLine.offsetHeight;
+      const lineNumber = imageLine.dataset.number;
+      imageLine.querySelector('button').click();
+      requireThat(imageLine.offsetHeight < imageHeight, 'Embedded image stayed expanded');
+      const root = code.firstElementChild.querySelector('button');
+      root.click();
+      requireThat(!imageLine.offsetHeight, 'Closing the outer tag left its content visible');
+      root.click();
+      requireThat(imageLine.offsetHeight && imageLine.offsetHeight < imageHeight &&
+        imageLine.dataset.number === lineNumber, 'Reopening a tag lost the nested fold or line number');
+      collapse.click();
+      requireThat(!imageLine.offsetHeight, 'Collapse all left the image visible');
       const selection = window.getSelection();
       selection.selectAllChildren(code);
       const clipboardData = new DataTransfer();
@@ -43,6 +57,9 @@ async function check(app, sample) {
       requireThat(clipboardData.getData('text/plain') === window.current,
         'Copying formatted lines changed the welcome');
       selection.removeAllRanges();
+      expand.click();
+      requireThat(!code.querySelector('[hidden], [aria-expanded="false"]') &&
+        imageLine.offsetHeight === imageHeight, 'Expand all failed to restore the full source');
       byId('view-preview').click();
     } else {
       const state = JSON.parse(window.app.loadState()).workspaces[app];

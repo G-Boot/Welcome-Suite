@@ -178,12 +178,26 @@
 #scene-code .property { color:#d7aaff }
 #scene-code .variable { color:#ffb673 }
 #scene-code .encoded { color:#9da99f }
-#scene-code { counter-reset:line }
 #scene-code > span {
-  display:block; position:relative; margin-left:6ch; counter-increment:line;
+  display:block; position:relative; margin-left:8ch;
 }
 #scene-code > span::before {
-  content:counter(line); position:absolute; left:-6ch; top:0;
+  content:attr(data-number); position:absolute; left:-8ch; top:0;
   box-sizing:border-box; width:5ch; height:100%; padding-right:1ch; white-space:nowrap; border-right:1px solid #374237;
   text-align:right; color:#94a495; user-select:none; -webkit-user-select:none;
+}
+
+.fold-tools { display:flex; gap:6px; padding:6px 10px }
+.fold-tools button { padding:4px 9px; font-size:.8rem }
+#scene-code > span[hidden] { display:none }
+#scene-code button {
+  position:absolute; left:-3ch; top:0; width:3ch; height:1.6em;
+  font:inherit; padding:0; border:0; color:#a1caff; background:transparent;
+}
+#scene-code button:hover { background:#304238 }
+#scene-code button::before { content:"▾" }
+#scene-code .folded button::before { content:"▸" }
+#scene-code .folded .encoded { font-size:0 }
+#scene-code .folded .encoded::after, #scene-code .folded:not(.image-line)::after {
+  content:" … "; color:#a1caff; font-size:.8rem;
 }

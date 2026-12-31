@@ -10,11 +10,39 @@
   source.after(code);
   source.tabIndex = -1;
   source.classList.add("copy-fallback");
+  const tools = document.createElement('div');
+  tools.className = 'fold-tools';
+  stage.prepend(tools);
+  let rows = [];
+  function update() {
+    let until = 0;
+    rows.forEach(({line,button,end},i) => {
+      line.hidden = i < until;
+      if (!button) return;
+      const closed = line.classList.contains('folded');
+      button.setAttribute('aria-expanded',String(!closed));
+      button.title = (closed ? 'Expand' : 'Collapse') + ' line ' + (i+1);
+      if (closed && !line.hidden) until = end;
+    });
+  }
+  for (const close of [true,false]) {
+    const action = document.createElement('button');
+    action.type = 'button';
+    action.textContent = close ? 'Collapse all' : 'Expand all';
+    action.onclick = () => {
+      for (const row of rows) if (row.button) row.line.classList.toggle('folded',close);
+      update();
+      code.scrollTop = 0;
+    };
+    tools.append(action);
+  }
 
   function paint() {
     if (stage.hidden || code.textContent === source.value) return;
     const output = document.createDocumentFragment();
-    let line, depth = 0;
+    const stack = [];
+    rows = [];
+    let line;
     function add(text,kind) {
       if (!kind) return line.append(text);
       const span = document.createElement('span');
@@ -37,12 +65,15 @@
     }
     for (const [part] of source.value.matchAll(/<\/?[a-z][\w:-]*(?:"[^"]*"|'[^']*'|[^"'<>])*>|[^<]+|</gi)) {
       const tag = part.match(/^<(\/?)([\w:-]+)/);
-      if (tag?.[1]) depth = Math.max(0,depth-1);
+      if (tag?.[1] && stack.length) stack.pop().end = rows.length;
       line = document.createElement('span');
-      line.style.paddingLeft = Math.min(depth,10)*2 + 'ch';
+      line.style.paddingLeft = Math.min(stack.length,10)*2 + 'ch';
+      const row = {line,end:0};
+      rows.push(row);
+      line.dataset.number = rows.length;
       output.append(line);
       if (!tag) { value(part); continue; }
-      if (!tag[1] && !/\/>$/.test(part) && !/^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/i.test(tag[2])) depth++;
+      if (!tag[1] && !/\/>$/.test(part) && !/^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/i.test(tag[2])) stack.push(row);
       add(tag[0],'tag');
       let attribute = '';
       for (const [piece] of part.slice(tag[0].length).matchAll(/"[^"]*"|'[^']*'|[\w:-]+|\s+|./gs)) {
@@ -56,6 +87,20 @@
         } else add(piece,'tag');
       }
     }
+    rows.forEach((row,i) => {
+      if (row.end <= i+1) {
+        if (!row.line.querySelector('.encoded')) return;
+        row.line.className = 'image-line';
+      }
+      const button = row.button = document.createElement('button');
+      button.type = 'button';
+      button.onclick = () => {
+        row.line.classList.toggle('folded');
+        update();
+      };
+      row.line.append(button);
+    });
+    update();
     code.replaceChildren(output);
   }
 
