@@ -5,7 +5,7 @@ b6a7571447b89e49f9751e4dd0e5d007d20a6970e26eca35e6146a1a523cdf9b  ./.gitignore
 4c68052c4bcbb0376e89e052d3255fccafb34b6ac7d0dc76c2acd740d119f65a  ./AGENTS.md
 8582298902da72445177447ec479b0c82130710f0bfdc833cd7c41662868d2ea  ./CONTRIBUTING.md
 565d508aeff6e1fe514faa6c6cc86ee1e1f06a1759ac06722c45b8e6cfc61d12  ./LICENSE
-8009aefb049df5c59258b4a8fc59432c02e03acbb94335897b7355d6829f7289  ./README.md
+5eae8b9b59d5b5c1e61394cc0f3f525fc91a017277a8ddd64c5ce624044c9726  ./README.md
 a4c3317ea257ad6288450294aa3df3168bee4da9a29e0bdccedd571a2147a1e1  ./archive/creator-artwork/README.md
 d8b510e199dc1316ba05e752f694704d8f8198e6684d8620805e31985069f4fa  ./archive/creator-artwork/library.sh
 3765422df4a4a3dc1dea03d0de963f62f035f7ff20b91ca5db2eaa720fe35483  ./archive/creator-artwork/restore.patch
@@ -31,7 +31,7 @@ e1af5eddca5dc932d0d1a4b0d20d4a16342e88867efe536251693a2fcf730626  ./client/try-i
 cf12554e44a03886e711aae7c34e2f2b58a4ffde2a2eec92de5e2cbba39d66cb  ./client/welcome-host.js
 9ea98b966f8246fe499d956b321453412af62bc3f6077351e26c4db5165fbdca  ./dist/Welcome Creator FX
 fc375dee768c7356ba82a2b87180865100f92994ae49263786a50670610af802  ./dist/Welcome Designer FX
-4f32c79733a5ee19fa534150fa15f048e14749f09871cbf99b53b0b6b8f9ee49  ./dist/index.html
+35ca66af576bfc3e25fd1c28d6d1fda0c43beda3686a9a10521ae8f8472d26f3  ./dist/index.html
 39f612d270491b8af67b5325e06b3ef6cf7fc09efed277b05ba4e75ebc6721e1  ./dist/welcome-designer.html
 5bf9198795db440eb7667f55d5730eb95dbe1b9f632b1733fcd109a6ae3c2b83  ./dist/welcome-fx.jar
 5a384f10fe8fe16b980f58e96f34f1730c443f438961146df31851949dcf0418  ./fx/README.md
@@ -42,20 +42,21 @@ fc375dee768c7356ba82a2b87180865100f92994ae49263786a50670610af802  ./fx/launch.sh
 932683979d16770e8cb002f5e083f0d12bdede7e7007a6edc952963345452f84  ./src/creator/bbq.html
 1b2f50ab6fdcb232fee7b2a362170b36325798f24e53c90a247494245254c15c  ./src/creator/bbq.js
 20027528eab477eeed289e8d0c6bb58e4d03b83f845775a0d7cd4a0a6ca13fee  ./src/creator/contrast.js
-9a7228fcc41aa43352f490fa17a2924191ff71ea1a0945fdc063a9673e3d7714  ./src/creator/creator.css
+96fb86a1014b916f06d036a5bd88bd16b50e22ec298f46c163a28aacb53fed4d  ./src/creator/creator.css
 7c39ad47076e905cb8d960ea9b40523838f93e39330b6037207a8d86b88bd618  ./src/creator/dialogs.html
 706d14631e1c88aae893c0cf31670f28bacf6e79f886a9f17d00ee34234a2751  ./src/creator/dropdowns.js
 36d6615d47c7e2ad9afc14c6211851f70ce4352f62b7002262f4f9cfea9f2cd1  ./src/creator/editor.html
 e7d3ef775de77a459bd76910f127dd9c9a9d0a5e55dc5332ffe6b90243318228  ./src/creator/exchange-ui.js
 2109879115c12ce08e0462b72d371e3be372d7ada18aad13fa5d98a3dc7a2182  ./src/creator/exchange.js
 e38660cd22bc4f555cf896bd4618efe80c483eb291ae59b24c5b155a5d299ba0  ./src/creator/gallery.js
-2d2b7a6df817791154a66d5be2e2f8b85b8d1560e3d064e72fff25319beeed2c  ./src/creator/guide.html
-62c183c13699876a70637dbf869e36cd182a8d2ec3f47ed802591b49d8c1e4b3  ./src/creator/index.html
+48f2e18228799d5cddcb6ac9f7a36286ce6b1a27742bcba458984517c3e032b5  ./src/creator/guide.html
+211c2d0fd3479ea6fa186f45b1238ba525312057a82d927f25bf7becf2df3ac0  ./src/creator/index.html
 a69a5a37e6a43b65fdea33eccb3ac4273f7cf3818577e499f8b96b1b161ffaa5  ./src/creator/mandala2.html
 48beefa0a000e9a2735161ee1f6add05d79d7d7f8cd08b7443ef7309c2799ef3  ./src/creator/mandala2.js
 5af7f232c978a068c6de8297c76a052c65f6431900e7f0ae5e07bf153792c272  ./src/creator/review.js
 68f11c381b68c35d239ad46b246d719deac760fab5edb11fe2c3be798725a8ba  ./src/creator/screenprint.html
 9a40fd3ecb967b05defa2f376aa55dab49d9202ab06d060100d6042a0e676943  ./src/creator/screenprint.js
+54832c422d1e51c79ade1c92f9189c54b8370a0da1dd53832110ac613fbedd97  ./src/creator/source.js
 16365520eb1bdc04f421ad36475030170ba57e15f8a9c40c23b8c038ec05e8a3  ./src/creator/stained.html
 073b68f56b33bf453386ba063292c6494afaf0ef68de2c96e0229598cd3276b0  ./src/creator/studio.css
 1cd27201787c43eee0875c06c6101db53ed91d400a58aea2cab81500c8e334f9  ./src/creator/studio.js
@@ -86,7 +87,7 @@ a091ff485463f336b833079ed0276dfd424e012f93a4558e73fe6527f3c739e2  ./src/shared/s
 a23882ce7644602cce125beea5015e956f26de1bee5d0b1b0a271351160f8194  ./src/shared/themes.js
 03ed9e8321fa3d45362a37f2133e22fe25ba95d67cda3bcdfb90f562a2de4ec2  ./src/shared/workspace-state.js
 3dfde3e094fbc5e9c0966c347d43b50df3e7b58c006bc981a6d5d927dac83fe6  ./tests/butterfly-visitors.test.cjs
-2aa92e9581e45437d7dd29e1eebf334f8be02266bdabd31a2a41242d7b8f1ee9  ./tests/client-browser.cjs
+b7129a655944c8ba397c7d872f948366528885ab011ca3b937f0c96c328fcb51  ./tests/client-browser.cjs
 6843fe09244df245e68aac2e5a071ab67a3bee22d71e45d47b1356d9c03f4df5  ./tests/creator-archive.test.cjs
 5d1918a0fa73ef280dce5a842aeb80c3065ed9c4f665162f21d749c12f5ea9f9  ./tests/designer.test.cjs
 9c4ab57e93d964b47fcc90eba115fc78bc8a8cbf9121caf17c0808a7b58ce6fc  ./tests/exchange.test.cjs

@@ -13,6 +13,8 @@ Welcome Scenes is an offline editor for Filetopia FX room welcomes. Choose from 
 
 Use the room welcome for illustrated messages. Direct chat can strip embedded images and text shadows.
 
+The Welcome Scenes **HTML** tab numbers lines, indents nested tags and highlights tags, attributes, values, CSS properties and Filetopia variables. Embedded image data appears in grey. Line numbers, indentation and highlighting stay in the editor.
+
 When you resume a draft, **Apply** compares it with the welcome supplied by Filetopia. If the client supports live checks and the welcome changes during review, reopen the room and review the changes again. Save unfinished work with **Save welcome…** before reopening.
 
 Choosing a fresh scene and applying it without edits keeps the previous draft until Room Properties accepts the welcome. After a successful Apply, **Undo** restores the previous local draft. It leaves Room Properties unchanged.

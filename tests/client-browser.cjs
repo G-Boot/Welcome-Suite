@@ -31,6 +31,19 @@ async function check(app, sample) {
       for (let i = 0; accept.disabled && i < 100; i++) await new Promise(resolve => setTimeout(resolve, 25));
       accept.click();
       requireThat(window.current === byId('source').value, 'Applied HTML differs from the preview');
+      byId('view-html').click();
+      await Promise.resolve();
+      const code = byId('scene-code');
+      requireThat(code.querySelector('.tag') && code.textContent === window.current,
+        'Formatted HTML differs from the applied source');
+      const selection = window.getSelection();
+      selection.selectAllChildren(code);
+      const clipboardData = new DataTransfer();
+      code.dispatchEvent(new ClipboardEvent('copy', {clipboardData, cancelable:true}));
+      requireThat(clipboardData.getData('text/plain') === window.current,
+        'Copying formatted lines changed the welcome');
+      selection.removeAllRanges();
+      byId('view-preview').click();
     } else {
       const state = JSON.parse(window.app.loadState()).workspaces[app];
       const draft = state.drafts[state.selected];
